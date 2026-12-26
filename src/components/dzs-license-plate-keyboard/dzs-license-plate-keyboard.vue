@@ -1,8 +1,8 @@
 <template>
   <div ref="root" class="dzs-license-plate-keyboard">
-    <Transition name="dzs-plate-fade"><div v-if="visible && overlayTarget" class="dzs-license-plate-keyboard__overlay" :style="{ top: overlayTop }" @click.self="hide" /></Transition>
+    <Transition name="dzs-plate-fade"><div v-if="internalVisible && overlayTarget" class="dzs-license-plate-keyboard__overlay" :style="{ top: overlayTop }" @click.self="hide" /></Transition>
     <Transition name="dzs-plate-slide">
-      <section v-if="visible" class="dzs-license-plate-keyboard__panel keyboard" :style="{ bottom: cssSize(bottom, '0px') }" role="dialog" aria-label="车牌键盘" aria-modal="true">
+      <section v-if="internalVisible" class="dzs-license-plate-keyboard__panel keyboard" :style="{ bottom: cssSize(bottom, '0px') }" role="dialog" aria-label="车牌键盘" aria-modal="true">
         <header class="dzs-license-plate-keyboard__header"><span>{{ plateNumber || '请输入车牌号码' }}</span><div><button type="button" @click="removeLast">删除</button><button type="button" class="is-done" @click="hide">完成</button></div></header>
         <div class="dzs-license-plate-keyboard__grid">
           <button v-for="key in visibleKeys" :key="key" type="button" class="dzs-license-plate-keyboard__key" :class="{ 'is-action': key === '省份' || key === '字母', 'is-disabled': key !== '省份' && key !== '字母' && !canAppend(key) }" :disabled="key !== '省份' && key !== '字母' && !canAppend(key)" @click="press(key)">{{ key }}</button>
@@ -16,16 +16,17 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } fro
 import { cssSize } from '../shared/content'
 import type { DzsLicensePlateKeyboardExpose, DzsLicensePlateKeyboardProps } from './types'
 defineOptions({ name: 'DzsLicensePlateKeyboard' })
-const props = withDefaults(defineProps<DzsLicensePlateKeyboardProps>(), { modelValue: '', isShow: false, bottom: '0px', allowPoliceO: false, maxLength: 8, overlayTarget: undefined })
+const props = withDefaults(defineProps<DzsLicensePlateKeyboardProps>(), { modelValue: '', visible: false, bottom: '0px', allowPoliceO: false, maxLength: 8, overlayTarget: undefined })
 const emit = defineEmits<{
-  (event: 'update:modelValue' | 'update:isShow', value: string | boolean): void
+  (event: 'update:modelValue', value: string): void
+  (event: 'update:visible', value: boolean): void
   (event: 'change', value: string, plateNumber: string): void
   (event: 'del', plateNumber: string): void
   (event: 'complete', plateNumber: string): void
   (event: 'show' | 'hide'): void
 }>()
 const root = ref<HTMLElement>()
-const visible = ref(props.isShow)
+const internalVisible = ref(props.visible)
 const overlayTop = ref('100vh')
 const plateNumber = ref(props.modelValue)
 const mode = ref<'province' | 'alphanumeric'>('province')
@@ -67,19 +68,19 @@ function validatePlateNumber(value = plateNumber.value) {
   const energy = /^[DF][A-HJ-NP-Z0-9]{5}$/.test(body.join('')) || (hasSpecial && /^[DF][A-HJ-NP-Z0-9]{4}[挂学领警澳港使]$/.test(body.join('')))
   return regular || energy
 }
-function show() { measureOverlay(); visible.value = true; emit('update:isShow', true); emit('show'); void nextTick(() => { measureOverlay(); root.value?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus() }) }
-function hide() { if (!visible.value) return; visible.value = false; emit('update:isShow', false); emit('hide'); emit('complete', plateNumber.value) }
-function toggle() { visible.value ? hide() : show() }
+function show() { measureOverlay(); internalVisible.value = true; emit('update:visible', true); emit('show'); void nextTick(() => { measureOverlay(); root.value?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus() }) }
+function hide() { if (!internalVisible.value) return; internalVisible.value = false; emit('update:visible', false); emit('hide'); emit('complete', plateNumber.value) }
+function toggle() { internalVisible.value ? hide() : show() }
 function measureOverlay() {
   const target = typeof props.overlayTarget === 'string' ? document.querySelector<HTMLElement>(props.overlayTarget) : props.overlayTarget ? toRaw(props.overlayTarget) : null
   overlayTop.value = target ? `${Math.max(0, Math.min(window.innerHeight, target.getBoundingClientRect().bottom))}px` : '100vh'
 }
-function onKeydown(event: KeyboardEvent) { if (event.key === 'Escape' && visible.value) hide() }
+function onKeydown(event: KeyboardEvent) { if (event.key === 'Escape' && internalVisible.value) hide() }
 watch(() => props.modelValue, value => { if (value !== undefined && value !== plateNumber.value) plateNumber.value = value })
-watch(() => props.isShow, value => { visible.value = value })
+watch(() => props.visible, value => { internalVisible.value = value })
 onMounted(() => { document.addEventListener('keydown', onKeydown); window.addEventListener('resize', measureOverlay); window.addEventListener('scroll', measureOverlay, true); measureOverlay(); void nextTick(measureOverlay) })
 watch(() => props.overlayTarget, measureOverlay, { flush: 'post' })
-watch(visible, open => { if (open) void nextTick(measureOverlay) })
+watch(internalVisible, open => { if (open) void nextTick(measureOverlay) })
 onBeforeUnmount(() => { document.removeEventListener('keydown', onKeydown); window.removeEventListener('resize', measureOverlay); window.removeEventListener('scroll', measureOverlay, true) })
 defineExpose<DzsLicensePlateKeyboardExpose>({ show, hide, toggle, append, removeLast, validatePlateNumber, refreshOverlay: measureOverlay, plateNumber })
 </script>

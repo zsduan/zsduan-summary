@@ -1,6 +1,5 @@
 export interface DzsIpInputProps {
   modelValue?: string
-  value?: string
   disabled?: boolean
   readonly?: boolean
   size?: '' | 'small' | 'default' | 'large'

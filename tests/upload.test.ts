@@ -27,7 +27,7 @@ describe('沿用 el-upload 的上传组件', () => {
     const images = wrapper.vm.getFiles()
     expect(images).toHaveLength(1)
     expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toEqual(images)
-    expect(wrapper.emitted('update:value')?.at(-1)?.[0]).toEqual(images)
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toEqual(images)
     wrapper.vm.preview(images[0])
     await flushPromises()
     expect(document.body.querySelector('.dzs-upload-img__preview')).toBeTruthy()
@@ -53,7 +53,7 @@ describe('沿用 el-upload 的上传组件', () => {
   })
   it('默认请求仍由 el-upload 发出，成功后回填服务端 URL', async () => {
     const request = vi.fn(options => { options.onSuccess({ url: 'https://example.test/uploaded.png' }) })
-    const wrapper = mount(DzsUploadImg, { props: { autoUpload: false, uploadUrl: '/api/upload' }, attrs: { httpRequest: request } })
+    const wrapper = mount(DzsUploadImg, { props: { autoUpload: false, action: '/api/upload' }, attrs: { httpRequest: request } })
     wrappers.push(wrapper)
     wrapper.findComponent(ElUpload).vm.handleStart(file('photo.png', 'image/png'))
     await flushPromises()
@@ -83,10 +83,10 @@ describe('沿用 el-upload 的上传组件', () => {
     expect(wrapper.classes()).toContain('is-readonly')
   })
   it('父组件清空 value 后同步清空文件列表', async () => {
-    const wrapper = mount(DzsUploadFile, { props: { value: ['https://example.test/a.txt'] } })
+    const wrapper = mount(DzsUploadFile, { props: { modelValue: ['https://example.test/a.txt'] } })
     wrappers.push(wrapper)
     expect(wrapper.vm.getFiles()).toHaveLength(1)
-    await wrapper.setProps({ value: [] })
+    await wrapper.setProps({ modelValue: [] })
     expect(wrapper.vm.getFiles()).toHaveLength(0)
   })
   it('嵌套在 label 中时删除和预览不会把点击冒泡到文件选择器', async () => {

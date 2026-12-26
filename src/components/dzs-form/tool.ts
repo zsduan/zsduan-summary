@@ -9,11 +9,11 @@ export interface FormClipboard { simple: string; formData: DzsFormData }
 let memory: FormClipboard | undefined
 export function saveClipboard(payload: FormClipboard) {
   memory = payload
-  try { localStorage.setItem('dzs-form-data-copy', JSON.stringify(payload)) } catch { /* 文件协议或禁用存储时仍支持本页粘贴。 */ }
+  try { localStorage.setItem('dzs-ui:form-clipboard:v1', JSON.stringify(payload)) } catch { /* 文件协议或禁用存储时仍支持本页粘贴。 */ }
 }
 export function readClipboard(): FormClipboard | undefined {
   let stored: string | null = null
-  try { stored = localStorage.getItem('dzs-form-data-copy') } catch { return memory }
+  try { stored = localStorage.getItem('dzs-ui:form-clipboard:v1') } catch { return memory }
   if (!stored) return memory
   try {
     const parsed: unknown = JSON.parse(stored)

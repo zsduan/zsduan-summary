@@ -51,7 +51,7 @@ async function run() {
       case 'animate-number': number.value = 0; animateNumber({ element: document.querySelector<HTMLElement>('#tool-number')!, end: 1280, duration: 900 }); break
       case 'watermark': watermark({ watermark_txt: 'dzs-ui · 内部资料', watermark_alpha: 0.38, watermark_color: '#334155', watermark_fontsize: '22px', watermark_width: 260, watermark_height: 110, watermark_rows: 6, watermark_cols: 8, watermark_x_space: 90, watermark_y_space: 65, watermark_angle: 24 }); result.value = '已添加高对比度水印；点击清除水印可移除'; break
       case 'notification': await sendNotification({ title: notificationTitle.value, msg: notificationMessage.value, type: notificationType.value, system: false, duration: 5000 }); result.value = `${notificationType.value} 类型的 Element Plus 页面通知已发送`; break
-      case 'excel': result.value = '选择本地 Excel 文件后调用 readeExcel(file)'; break
+      case 'excel': result.value = '选择本地 Excel 文件后调用 readExcel(file)'; break
       case 'file-slice': result.value = 'fileSliceMerge 可把 File 切成 Blob 分片；请选择真实文件后按文档示例处理'; break
       case 'signalr': result.value = 'SignalR 需要提供服务端 Hub 地址；本页不连接外部服务'; break
       case 'socket': result.value = 'WebSocket 使用 createSocket({ url, onMessage })；需要你自己的 ws(s) 服务'; break

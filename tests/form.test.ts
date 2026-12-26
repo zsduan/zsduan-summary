@@ -10,7 +10,7 @@ import { saveClipboard, simpleHash } from '../src/components/dzs-form/tool'
 const wrappers: Array<{ unmount(): void }> = []
 afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()); document.body.innerHTML = ''; localStorage.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 function form(options: DzsFormOptions, value: DzsFormData = {}, props: Partial<DzsFormProps> = {}) {
-  const wrapper = mount(DzsForm, { props: { options, value, copyAndPaste: false, antiShakeTime: 0, ...props }, attachTo: document.body })
+  const wrapper = mount(DzsForm, { props: { options, modelValue: value, copyAndPaste: false, antiShakeTime: 0, ...props }, attachTo: document.body })
   wrappers.push(wrapper)
   return wrapper
 }
@@ -53,7 +53,7 @@ describe('融合表单的嵌套字段', () => {
     expect(source.user.profile.name).toBe('')
     expect(wrapper.emitted('change')).toEqual([[{ key: 'user.profile.name', value: '新姓名' }]])
     expect(wrapper.emitted('update:modelValue')).toHaveLength(1)
-    expect(wrapper.emitted('update:value')).toHaveLength(1)
+    expect(wrapper.emitted('update:modelValue')).toHaveLength(1)
   })
   it('重置恢复接口回填基线；空对象回填能清空，并保留默认值', async () => {
     const wrapper = form({ formItem: [{ key: 'user.profile.name', type: 'input', defaultValue: '默认' }, { key: 'count', type: 'number', defaultValue: 0 }] })
@@ -68,15 +68,15 @@ describe('融合表单的嵌套字段', () => {
     wrapper.vm.setFormData({})
     expect(wrapper.vm.getFormData()).toEqual({ user: { profile: { name: '默认' } }, count: 0 })
   })
-  it('默认 v-model 优先；外部新记录更新重置基线，原生方法兼容两种访问', async () => {
+  it('外部模型更新重置基线，返回原生表单实例', async () => {
     const wrapper = form({ formItem: [{ key: 'profile.name', type: 'input' }] }, { profile: { name: '旧模型' } }, { modelValue: { profile: { name: '默认模型' } } })
     expect(wrapper.vm.getFieldValue('profile.name')).toBe('默认模型')
     await wrapper.setProps({ modelValue: { profile: { name: '新记录' } } })
     wrapper.vm.setFieldValue('profile.name', '编辑')
     await wrapper.vm.clearForm()
     expect(wrapper.vm.getFieldValue('profile.name')).toBe('新记录')
-    expect(typeof wrapper.vm.getFormMethod().value?.validate).toBe('function')
-    expect(typeof wrapper.vm.getFormMethod().validate).toBe('function')
+    expect(typeof wrapper.vm.getFormMethod()?.validate).toBe('function')
+    expect(typeof wrapper.vm.getFormMethod()?.validate).toBe('function')
   })
 })
 
@@ -88,13 +88,13 @@ describe('表单校验、融合功能与布局', () => {
       { key: 'helper.code', type: 'input', isNull: true },
     ] }, { user: { profile: { name: '' }, metadata: '保留' }, helper: { code: '123', sibling: '保留' } }, { antiShakeTime: 1000 })
     await expect(wrapper.vm.onSubmit()).rejects.toMatchObject({ code: -1, msg: '请完善表单信息' })
-    expect(wrapper.emitted('onSubmit')).toBeUndefined()
+    expect(wrapper.emitted('submit')).toBeUndefined()
     wrapper.vm.setFieldValue('user.profile.name', '新值')
     const data = await wrapper.vm.onSubmit()
     expect(getPath(data, 'user.profile.name')).toBe('新值')
     expect(getPath(data, 'helper.code')).toBeUndefined()
     expect(getPath(data, 'helper.sibling')).toBe('保留')
-    expect(wrapper.emitted('onSubmit')).toHaveLength(1)
+    expect(wrapper.emitted('submit')).toHaveLength(1)
     await expect(wrapper.vm.onSubmit()).rejects.toMatchObject({ code: 429 })
   })
   it('隐藏的同 key 配置不会覆盖可见项校验，动态配置不丢编辑值', async () => {
@@ -127,9 +127,9 @@ describe('表单校验、融合功能与布局', () => {
     vi.stubGlobal('ResizeObserver', class { constructor(callback: ResizeObserverCallback) { resize = callback } observe() {} disconnect = disconnect })
     const wrapper = form({ formItem: [0, 1, 2, 3].map(index => ({ key: `query.field${index}`, label: `字段 ${index}`, type: 'input', span: 6 })) }, {}, { inline: true })
     wrapper.vm.setFieldValue('query.field0', '不丢失')
-    await wrapper.vm.onSubmit('onSearch')
-    expect(wrapper.emitted('onSubmit')).toHaveLength(1)
-    expect(wrapper.emitted('onSearch')).toHaveLength(1)
+    await wrapper.vm.onSubmit('search')
+    expect(wrapper.emitted('submit')).toHaveLength(1)
+    expect(wrapper.emitted('search')).toHaveLength(1)
     resize?.([{ contentRect: { width: 500 } } as ResizeObserverEntry], {} as ResizeObserver)
     await flushPromises()
     expect(wrapper.findComponent(ElForm).props('labelPosition')).toBe('top')
@@ -147,7 +147,7 @@ describe('表单校验、融合功能与布局', () => {
     expect(wrapper.vm.getFormData()).toEqual({ id: 222, profile: { name: '来源值' }, metadata: '保留' })
     confirm.mockRejectedValueOnce('cancel')
     await expect(wrapper.vm.pasteData()).resolves.toBe(false)
-    localStorage.setItem('dzs-form-data-copy', '{broken')
+    localStorage.setItem('dzs-ui:form-clipboard:v1', '{broken')
     await expect(wrapper.vm.pasteData()).resolves.toBe(false)
     saveClipboard({ simple: 'different', formData: { profile: { name: '错误结构' } } })
     await expect(wrapper.vm.pasteData()).resolves.toBe(false)

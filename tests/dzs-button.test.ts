@@ -7,8 +7,8 @@ describe('dzs-button', () => {
   it('使用原生按钮，保留参考属性，透传 attrs 且 click 只执行一次', async () => {
     const click = vi.fn()
     const wrapper = mount(DzsButton, {
-      props: { type: 'primary', size: 'medium', className: 'custom', onClick: click },
-      attrs: { 'data-test': 'button', 'aria-label': '保存', nativeType: 'submit', round: true },
+      props: { type: 'primary', size: 'small', onClick: click },
+      attrs: { class: 'custom', 'data-test': 'button', 'aria-label': '保存', nativeType: 'submit', round: true },
       slots: { default: '保存', 'icon-right': '<span>→</span>' },
     })
     expect(wrapper.element.tagName).toBe('BUTTON')
@@ -16,7 +16,7 @@ describe('dzs-button', () => {
     expect(wrapper.attributes('aria-label')).toBe('保存')
     expect(wrapper.classes()).toContain('isround')
     expect(wrapper.classes()).toContain('dzs-button-primary')
-    expect(wrapper.classes()).toContain('dzs-button-medium')
+    expect(wrapper.classes()).toContain('dzs-button-small')
     expect(wrapper.classes()).not.toContain('el-button')
     expect(wrapper.classes()).toContain('custom')
     expect(wrapper.findAll('.dzs-button-icon-right')).toHaveLength(1)
@@ -59,8 +59,8 @@ describe('dzs-button', () => {
     expect(wrapper.find('.dzs-button-icon-left').exists()).toBe(false)
     expect(wrapper.find('.dzs-button-spinner').exists()).toBe(true)
   })
-  it('支持原有 icon 插槽、icon 组件属性和原生按钮实例方法', () => {
-    const icon = mount(DzsButton, { slots: { icon: '<i class="icon">+</i>', default: '新增' } })
+  it('支持 icon-left 插槽、icon 组件属性和原生按钮实例方法', () => {
+    const icon = mount(DzsButton, { slots: { 'icon-left': '<i class="icon">+</i>', default: '新增' } })
     expect(icon.find('.icon').exists()).toBe(true)
     const component = defineComponent({ render: () => h('svg', { 'data-icon': 'plus' }) })
     const custom = mount(DzsButton, { props: { icon: component } })

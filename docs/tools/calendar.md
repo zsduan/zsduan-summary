@@ -43,17 +43,28 @@ const result = getCalendar({
 
 ### 返回值
 
-返回日历对象：
+| 名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| getCalendar(option) | `CalendarResult` | 公历与农历日历对象，字段见下表；success 接收同一对象，日期无效时触发 fail 并抛出错误 |
+
+日历对象字段：
 
 | 名称 | 数据类型 | 说明 |
 | --- | --- | --- |
-| gregorianYear / gregorianMonth / gregorianDay | `string \| null` | 公历年、月、日；月日为两位数 |
+| gregorianYear | `string \| null` | 公历年份，如 `2026` |
+| gregorianMonth | `string \| null` | 公历月份，两位数，如 `01`、`12` |
+| gregorianDay | `string \| null` | 公历日号，两位数，如 `01`、`25` |
 | weekday | `string \| null` | 星期一至星期日 |
-| hours / minutes / seconds | `string \| null` | 时、分、秒；两位数 |
-| lunarYear / lunarMonth / lunarDay | `string \| null` | 农历年、月、日 |
+| hours | `string \| null` | 小时，两位数，`00`–`23` |
+| minutes | `string \| null` | 分钟，两位数，`00`–`59` |
+| seconds | `string \| null` | 秒，两位数，`00`–`59` |
+| lunarYear | `string \| null` | 农历年份数字字符串 |
+| lunarMonth | `string \| null` | 农历月份数字字符串 |
+| lunarDay | `string \| null` | 农历日号数字字符串 |
 | lunarYearCn | `string` | 农历天干地支纪年 |
-| lunarMonthCn / lunarDayCn | `string` | 农历中文月、日 |
-| zodiacYear | `string` | 农历生肖 |
+| lunarMonthCn | `string` | 农历中文月份，如 `正月`、`冬月`、`腊月` |
+| lunarDayCn | `string` | 农历中文日号，如 `初一`、`十五`、`三十` |
+| zodiacYear | `string` | 农历生肖：鼠、牛、虎、兔、龙、蛇、马、羊、猴、鸡、狗、猪 |
 | solarTerm | `string` | 节气；没有时为空字符串 |
 | gregorianFestival | `string` | 公历节日；没有时为空字符串 |
 | lunarFestival | `string` | 农历节日；没有时为空字符串 |
@@ -87,19 +98,25 @@ const result = getSolarByLunar({ year: 2027, month: '正月', day: '初一' })
 
 ### 返回值
 
-成功时返回对象：
+| 名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| getSolarByLunar(options) | `LunarToSolarResult \| undefined` | 成功时返回下表对象，success 接收同一对象；换算失败时返回 `undefined` 并触发 fail |
+
+成功对象字段：
 
 | 名称 | 数据类型 | 说明 |
 | --- | --- | --- |
 | date | `Date` | 公历 Date 对象 |
-| gregorianYear / gregorianMonth / gregorianDay | `number` | 公历年、月、日 |
+| gregorianYear | `number` | 公历年份，如 `2027` |
+| gregorianMonth | `number` | 公历月份，1–12 |
+| gregorianDay | `number` | 公历日号，1–31 |
 | weekday | `string` | 公历星期 |
-| hours / minutes / seconds | `number` | 公历时、分、秒 |
+| hours | `number` | 公历小时，0–23 |
+| minutes | `number` | 公历分钟，0–59 |
+| seconds | `number` | 公历秒，0–59 |
 | datetime | `string` | `yyyy-MM-dd HH:mm:ss` 格式的公历时间 |
 | lunar | `string` | 农历数字回显 |
 | lunarCn | `string` | 农历中文回显 |
-
-换算失败时返回 `undefined` 并触发 fail 回调。
 
 ## 导入
 

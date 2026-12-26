@@ -1,6 +1,6 @@
 <template>
   <div class="dzs-editor" :class="{ 'dzs-editor--dark': dark }" :style="{ width: cssSize(width, '100%') }">
-    <div v-if="show_save ?? showSave" class="dzs-editor__actions">
+    <div v-if="showSave" class="dzs-editor__actions">
       <span>关闭实时保存后，点击保存同步内容</span>
       <label><input v-model="realtime" type="checkbox" :disabled="readonly" />实时保存</label>
       <button type="button" :disabled="readonly" @click="save">保存</button>
@@ -16,23 +16,23 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Editor, RawEditorOptions } from 'tinymce'
-import { cssSize, readContent, writeContent } from '../shared/content'
-import { builtinPlugins, defaultToolbar, darkEditorContentStyle, editorContentStyle, imageDataUrl, loadTinyMCE, normalizeToolbar } from './runtime'
+import { cssSize } from '../shared/content'
+import { builtinPlugins, defaultToolbar, darkEditorContentStyle, editorContentStyle, imageDataUrl, loadTinyMCE } from './runtime'
 import type { DzsEditorExpose, DzsEditorProps } from './types'
 
 defineOptions({ name: 'DzsEditor' })
 const props = withDefaults(defineProps<DzsEditorProps>(), {
   height: 500, width: '100%', showSave: true, autoSave: true, placeholder: '请输入内容',
-  options: () => ({}), readonly: false, dark: false, escapeQuotes: false, language: 'zh_CN',
-  production_url: '', licenseKey: 'gpl',
+  options: () => ({}), readonly: false, dark: false, language: 'zh_CN',
+  licenseKey: 'gpl',
 })
 const emit = defineEmits<{
-  (event: 'update:modelValue' | 'update:value' | 'save' | 'change', value: string): void
+  (event: 'update:modelValue' | 'save' | 'change', value: string): void
   (event: 'ready', editor: Editor): void
   (event: 'error', error: Error): void
   (event: 'word-import', html: string, file: File): void
 }>()
-const content = ref(readContent(props.modelValue ?? props.value, props.escapeQuotes))
+const content = ref((props.modelValue ?? ''))
 const target = ref<HTMLTextAreaElement>()
 const wordInput = ref<HTMLInputElement>()
 const realtime = ref(props.autoSave)
@@ -50,17 +50,17 @@ function reportError(cause: unknown) {
 function getContent() { return instance?.getContent() ?? content.value }
 function save() {
   content.value = getContent()
-  const result = writeContent(content.value, props.escapeQuotes)
-  emit('update:modelValue', result); emit('update:value', result); emit('save', result)
+  const result = content.value
+  emit('update:modelValue', result); emit('save', result)
   return result
 }
 function onChange() {
   content.value = getContent()
-  emit('change', writeContent(content.value, props.escapeQuotes))
+  emit('change', content.value)
   if (realtime.value) save()
 }
 function setContent(value: string) {
-  content.value = readContent(value, props.escapeQuotes)
+  content.value = (value ?? '')
   if (instance && instance.getContent() !== content.value) instance.setContent(content.value)
 }
 function onFallbackInput(event: Event) {
@@ -113,11 +113,10 @@ async function initEditor() {
       font_size_formats: '12px 14px 16px 18px 20px 24px 28px 32px 36px',
       ...options,
       ...(props.dark ? { theme: 'dzs-silver-dark', skin: false, content_css: false, content_style: `${darkEditorContentStyle}\n${options.content_style ?? ''}` } : {}),
-      ...(props.production_url ? { base_url: `${props.production_url.replace(/\/$/, '')}/tinymce` } : {}),
       ...(props.languageUrl ? { language_url: props.languageUrl } : {}),
       target: target.value, height: props.height, width: '100%', readonly: props.readonly,
       placeholder: props.placeholder, plugins: pluginNames,
-      toolbar: normalizeToolbar(props.toolbar ?? options.toolbar ?? defaultToolbar),
+      toolbar: props.toolbar ?? options.toolbar ?? defaultToolbar,
       images_upload_handler: props.uploadImage ? (blob, progress) => Promise.resolve(props.uploadImage!(blob.blob() as File, progress))
         : options.images_upload_handler ?? ((blob) => imageDataUrl(blob.blob())),
       save_onsavecallback: () => { save() },
@@ -141,8 +140,8 @@ async function initEditor() {
     if (!mounted || current !== generation) editors.forEach(editor => editor.remove())
   } catch (cause) { if (mounted && current === generation) reportError(cause) }
 }
-watch(() => props.modelValue ?? props.value, value => {
-  const next = readContent(value, props.escapeQuotes)
+watch(() => props.modelValue, value => {
+  const next = (value ?? '')
   if (next !== getContent()) setContent(next)
 })
 watch(() => props.autoSave, value => { realtime.value = value })

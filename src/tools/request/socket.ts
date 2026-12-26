@@ -1,5 +1,5 @@
-// WebSocket 封装：为每项业务维护独立连接，并统一处理地址、会话令牌和可控重连。
-import { createRequestUrl, getSessionToken, type RequestQueryValue } from "./fetch";
+// WebSocket 封装：为每项业务维护独立连接，并统一处理地址和可控重连。
+import { createRequestUrl, type RequestQueryValue } from "./fetch";
 
 export interface SocketReconnectOptions {
   enabled?: boolean;
@@ -20,7 +20,6 @@ export interface SocketOptions<T = unknown> {
   url: string | URL;
   protocols?: string | string[];
   query?: Record<string, RequestQueryValue | RequestQueryValue[]>;
-  includeSession?: boolean;
   reconnect?: boolean | SocketReconnectOptions;
   /** 应用层心跳默认开启；传 false 可针对外部、不支持该协议的服务关闭。 */
   heartbeat?: boolean | SocketHeartbeatOptions;
@@ -35,10 +34,6 @@ export interface SocketOptions<T = unknown> {
 function socketUrl<T>(options: SocketOptions<T>): string {
   const url = new URL(createRequestUrl(options.url, options.query));
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-  if (url.host === window.location.host && options.includeSession !== false) {
-    const token = getSessionToken();
-    if (token && !url.searchParams.has("session")) url.searchParams.set("session", token);
-  }
   return url.toString();
 }
 

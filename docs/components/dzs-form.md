@@ -31,14 +31,14 @@ const options = {
 </script>
 
 <template>
-  <dzs-form v-model="value" :options="options" @on-submit="save" />
+  <dzs-form v-model="value" :options="options" @submit="save" />
 </template>
 ```
 
 </template>
 </DemoBlock>
 
-按钮、校验、提交防抖、复制粘贴和表单值同步均可直接使用原配置。`bottonText` 拼写继续保留，也接受 `buttonText`。
+支持校验、提交防抖、复制粘贴和表单值同步，按钮文案通过 `buttonText` 配置。
 
 ## 多层字段路径
 
@@ -76,7 +76,7 @@ const options = {
 <template #source>
 
 ```vue
-<dzs-form v-model="query" :options="searchOptions" inline @on-search="loadList" @on-reset="loadList" />
+<dzs-form v-model="query" :options="searchOptions" inline @search="loadList" @reset="loadList" />
 ```
 
 </template>
@@ -152,7 +152,7 @@ const options: DzsFormOptions = {
 ```vue
 <dzs-form v-model="value" :options="options"
   :loading-option="{ loading: busy, loadingText: '正在处理…' }"
-  @on-submit="save" />
+  @submit="save" />
 ```
 
 </template>
@@ -222,7 +222,7 @@ const options: DzsFormOptions = { formItem: [
 </template>
 </DemoBlock>
 
-`item.isSlot` 替换整项（不创建 label 与校验项）；`item.props.isSlot` 替换控件（保留 label 和校验）。两种旧配置继续可用。字段插槽提供 `item/model/value/setValue`，多层 key 建议用动态插槽名；写值使用 `setValue`，可同步两个模型和 `change` 事件。`${key}Label` 用于自定义标签。
+`item.isSlot` 替换整项（不创建 label 与校验项）；`item.props.isSlot` 替换控件（保留 label 和校验）。两种插槽分别用于替换整项和控件。字段插槽提供 `item/model/value/setValue`，多层 key 建议用动态插槽名；写值使用 `setValue`，可同步 v-model 和 `change` 事件。`${key}Label` 用于自定义标签。
 
 ## 图片、附件、富文本与 Markdown
 
@@ -266,7 +266,7 @@ await targetForm.value?.pasteData() // 会弹出覆盖确认框
 </template>
 </DemoBlock>
 
-复制仅包含配置内可见且未标记 `isNull` 的字段。粘贴会保留目标表单的隐藏 ID、未配置元数据；普通对象、数组和日期值可复制。本地 File/Blob 原始内容不写入 JSON，只能复制可序列化的 URL/元数据。文件协议或系统剪贴板不可用时，仍可使用本页保存的副本。继续兼容旧 `dzs-form-data-copy` 存储格式。
+复制仅包含配置内可见且未标记 `isNull` 的字段。粘贴会保留目标表单的隐藏 ID、未配置元数据；普通对象、数组和日期值可复制。本地 File/Blob 原始内容不写入 JSON，只能复制可序列化的 URL/元数据。文件协议或系统剪贴板不可用时，仍可使用本页保存的副本。复制内容使用当前版本的存储格式。
 
 ## 接口回填、原生方法与重置基线
 
@@ -283,7 +283,7 @@ const data = await form.value?.onSubmit()
 
 // 两边原来的原生方法访问方式均可用：
 form.value?.getFormMethod().clearValidate()
-form.value?.getFormMethod().value?.clearValidate()
+form.value?.getFormMethod()?.clearValidate()
 
 // 局部补丁；不把补丁设为新的重置基线：
 form.value?.setFormData({ user: { profile: { age: 20 } } }, { merge: true, resetBaseline: false })
@@ -292,7 +292,7 @@ form.value?.setFormData({ user: { profile: { age: 20 } } }, { merge: true, reset
 </template>
 </DemoBlock>
 
-外部异步传入新记录、调用 `setFormData`，均会更新重置基线；正常 v-model 回传不会把每次输入变成新基线。`clearForm/onReset/onCancel`（编辑状态）恢复该基线并清理校验。普通空字段仍采用配置默认值。基于原有 `value` 的 `v-model:value` 与默认 `v-model` 同时支持。
+外部异步传入新记录、调用 `setFormData`，均会更新重置基线；正常 v-model 回传不会把每次输入变成新基线。`clearForm/onReset/onCancel`（编辑状态）恢复该基线并清理校验。普通空字段仍采用配置默认值。使用默认 `v-model` 同步表单数据。
 
 ## 支持的配置类型
 
@@ -305,10 +305,8 @@ form.value?.setFormData({ user: { profile: { age: 20 } } }, { merge: true, reset
 | 属性 | 说明 | 类型 | 默认值 | 可选值 |
 | --- | --- | --- | --- | --- |
 | options | 组件配置，详见上方示例 | `DzsFormOptions` | `{}` | — |
-| model-value | 默认 v-model；与旧版模型同时传入时优先 | `DzsFormData` | `undefined` | — |
-| value | 兼容 v-model:value | `DzsFormData` | `undefined` | — |
-| botton-text | 兼容原版拼写的按钮文案 | `DzsFormButtonText` | `{}` | — |
-| button-text | 按钮文案，覆盖 botton-text | `DzsFormButtonText` | `{}` | — |
+| model-value | 默认 v-model | `DzsFormData` | `undefined` | — |
+| button-text | 自定义按钮文案 | `DzsFormButtonText` | `{}` | — |
 | show-button | 显示默认按钮 | `boolean` | `true` | — |
 | show-footer | 显示底部区域 | `boolean` | `true` | — |
 | anti-shake-time | 提交防抖间隔，单位 ms | `number` | `1000` | — |
@@ -322,7 +320,7 @@ form.value?.setFormData({ user: { profile: { age: 20 } } }, { merge: true, reset
 | disabled | 禁用组件 | `boolean` | `undefined` | — |
 | copy-and-paste | 显示复制粘贴工具 | `boolean` | `true` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 未传模型时由字段 defaultValue 初始化；默认按钮文案为提交、取消、搜索、重置、关闭。disabled 未传时跟随 options.formProps.disabled。
 
@@ -331,14 +329,9 @@ form.value?.setFormData({ user: { profile: { age: 20 } } }, { merge: true, reset
 | 事件 | 说明 | 参数（含类型） | 返回值 |
 | --- | --- | --- | --- |
 | update:modelValue | 同步对应 v-model | `data: DzsFormData` | `void` |
-| update:value | 同步对应 v-model | `data: DzsFormData` | `void` |
-| onSubmit | 过滤 `isNull` 后的嵌套提交对象 | `data: DzsFormData` | `void` |
 | submit | 过滤 `isNull` 后的嵌套提交对象 | `data: DzsFormData` | `void` |
-| onSearch | inline 搜索提交对象 | `data: DzsFormData` | `void` |
 | search | inline 搜索提交对象 | `data: DzsFormData` | `void` |
-| onReset | 当前表单对象 | `data: DzsFormData` | `void` |
 | reset | 当前表单对象 | `data: DzsFormData` | `void` |
-| onCancel | 当前表单对象 | `data: DzsFormData` | `void` |
 | cancel | 当前表单对象 | `data: DzsFormData` | `void` |
 | copy | 触发 copy 时通知 | `data: DzsFormData` | `void` |
 | paste | 触发 paste 时通知 | `data: DzsFormData` | `void` |

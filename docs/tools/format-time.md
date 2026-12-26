@@ -28,7 +28,21 @@ const result = formatTime({ date: '2026-12-25 20:33:30', format: 'yyyy-MM-dd HH:
 | options.format | 格式化模板，支持 yyyy、MM、dd、HH、mm、ss、S | `yyyy-MM-dd HH:mm:ss` |
 | success / fail / complete | 成功、失败和完成回调 | — |
 
-返回值：`string`，格式化后的日期字符串。
+### 返回值
+
+| 名称 | 数据类型 | 说明 | 示例 |
+| --- | --- | --- | --- |
+| 返回结果 | `string` | 按指定模板格式化后的日期字符串 | `2026-12-25 20:33:30` |
+
+### 回调参数
+
+| 名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| success(value) | `string` | 格式化成功的字符串，与返回结果相同 |
+| fail(error) | `Error` | 格式化失败的错误；函数同时抛出该错误 |
+| complete.code | `number` | 完成状态码：`200` 为成功，`-1` 为失败 |
+| complete.msg | `string` | 成功时为 `success`，失败时为错误原因 |
+| complete.data | `string \| undefined` | 成功时为格式化字符串，失败时不提供 |
 
 ## asyncFormatTime 异步日期格式化
 
@@ -51,7 +65,13 @@ const result = await asyncFormatTime({ date: '2026-12-25 20:33:30', format: 'yyy
 | options.date | 需要格式化的时间 | 当前时间 |
 | options.format | 格式化模板 | `yyyy-MM-dd HH:mm:ss` |
 
-返回值：`Promise<string>`，resolve 的值为格式化后的字符串。
+### 返回值
+
+| 名称 | 数据类型 | 说明 | 示例 |
+| --- | --- | --- | --- |
+| 返回结果 | `Promise<string>` | 成功时兑现为格式化字符串；失败时以 `Error` 拒绝 | `await` 后为 `2026/12/25 20:33` |
+
+支持与 `formatTime` 相同的 success、fail、complete 回调，回调参数见上方表格。
 
 ## chainFormatTime 链式日期格式化
 
@@ -71,10 +91,14 @@ const result = chainFormatTime('2026-12-25').format('yyyy年MM月dd日').time
 | 参数 | 说明 | 默认值 |
 | --- | --- | --- |
 | time | 需要格式化的日期 | 当前时间 |
-| format(pattern) | 设置格式模板并返回链式对象 | — |
-| time | 读取 `.format()` 生成的格式化字符串 | 空字符串 |
 
-返回值：调用 `format(pattern)` 返回链式对象；读取 `time` 属性得到 `string`。
+### 返回值
+
+| 名称 | 数据类型 | 说明 | 示例 |
+| --- | --- | --- | --- |
+| 返回结果 | `ReturnType<typeof chainFormatTime>` | 包含 `format()` 方法和只读 `time` 属性的链式对象 | `chainFormatTime('2026-12-25')` |
+| format(pattern) | `ReturnType<typeof chainFormatTime>` | 更新格式并返回同一个链式对象，可继续调用 | `.format('yyyy年MM月dd日')` |
+| time | `string` | 最近一次格式化的结果；尚未调用 `format()` 时为空字符串 | `2026年12月25日` |
 
 ## setTime.format 链式对象格式化日期
 
@@ -101,7 +125,18 @@ const result = setTime.format(
 | options.format | 格式化模板 | `yyyy-MM-dd HH:mm:ss` |
 | callback | 接收 `{ dateInfo, date }` 的回调 | — |
 
-返回值：`string`。回调参数 `date` 为 `string`，`dateInfo` 为对象，包含 year、month、day、hour、minutes、seconds、time 和 date。
+### 返回值
+
+| 名称 | 数据类型 | 说明 | 示例 |
+| --- | --- | --- | --- |
+| 返回结果 | `string` | 按指定模板格式化后的日期 | `2026-12-25` |
+
+### callback 回调参数
+
+| 名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| date | `string` | 格式化后的字符串，与返回结果相同 |
+| dateInfo | `DateInfo` | 日期的各个组成部分，详见下方 [DateInfo 日期信息](#date-info) |
 
 ## setTime.diff 计算时间差
 
@@ -125,7 +160,23 @@ const result = setTime.diff({
 | endDate | 差值结束时间 | 当前时间 |
 | callback | 接收差值结果的回调 | — |
 
-返回值：`TimeDiffResult` 对象。`allday`、`allHours`、`allMinutes`、`allSeconds` 为 `number` 总量；`day`、`hours`、`minutes`、`seconds`、`timeDiff` 也为 `number`，分别表示分解后的单位和毫秒差。
+### 返回值
+
+返回 `TimeDiffResult` 对象，callback 接收同样的对象。示例为上方两个时间相差 **1 天 2 小时 30 分钟**。
+
+| 名称 | 数据类型 | 中文含义与说明 | 示例 |
+| --- | --- | --- | --- |
+| allday | `number` | 总天数，四舍五入至 3 位小数 | `1.104` |
+| day | `number` | 完整天数，向下取整 | `1` |
+| hours | `number` | 扣除完整天数后的小时部分 | `2` |
+| allHours | `number` | 总小时数，四舍五入至 3 位小数 | `26.5` |
+| minutes | `number` | 扣除完整小时后的分钟部分 | `30` |
+| allMinutes | `number` | 总分钟数，四舍五入至 3 位小数 | `1590` |
+| seconds | `number` | 扣除完整分钟后的秒部分 | `0` |
+| allSeconds | `number` | 总秒数，四舍五入至 3 位小数 | `95400` |
+| timeDiff | `number` | 原始毫秒差，等于结束时间减去开始时间 | `95400000` |
+
+结束时间早于开始时间时差值为负；分解字段按余数和向下取整计算，不取绝对值。
 
 ## setTime.last 获取前后日期
 
@@ -148,7 +199,16 @@ const result = setTime.last({ date: '2026-12-25', num: 2, type: 'day' })
 | format | 日期格式 | day/week 为 `yyyy-MM-dd`，hour 为 `yyyy-MM-dd HH:mm` |
 | callback | 接收结果对象的回调 | — |
 
-返回值：`TimePositionResult` 对象。`previousDate`、`nextDate`、`nowDate` 为 `string`，`dateInfo` 为 `DateInfo` 对象；num 为负数时填写 previousDate，否则填写 nextDate。
+### 返回值
+
+返回 `TimePositionResult` 对象，callback 接收同样的对象。
+
+| 名称 | 数据类型 | 说明 | 示例 |
+| --- | --- | --- | --- |
+| previousDate | `string` | 向前偏移的日期；仅 `num < 0` 时有值，否则为空字符串 | 本例为 `''` |
+| nextDate | `string` | 向后偏移的日期；仅 `num >= 0` 时有值，否则为空字符串 | `2026-12-27` |
+| nowDate | `string` | 基准日期按 format 格式化后的字符串 | `2026-12-25` |
+| dateInfo | `DateInfo` | 基准日期的信息，非偏移后的日期；详见 [DateInfo 日期信息](#date-info) | `dateInfo.day` 为 `25` |
 
 ## setTime.week 获取星期
 
@@ -168,7 +228,20 @@ const result = setTime.week('2026-12-25')
 | date | 需要判断星期的日期 | 当前时间 |
 | callback | 接收 format、date、dateInfo、week 的回调 | — |
 
-返回值：`string`，星期中文字符：日、一、二、三、四、五、六。回调参数中的 `date` 为 `Date`，`format` 和 `week` 为 `string`，`dateInfo` 为 `DateInfo` 对象。
+### 返回值
+
+| 名称 | 数据类型 | 说明 | 可选值 / 示例 |
+| --- | --- | --- | --- |
+| 返回结果 | `string` | 日期对应的中文星期字符 | `日`、`一`、`二`、`三`、`四`、`五`、`六`；本例为 `五` |
+
+### callback 回调参数
+
+| 名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| format | `string` | `yyyy-MM-dd` 格式的日期字符串 |
+| date | `Date` | 解析后的日期对象 |
+| dateInfo | `DateInfo` | 日期组成信息，详见 [DateInfo 日期信息](#date-info) |
+| week | `string` | 中文星期字符，与返回结果相同 |
 
 ## setTime.day 获取日期序号
 
@@ -189,7 +262,22 @@ const result = setTime.day({ date: '2026-12-25', type: 'year' })
 | type | 统计范围 | `year`、`month`、`week`；默认 `year` |
 | callback | 接收 format、date、dateInfo、num 的回调 | — |
 
-返回值：`number`，日期在指定范围内的序号；week 范围返回星期序号，周日为 0。回调参数中的 `date` 为 `Date`，`format` 为 `string`，`dateInfo` 为 `DateInfo`，`num` 为 `number`。
+### 返回值
+
+| type | 数据类型 | 说明 | 示例 |
+| --- | --- | --- | --- |
+| `year` | `number` | 日期在当年内的序号，从 1 开始 | `359` |
+| `month` | `number` | 日期在当月内的日号，范围 1–31 | `25` |
+| `week` | `number` | 星期序号，0 为周日，1–6 为周一至周六 | `5` |
+
+### callback 回调参数
+
+| 名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| format | `string` | `yyyy-MM-dd` 格式的日期字符串 |
+| date | `Date` | 解析后的日期对象 |
+| dateInfo | `DateInfo` | 日期组成信息，详见 [DateInfo 日期信息](#date-info) |
+| num | `number` | 指定范围内的日期序号，与返回结果相同 |
 
 ## setTime.leapYear 判断闰年
 
@@ -206,10 +294,38 @@ const result = setTime.leapYear('2026-12-25')
 
 | 参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| date | 需要判断的日期或年份 | 当前时间 |
+| date | 需要判断的日期，支持日期字符串、Date 或毫秒时间戳；数字按时间戳解析，不直接表示年份 | 当前时间 |
 | callback | 接收 format、date、dateInfo、leapYear 的回调 | — |
 
-返回值：`boolean`，表示该日期所在年份是否为闰年。回调参数中的 `date` 为 `Date`，`format` 为 `string`，`dateInfo` 为 `DateInfo`，`leapYear` 为 `boolean`。
+### 返回值
+
+| 名称 | 数据类型 | 说明 | 可选值 / 示例 |
+| --- | --- | --- | --- |
+| 返回结果 | `boolean` | 日期所在年份是否为闰年 | `true` 闰年、`false` 平年；2026 年为 `false` |
+
+### callback 回调参数
+
+| 名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| format | `string` | `yyyy-MM-dd` 格式的日期字符串 |
+| date | `Date` | 解析后的日期对象 |
+| dateInfo | `DateInfo` | 日期组成信息，详见 [DateInfo 日期信息](#date-info) |
+| leapYear | `boolean` | 是否为闰年，与返回结果相同 |
+
+## DateInfo 日期信息 {#date-info}
+
+`setTime` 的返回值或回调中出现的 `dateInfo` 均采用以下结构。时间按运行环境的本地时区解析。
+
+| 名称 | 数据类型 | 中文含义与说明 | 示例 |
+| --- | --- | --- | --- |
+| year | `number` | 公历年份 | `2026` |
+| month | `number` | 月份，范围 1–12 | `12` |
+| day | `number` | 当月日号，范围 1–31 | `25` |
+| hour | `number` | 小时，范围 0–23 | `20` |
+| minutes | `number` | 分钟，范围 0–59 | `33` |
+| seconds | `number` | 秒，范围 0–59 | `30` |
+| time | `number` | 从 Unix 纪元起计算的毫秒时间戳 | `date.getTime()` 的结果 |
+| date | `string` | 默认 `yyyy-MM-dd HH:mm:ss` 格式的日期时间 | `2026-12-25 20:33:30` |
 
 ## 导入
 

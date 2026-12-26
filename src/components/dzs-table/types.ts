@@ -2,7 +2,7 @@ import type { TableInstance, TableColumnCtx } from 'element-plus'
 import type { Ref, VNodeChild } from 'vue'
 
 export type DzsTableRow = Record<string, unknown>
-export type DzsTableOperation = 'edit' | 'detail' | 'details' | 'delete' | 'del'
+export type DzsTableOperation = 'edit' | 'detail' | 'delete'
 export type DzsTableSider = 'search' | 'column' | 'height'
 export type DzsTableDensity = '' | 'mini' | 'middle' | 'max'
 export interface DzsTableScope<T extends DzsTableRow = DzsTableRow> {
@@ -28,7 +28,6 @@ export interface DzsTableProps {
   list?: DzsTableRow[]
   operation?: DzsTableOperation[]
   operationOption?: Record<string, unknown>
-  operationWidth?: number | string
   tableOptions?: Record<string, unknown>
   selectionOption?: Record<string, unknown>
   paginationOptions?: Record<string, unknown>
@@ -52,12 +51,10 @@ export interface DzsTableChange<T extends DzsTableRow = DzsTableRow> {
   status: DzsTableStatus
   title: string
   data: T | number
-  /** 保留 admin 原有字段，与 data 相同。分页请优先使用 onPageChange。 */
-  size: T | number
 }
 export interface DzsTablePageChange { status: 'size' | 'page'; title: string; data: number }
 export type DzsTableInstance = TableInstance
-export type DzsTableNative = DzsTableInstance & { readonly value: DzsTableInstance | undefined }
+export type DzsTableNative = DzsTableInstance | undefined
 export interface DzsTableExpose {
   tableRef: Ref<DzsTableInstance | undefined>
   getTableMethods(): DzsTableNative
@@ -71,19 +68,4 @@ export interface DzsTableExpose {
   onEdit(row: DzsTableRow): void
   onDetails(row: DzsTableRow): void
   onDel(row: DzsTableRow): void
-}
-export type operationInstance = DzsTableOperation
-export type siderInstance = DzsTableSider
-export type tableStatusInstance = DzsTableStatus
-export type statusInstance = DzsTableStatus
-export interface dzsTableProps<T extends DzsTableRow = DzsTableRow> {
-  onChange: (event: DzsTableChange<T>) => void
-  change: (event: DzsTableChange<T>) => void
-  onPageChange: (event: DzsTablePageChange) => void
-  sizeChange: (size: number) => void
-  currentChange: (page: number) => void
-  selectionChange: (rows: T[]) => void
-  onEdit: (row: T) => void
-  onDetails: (row: T) => void
-  onDelete: (row: T) => void
 }

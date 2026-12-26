@@ -19,8 +19,8 @@ async function startStream() {
   const messages = ['## 流式输出示例\n\n', '内容分段到达，', '组件会逐字展示。\n\n', '**不会修改传入的 streamList。**']
   let index = 0
   timer = setInterval(() => {
-    chunks.value.push(index < messages.length ? { message: messages[index++] } : { isEnd: true })
-    if (index >= messages.length && chunks.value.at(-1)?.isEnd) clearInterval(timer)
+    chunks.value.push(index < messages.length ? { message: messages[index++] } : { end: true })
+    if (index >= messages.length && chunks.value.at(-1)?.end) clearInterval(timer)
   }, 180)
 }
 onBeforeUnmount(() => clearInterval(timer))

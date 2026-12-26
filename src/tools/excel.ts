@@ -31,7 +31,7 @@ async function readBytes(file: ExcelReadOptions['file']): Promise<{ bytes: Array
 }
 
 /** 读取 xls/xlsx，返回各工作表 JSON、HTML、CSV 和公式。 */
-export async function readeExcel(options: ExcelReadOptions): Promise<ExcelResult> {
+export async function readExcel(options: ExcelReadOptions): Promise<ExcelResult> {
   try {
     const source = await readBytes(options.file)
     const workbook = XLSX.read(source.bytes, { type: 'array' })
@@ -55,10 +55,6 @@ export async function readeExcel(options: ExcelReadOptions): Promise<ExcelResult
   }
 }
 
-export const asyncReadeExcel = readeExcel
-export const readeXlsx = readeExcel
-export const readExcel = readeExcel
-export const readXlsx = readeExcel
 
 /** 将读取结果中的工作表数据导出为 CSV、XLS 或 XLSX 并触发浏览器下载。 */
 export function exportExcel(result: ExcelResult, format: ExcelExportFormat = 'xlsx', fileName = result.xlsxname.replace(/\.[^.]+$/, '') || 'export') : void {
@@ -86,4 +82,4 @@ export function exportExcel(result: ExcelResult, format: ExcelExportFormat = 'xl
 export const exportCsv = (result: ExcelResult, fileName?: string): void => exportExcel(result, 'csv', fileName)
 export const exportXls = (result: ExcelResult, fileName?: string): void => exportExcel(result, 'xls', fileName)
 export const exportXlsx = (result: ExcelResult, fileName?: string): void => exportExcel(result, 'xlsx', fileName)
-export default readeExcel
+export default readExcel

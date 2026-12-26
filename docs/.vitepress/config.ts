@@ -15,6 +15,7 @@ export default defineConfig({
   router: { prefetchLinks: false },
   outDir: process.env.DZS_DOCS_OUT_DIR || `../dist/${buildDate}/docs`,
   cleanUrls: false,
+  buildConcurrency: 1,
   lastUpdated: false,
   vite: {
     plugins: [vueJsx(), ...(process.env.DZS_DOCS_HASH === 'true' ? [hashRouter({ portable: true })] : []), Components({
@@ -31,7 +32,8 @@ export default defineConfig({
       postcss: { plugins: [postcssIsolateStyles({ includeFiles: [/vp-doc\.css$/] })] },
       preprocessorOptions: { scss: { api: 'modern-compiler' } },
     },
-    build: { chunkSizeWarningLimit: 800, modulePreload: false, cssCodeSplit: true, assetsInlineLimit: 4096 },
+    // VitePress loads page modules with @vite-ignore, so route CSS must stay in the shared stylesheet.
+    build: { chunkSizeWarningLimit: 800, modulePreload: false, cssCodeSplit: false, assetsInlineLimit: 4096 },
     server: { port: 5174 },
   },
   themeConfig: {

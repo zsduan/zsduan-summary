@@ -67,12 +67,12 @@ console.log(app)
 
 ### 返回值
 
-| 返回字符串 | 识别环境 |
-| --- | --- |
-| `wechat` | 微信 |
-| `alipay` | 支付宝 |
-| `taobao` | 淘宝 |
-| `jd` | 京东 |
-| `qq` | QQ |
-| `weibo` | 微博 |
-| `other` | 其他或未识别 |
+| 返回值 | 数据类型 | 中文含义 |
+| --- | --- | --- |
+| `wechat` | `string` | 微信 |
+| `alipay` | `string` | 支付宝 |
+| `taobao` | `string` | 淘宝 |
+| `jd` | `string` | 京东 |
+| `qq` | `string` | QQ |
+| `weibo` | `string` | 微博 |
+| `other` | `string` | 其他或未识别 |

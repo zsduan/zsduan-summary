@@ -32,11 +32,11 @@ defineOptions({ name: 'DzsUploadFile', inheritAttrs: false })
 const props = withDefaults(defineProps<DzsUploadFileProps>(), {
   action: '#', limit: 1, maxSize: 5 * 1024 * 1024,
   fileType: () => ['doc', 'docx', 'ppt', 'pptx', 'zip', 'rar', 'pdf', 'xls', 'xlsx', 'txt', 'jpg', 'png', 'jpeg'],
-  autoUpload: true, disabled: false, status: 'add', openUploadFun: false, isPhone: false, isButton: false, isOpenTip: true,
+  autoUpload: true, disabled: false, status: 'add', isPhone: false, isButton: false, isOpenTip: true,
   headers: () => ({}), data: () => ({}), name: 'file', withCredentials: false,
 })
 const emit = defineEmits<{
-  (event: 'update:modelValue' | 'update:value' | 'change', files: DzsUploadFileItem[]): void
+  (event: 'update:modelValue' | 'change', files: DzsUploadFileItem[]): void
   (event: 'upload-success', file: DzsUploadFileItem, response?: unknown): void
   (event: 'upload-remove', files: DzsUploadFileItem[], removed: DzsUploadFileItem): void
   (event: 'exceed', selected: File[], files: DzsUploadFileItem[]): void

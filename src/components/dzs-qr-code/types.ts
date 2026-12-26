@@ -1,16 +1,29 @@
 export type DzsQrCodeCorrection = 'L' | 'M' | 'Q' | 'H'
 export interface DzsQrCodeWifiOptions {
   name?: string
-  ssid?: string
   password?: string
   encryption?: 'WPA' | 'WEP' | 'nopass' | string
-  type?: 'WPA' | 'WEP' | 'nopass' | string
   hidden?: boolean
+}
+export interface DzsQrCodeVCardOptions {
+  name: string
+  phone?: string
+  email?: string
+  organization?: string
+  url?: string
+}
+export interface DzsQrCodeEmailOptions {
+  email: string
+  subject?: string
+  body?: string
+}
+export interface DzsQrCodeSmsOptions {
+  phone: string
+  body?: string
 }
 export interface DzsQrCodeOptions {
   value?: string
   size?: number
-  level?: DzsQrCodeCorrection
   errorCorrectionLevel?: DzsQrCodeCorrection
   bgColor?: string
   fgColor?: string
@@ -18,6 +31,10 @@ export interface DzsQrCodeOptions {
   scale?: number
   version?: number
   wifi?: DzsQrCodeWifiOptions
+  vcard?: DzsQrCodeVCardOptions
+  tel?: string
+  email?: string | DzsQrCodeEmailOptions
+  sms?: string | DzsQrCodeSmsOptions
   logo?: string
   logoWidth?: number
   logoHeight?: number
@@ -27,7 +44,6 @@ export interface DzsQrCodeOptions {
   textHeight?: number
   lineWidth?: number
   lineColor?: string
-  showBoder?: boolean
   showBorder?: boolean
 }
 export interface DzsQrCodeProps { option?: DzsQrCodeOptions }

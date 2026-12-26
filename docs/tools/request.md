@@ -9,7 +9,7 @@ Fetch 封装支持查询参数、JSON 请求体、超时、取消、重试以及
 ```ts
 import request, { fetchRequest } from 'dzs-ui/tools/request'
 
-// 原版支持的单个配置对象写法
+// 使用单个配置对象发起请求
 const result = await fetchRequest({
   url: '/api/users',
   method: 'GET',
@@ -43,7 +43,31 @@ const file = await fetchRequest('/api/export', { responseType: 'blob' })
 
 ### 返回值
 
-返回 `Promise<T>`。成功时先调用 success，再 resolve 响应；失败时调用 fail 后 reject `RequestError`。`responseType` 为 json/text/blob/arrayBuffer/response 时，T 为对应解析类型；auto 按 Content-Type 返回 JSON 或文本。`RequestError` 包含 status、data、url 和 code。
+| 名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| fetchRequest / request | `Promise<T>` | 成功时先调用 success，再兑现为解析后的响应数据；失败时调用 fail 后以 `RequestError` 拒绝 |
+| request.get | `Promise<T>` | GET 请求的响应数据 |
+| request.post | `Promise<T>` | POST 请求的响应数据 |
+| request.put | `Promise<T>` | PUT 请求的响应数据 |
+| request.patch | `Promise<T>` | PATCH 请求的响应数据 |
+| request.delete | `Promise<T>` | DELETE 请求的响应数据 |
+| request.all(tasks, concurrency?) | `Promise<T[]>` | 所有任务的成功结果，顺序与输入任务一致；空任务返回空数组，任一失败则拒绝 |
+| createRequestUrl(input, params?, data?) | `string` | 将地址与查询参数合并后的绝对 URL；普通对象 data 中的基本值也参与拼接 |
+
+### 响应数据类型
+
+`T` 应与服务端实际数据及 responseType 相符，类型参数本身不会校验或转换响应结构。
+
+| responseType | 成功结果的数据类型（await 后） | 中文含义 |
+| --- | --- | --- |
+| `auto` | JSON 数据或 `string` | 根据 Content-Type 解析 JSON 或文本；JSON 的字段由服务端定义 |
+| `json` | JSON 数据，通常标注为业务类型 `T` | 解析后的对象、数组、字符串、数字、布尔值或 null |
+| `text` | `string` | 响应正文文本 |
+| `blob` | `Blob` | 二进制文件数据，可用于下载或生成对象 URL |
+| `arrayBuffer` | `ArrayBuffer` | 原始二进制缓冲区 |
+| `response` | `Response` | 未解析的原生响应，可自行读取响应头和正文 |
+
+除 `response` 模式外，HTTP `204`、`205` 的成功结果为 `undefined`。失败对象的字段见下方回调参数表。
 
 ### success 和 fail 回调
 
@@ -76,10 +100,12 @@ try {
 | success(response) | `T` | 根据 responseType 解析后的响应数据，与 Promise 成功结果相同 |
 | fail(error) | `RequestError` | 重试结束后的最终错误 |
 | error.message | `string` | 错误描述 |
+| error.name | `string` | 错误名称，值为 `RequestError` |
 | error.status | `number \| undefined` | HTTP 状态码；网络错误、取消或超时可能没有状态码 |
 | error.data | `unknown` | 服务端错误响应数据 |
 | error.url | `string \| undefined` | 失败的请求地址 |
 | error.code | `string \| undefined` | 如 HTTP_ERROR、NETWORK_ERROR、REQUEST_TIMEOUT、REQUEST_ABORTED |
+| error.cause | `unknown` | 底层原始错误；未提供时为 `undefined` |
 
 默认只判断 HTTP 请求是否成功；响应 JSON 中的业务状态码由调用方处理。success 在解析成功后调用一次，fail 在最终失败后调用一次。配置 fail 不会吞掉 Promise 拒绝，使用 await 时仍需 catch。
 
@@ -110,7 +136,6 @@ socket.close()
 | url | WebSocket 地址 | 必填；`ws:` 或 `wss:` |
 | protocols | WebSocket 子协议 | 字符串或字符串数组 |
 | query | URL 查询参数 | — |
-| includeSession | 是否附加宿主会话信息 | `true`、`false`；默认 true |
 | reconnect | 断线重连 | `false`、`true` 或 `{ enabled, delay, maxDelay, maxAttempts }`；默认 false |
 | heartbeat | 应用层心跳 | `false`、`true` 或 `{ enabled, interval, timeout }`；默认 true |
 | parse | 消息解析方式 | `json`、`text`、`raw`；默认 `json` |
@@ -123,8 +148,10 @@ socket.close()
 | --- | --- | --- |
 | createSocket(options) | `SocketClient<T>` | 创建并立即连接的客户端 |
 | socket | `WebSocket \| null` | 当前原生连接 |
-| readyState | `number` | WebSocket 原生连接状态 |
-| isConnecting / isOpen | `boolean` | 连接中 / 已连接状态 |
+| readyState | `number` | 原生连接状态：`0` 连接中、`1` 已连接、`2` 关闭中、`3` 已关闭；无实例时为 `3` |
+| isConnecting | `boolean` | 是否正在连接：`true` 连接中、`false` 非连接中 |
+| isOpen | `boolean` | 是否已连接：`true` 已连接、`false` 未连接 |
+| connect() | `this` | 建立连接并返回当前客户端；正在连接或已连接时复用现有连接 |
 | send(data) | `boolean` | 连接开启且发送成功时为 true |
 | close(code?, reason?) | `void` | 主动关闭并清理重连、心跳任务 |
 
@@ -152,7 +179,6 @@ events.close()
 | --- | --- | --- |
 | url | SSE 地址 | 必填 |
 | params | URL 查询参数 | — |
-| includeSession | 是否附加宿主会话信息 | `true`、`false`；默认 true |
 | withCredentials | 是否携带凭据 | `true`、`false`；默认 true |
 | parse | 消息解析方式 | `text`、`json`；默认 `text` |
 | events | 需要监听的自定义事件名称数组 | 空数组 |
@@ -165,7 +191,8 @@ events.close()
 | --- | --- | --- |
 | createSse(options) | `SseClient<T>` | 创建并立即连接的客户端 |
 | eventSource | `EventSource \| null` | 原生 EventSource 实例 |
-| readyState | `number` | EventSource 原生连接状态 |
+| readyState | `number` | 原生连接状态：`0` 连接中、`1` 已连接、`2` 已关闭；无实例时为 `2` |
+| connect() | `this` | 建立连接并返回当前客户端；已有未关闭连接时复用 |
 | close() | `void` | 移除自定义事件监听并关闭连接 |
 
 ## 导入

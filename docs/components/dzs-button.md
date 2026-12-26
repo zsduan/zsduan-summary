@@ -137,7 +137,7 @@ async function submit() {
 
 ## 按钮尺寸
 
-从大到小提供多个尺寸，也保留参考组件中的 `medium` 和 `mini`。
+提供 large、default、small 三种尺寸。
 
 <DemoBlock>
 <ButtonDemo variant="sizes" />
@@ -146,9 +146,7 @@ async function submit() {
 ```vue
 <dzs-button size="large">large</dzs-button>
 <dzs-button size="default">default</dzs-button>
-<dzs-button size="medium">medium</dzs-button>
 <dzs-button size="small">small</dzs-button>
-<dzs-button size="mini">mini</dzs-button>
 ```
 
 </template>
@@ -178,11 +176,10 @@ async function submit() {
 | 属性 | 说明 | 类型 | 默认值 | 可选值 |
 | --- | --- | --- | --- | --- |
 | type | 组件语义类型 | `DzsButtonType` | `'default'` | `'' \| 'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` |
-| size | 显示尺寸 | `DzsButtonSize` | `''` | `'' \| 'default' \| 'large' \| 'small' \| 'medium' \| 'mini'` |
+| size | 显示尺寸 | `DzsButtonSize` | `''` | `'' \| 'default' \| 'large' \| 'small'` |
 | loading | 加载状态 | `boolean` | `false` | — |
 | disabled | 禁用组件 | `boolean` | `false` | — |
 | loading-text | 加载时的替代文字 | `string` | `''` | — |
-| class-name | 附加类名 | `string` | `''` | — |
 | plain | 朴素风格 | `boolean` | `false` | — |
 | round | 圆角风格 | `boolean` | `false` | — |
 | circle | 圆形风格 | `boolean` | `false` | — |
@@ -190,7 +187,7 @@ async function submit() {
 | native-type | 原生按钮类型 | `'button' \| 'submit' \| 'reset'` | `'button'` | `'button' \| 'submit' \| 'reset'` |
 | icon | 左侧图标 | `Component` | `undefined` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
@@ -203,7 +200,6 @@ async function submit() {
 | 插槽 | 说明 | 作用域参数 | 内容返回 |
 | --- | --- | --- | --- |
 | `icon-left` | 自定义 icon-left 区域 | 无 | VNode 内容 |
-| `icon` | 自定义 icon 区域 | 无 | VNode 内容 |
 | `default` | 默认内容 | 无 | VNode 内容 |
 | `icon-right` | 自定义 icon-right 区域 | 无 | VNode 内容 |
 

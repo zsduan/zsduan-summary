@@ -41,10 +41,10 @@ const controlProps = computed(() => {
   if (type.value === 'textarea') result.type = 'textarea'
   if (type.value === 'uploadImg' || type.value === 'uploadFile') { result.status = props.details ? 'details' : native.status || 'add'; result.isPhone = props.mobile }
   if (type.value === 'editor') {
-    result.showSave = false; result.show_save = false
+    result.showSave = false
     result.readonly = props.details || props.disabled || Boolean(native.readonly)
     if (props.details) result.options = { ...(native.options as Record<string, unknown> || {}), toolbar: false, menubar: false, statusbar: false }
-    // 让关闭实时保存的旧配置也能把当前编辑内容交给表单，且不重复发送 change。
+    // Keep form state in sync when editor auto-save is disabled.
     result.onChange = (value: unknown) => { if (typeof native.onChange === 'function') native.onChange(value); updateValue(value) }
   }
   if (type.value === 'markdown') { result.isPreview = props.details || props.disabled || Boolean(native.isPreview); if (props.mobile) result.markdownOption = { ...(native.markdownOption as Record<string, unknown> || {}), subfield: false } }

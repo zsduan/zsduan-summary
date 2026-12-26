@@ -36,6 +36,7 @@ for (const target of builds) {
   if (result.status !== 0) {
     process.stderr.write(result.stdout || '')
     process.stderr.write(result.stderr || '')
+    process.stderr.write(`构建进程状态：${result.status}，信号：${result.signal ?? '无'}${result.error ? `，错误：${result.error.message}` : ''}\n`)
     throw new Error(`${target.name} 文档站构建失败`)
   }
 

@@ -97,4 +97,33 @@ setTheme('#7254f3')
 | mix | `first: string, second: string, weight = 0.5` | `string` |
 | generateTheme | `primaryColor: string` | `Record<string, string>` |
 | setTheme | `primaryColor: string, options?: { prefix?: string; target?: HTMLElement }` | `void` |
-| setThemeColor | `string` 或 `{ color, name, generate }` | 规范化后的颜色 |
+
+## 返回值
+
+| 方法 | 数据类型 | 说明 | 示例 |
+| --- | --- | --- | --- |
+| hexToRgb | `RGB` | 红、绿、蓝三个颜色通道组成的对象，字段见下表 | `{ r: 64, g: 158, b: 255 }` |
+| rgbToHex | `string` | 小写六位十六进制颜色，包含 `#` 前缀 | `#409eff` |
+| mix | `string` | 混合后的小写六位十六进制颜色 | `#808080` |
+| generateTheme | `Record<string, string>` | CSS 变量名到颜色字符串的映射，字段见下表 | `variables['--el-color-primary']` |
+| setTheme | `void` | 应用主题色，无返回值 | — |
+
+### RGB 返回字段
+
+| 名称 | 数据类型 | 中文含义 | 范围 |
+| --- | --- | --- | --- |
+| r | `number` | 红色通道 | 0–255 的整数 |
+| g | `number` | 绿色通道 | 0–255 的整数 |
+| b | `number` | 蓝色通道 | 0–255 的整数 |
+
+### generateTheme 返回字段
+
+| 名称 | 数据类型 | 中文含义 |
+| --- | --- | --- |
+| --el-color-primary | `string` | 规范化后的主色 |
+| --el-color-primary-light-3 | `string` | 主色混入 30% 白色得到的浅色 |
+| --el-color-primary-light-5 | `string` | 主色混入 50% 白色得到的浅色 |
+| --el-color-primary-light-7 | `string` | 主色混入 70% 白色得到的浅色 |
+| --el-color-primary-light-8 | `string` | 主色混入 80% 白色得到的浅色 |
+| --el-color-primary-light-9 | `string` | 主色混入 90% 白色得到的浅色 |
+| --el-color-primary-dark-2 | `string` | 主色混入 20% 黑色得到的深色 |

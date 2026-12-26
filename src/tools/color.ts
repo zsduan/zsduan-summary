@@ -1,12 +1,5 @@
 export interface RGB { r: number; g: number; b: number }
 export interface ThemeOptions { prefix?: string; target?: HTMLElement }
-export interface ThemeColorOptions extends ThemeOptions {
-  color: string
-  generate?: boolean
-  name?: string
-  success?: (color: string) => void
-  fail?: (error: Error) => void
-}
 
 /**
  * 解析三位或六位十六进制颜色。
@@ -75,24 +68,4 @@ export function setTheme(primaryColor: string, options: ThemeOptions = {}): void
   const target = options.target ?? (typeof document === 'undefined' ? undefined : document.documentElement)
   if (!target) return
   for (const [key, value] of Object.entries(variables)) target.style.setProperty(key.replace('--el-', options.prefix ?? '--el-'), value)
-}
-
-/** 兼容旧版 setThemecolor 配置，同时写入自定义变量和 Element Plus 色阶。 */
-export function setThemeColor(input: string | ThemeColorOptions): string {
-  const options: ThemeColorOptions = typeof input === 'string' ? { color: input } : input
-  try {
-    const color = rgbToHex(hexToRgb(options.color))
-    const target = options.target ?? (typeof document === 'undefined' ? undefined : document.documentElement)
-    if (target) {
-      target.style.setProperty(options.name ?? '--themecolor', color)
-      if (options.generate !== false) for (let index = 0; index <= 9; index += 1) target.style.setProperty(`${options.name ?? '--themecolor'}0${index}`, `rgba(${hexToRgb(color).r},${hexToRgb(color).g},${hexToRgb(color).b},0.${index})`)
-    }
-    setTheme(color, options)
-    options.success?.(color)
-    return color
-  } catch (error) {
-    const reason = error instanceof Error ? error : new Error(String(error))
-    options.fail?.(reason)
-    throw reason
-  }
 }

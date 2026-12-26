@@ -45,6 +45,16 @@ save.cancel()  // 取消计时器和待执行的参数
 | options.trailing | 等待结束后执行末次调用 | true |
 | options.maxWait | 连续调用时的最长等待时间，不小于 wait | — |
 
-返回带 `cancel()`、`flush()`、`pending()` 的函数。调用返回最近一次执行结果，尚未执行时为 `undefined`。首尾都开启时，单次调用只执行一次。
+## 返回值
+
+| 名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| debounce(fn, wait, options) | `Debounced<F>` | 带以下控制方法的防抖函数；`F` 表示原函数类型 |
+| 返回函数(...args) | `ReturnType<F> \| undefined` | 最近一次实际执行的返回值；尚未执行时为 `undefined`，不会等待延迟执行完成 |
+| cancel() | `void` | 取消计时器和待执行参数，无返回值 |
+| flush() | `ReturnType<F> \| undefined` | 立即执行待处理的尾部调用并返回结果；无待处理调用时返回最近结果，尚未执行时为 `undefined` |
+| pending() | `boolean` | 是否存在计时器：`true` 存在、`false` 不存在，不表示原函数的异步任务是否完成 |
+
+首尾都开启时，单次调用只执行一次。`cancel()` 不清除最近一次已执行的返回结果。
 
 组件卸载时调用 `cancel()` 清理等待中的任务。

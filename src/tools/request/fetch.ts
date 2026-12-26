@@ -1,4 +1,4 @@
-// Fetch 请求封装：统一处理参数、Electron 会话令牌、超时、重试和响应解析。
+// Fetch 请求封装：统一处理参数、超时、重试和响应解析。
 
 export type RequestResponseType = "auto" | "json" | "text" | "blob" | "arrayBuffer" | "response";
 
@@ -23,8 +23,6 @@ export interface RequestOptions<T = unknown> extends Omit<RequestInit, "body" | 
   timeout?: number;
   retry?: number | RequestRetryOptions;
   signal?: AbortSignal;
-  /** 是否自动携带 preload 提供的 Electron 内部会话令牌，默认开启。 */
-  sessionToken?: boolean;
   /** 自定义可接受的 HTTP 状态码。 */
   validateStatus?: (status: number) => boolean;
   /** 请求成功且响应完成解析后调用，res 会自动推导为本次请求的响应类型。 */
@@ -69,11 +67,6 @@ export class RequestError extends Error {
 
 const IDEMPOTENT_METHODS = new Set(["GET", "HEAD", "OPTIONS", "PUT", "DELETE"]);
 const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
-
-/** 保留为兼容入口；通用浏览器请求不读取宿主应用令牌。 */
-export function getSessionToken(): string {
-  return "";
-}
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -190,11 +183,6 @@ async function execute<T>(url: string, options: RequestOptions<T>, method: strin
   }
 
   const headers = new Headers(options.headers);
-  const sameOrigin = new URL(url).origin === window.location.origin;
-  if (sameOrigin && options.sessionToken !== false && !headers.has("X-Video-Session-Token")) {
-    const token = getSessionToken();
-    if (token) headers.set("X-Video-Session-Token", token);
-  }
 
   let body = options.body;
   if (options.data !== undefined && method !== "GET" && method !== "HEAD") {
@@ -212,7 +200,6 @@ async function execute<T>(url: string, options: RequestOptions<T>, method: strin
     responseType = "auto",
     timeout: _timeout,
     retry: _retry,
-    sessionToken: _sessionToken,
     validateStatus,
     signal: _signal,
     success: _success,

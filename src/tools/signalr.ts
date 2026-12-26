@@ -33,7 +33,5 @@ export async function connectSignalR(options: SignalROptions): Promise<HubConnec
   }
 }
 
-/** 旧名称兼容别名。 */
-export const signalRcoont = connectSignalR
 export async function stopSignalR(connection: HubConnection): Promise<void> { await connection.stop() }
 export default connectSignalR

@@ -15,7 +15,6 @@ import DirectiveVersionDemo from '../demos/directive-version-demo.vue'
 | `currentVersion` | `string` | `'1.0.0'` | 当前应用版本，支持 `v2.1.0` 等写法；按数字段比较主版本号 |
 | `isDev` | `boolean` | `false` | 为 `true` 时全部显示，跳过版本比较和后缀隐藏规则 |
 | `suffixRules` | `DzsVersionSuffixRule[]` | 见下方默认规则表 | 按顺序匹配元素声明版本的后缀；传入后替换整组默认规则 |
-| `debug` | `boolean` | `false` | 兼容保留项，目前不会输出调试日志 |
 
 默认后缀规则：
 

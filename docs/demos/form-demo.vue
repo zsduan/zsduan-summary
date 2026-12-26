@@ -31,7 +31,7 @@ function reset() { void form.value?.onReset(); status.value = '已重置' }
 
 <template>
   <div class="demo-box migration-demo">
-    <dzs-form ref="form" v-model="value" :options="options" :inline="variant === 'inline'" :status="variant === 'details' ? 'details' : 'add'" :copy-and-paste="variant !== 'inline'" @on-submit="status = '提交事件：' + JSON.stringify($event)" @change="status = '字段 ' + $event.key + ' 已修改'">
+    <dzs-form ref="form" v-model="value" :options="options" :inline="variant === 'inline'" :status="variant === 'details' ? 'details' : 'add'" :copy-and-paste="variant !== 'inline'" @submit="status = '提交事件：' + JSON.stringify($event)" @change="status = '字段 ' + $event.key + ' 已修改'">
       <template v-if="variant === 'basic'" #footerBtn><dzs-button @click="status = '自定义底部按钮'">自定义按钮</dzs-button></template>
     </dzs-form>
     <div class="demo-row">

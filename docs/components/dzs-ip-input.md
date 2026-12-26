@@ -4,7 +4,7 @@ import IpInputDemo from '../demos/ip-input-demo.vue'
 
 # IpInput IP 地址输入
 
-四段式 IPv4 输入，兼容原 `value` / `update:value` / `input`，增加默认 v-model。修复清空变成 0、全局按键干扰、焦点切换和完整地址粘贴等问题。
+四段式 IPv4 输入，通过默认 v-model 同步地址，change 通知内容变化。修复清空变成 0、全局按键干扰、焦点切换和完整地址粘贴等问题。
 
 ## 基础引入
 
@@ -38,7 +38,7 @@ const ip = ref('192.168.1.1')
 <template #source>
 
 ```vue
-<dzs-ip-input v-model:value="ip" disabled />
+<dzs-ip-input v-model="ip" disabled />
 <dzs-ip-input v-model="ip" readonly size="small" />
 ```
 
@@ -49,15 +49,14 @@ const ip = ref('192.168.1.1')
 
 | 属性 | 说明 | 类型 | 默认值 | 可选值 |
 | --- | --- | --- | --- | --- |
-| model-value | 默认 v-model；与旧版模型同时传入时优先 | `string` | `undefined` | — |
-| value | 兼容 v-model:value | `string` | `undefined` | — |
+| model-value | 默认 v-model | `string` | `undefined` | — |
 | disabled | 禁用组件 | `boolean` | `false` | — |
 | readonly | 只读状态 | `boolean` | `false` | — |
 | size | 显示尺寸 | `'' \| 'small' \| 'default' \| 'large'` | `''` | `'' \| 'small' \| 'default' \| 'large'` |
 | placeholder | 输入占位文字 | `string` | `''` | — |
 | aria-label | 辅助访问名称 | `string` | `'IPv4 地址'` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 未传模型时使用空字符串；未设置 size 时跟随全局 Element Plus 配置。`invalid` 仅表示粘贴了无效完整地址，不覆盖当前值。
 
@@ -66,8 +65,6 @@ const ip = ref('192.168.1.1')
 | 事件 | 说明 | 参数（含类型） | 返回值 |
 | --- | --- | --- | --- |
 | update:modelValue | 同步对应 v-model | `value: string` | `void` |
-| update:value | 同步对应 v-model | `value: string` | `void` |
-| input | 触发 input 时通知 | `value: string` | `void` |
 | change | 内容或状态变化 | `value: string` | `void` |
 | invalid | 粘贴了无效 IPv4 | `value: string` | `void` |
 

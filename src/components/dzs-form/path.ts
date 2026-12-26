@@ -82,5 +82,5 @@ export function sameValue(a: unknown, b: unknown): boolean {
   return false
 }
 export function itemHidden(item: FormItemConfig, model: DzsFormData) {
-  return item.isShow === false || (typeof item.isHidden === 'function' ? item.isHidden(model) : Boolean(item.isHidden))
+  return typeof item.isHidden === 'function' ? item.isHidden(model) : Boolean(item.isHidden)
 }

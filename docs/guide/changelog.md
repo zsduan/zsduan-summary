@@ -1,6 +1,29 @@
 # 更新日志
 
-## 0.1.3
+## 0.1.5
+
+### 新增
+
+- 二维码支持 `option.vcard` 名片、`option.tel` 电话、`option.email` 邮件和 `option.sms` 短信配置，内部自动生成协议内容；邮件和短信支持字符串简写与对象配置。
+
+### 优化
+
+- 二维码表单演示直接使用快捷配置，下方代码随表单变化并保留语法高亮；地图和日历继续通过 `value` 传入。
+- 补齐工具函数返回值表格，包含中文含义、数据类型和必要示例；时间差、日期信息及日历等对象的字段逐项说明。
+- 富文本编辑区的焦点边框改为 1px 中性灰，浅色和暗色模式均降低对比度，去除醒目的蓝色或白色粗边框。
+
+### 移除
+
+- 二维码移除旧配置别名 `level`、`showBoder`、`wifi.ssid` 和 `wifi.type`，统一使用 `errorCorrectionLevel`、`showBorder`、`wifi.name` 和 `wifi.encryption`。
+- 全部组件移除旧模型与重复事件，内容统一使用默认 `v-model`；弹窗与滑动验证使用布尔值 `v-model`，车牌键盘另用 `v-model:visible` 控制显隐。
+- 表单按钮文案统一使用 `buttonText`，事件使用 `submit/search/reset/cancel`；表格统一使用 `change` 事件、`detail/delete` 操作名与 `operationOption.width`，移除旧类型别名和原生实例的 `.value` 代理访问。
+- 上传组件统一使用 `action` 和 `uploadFun(file, success, error)`，移除上传地址、模型、自定义上传开关及数字删除回调的旧适配；图片尺寸使用 `imgWidth/imgHeight`。
+- 编辑器移除旧模型、引号转义、旧工具栏名称转换与重复保存事件；Markdown 流式结束标记统一为 `end`，目录使用 `navigation`。
+- 下拉刷新移除旧高度、距离、插槽和完成方法别名；统一使用 `refreshHeaderHeight/reachBottomDistance`、`refresh-header/load-more`、`finishRefresh/finishLoadMore`。
+- 工具函数移除 `setHtml`、`fileSliceAndMerge`、`signalRcoont` 和 Excel 重复方法名，统一使用 `formatHtmlImages`、`fileSliceMerge`、`connectSignalR` 和 `readExcel`；深拷贝仅保留 `tools/deep-clone` 路径，主题使用 `setTheme`。
+- 请求工具移除宿主会话令牌的空兼容入口和配置；加解密移除内置旧密钥，必须显式传入 `key`。指令移除旧 `type` 事件别名和无效 `debug` 配置。
+
+## 0.1.4
 
 ### 新增
 
@@ -13,6 +36,7 @@
 
 ### 修复
 
+- 修复文档页面切换时 CSS 分包未加载导致示例样式丢失的问题；二维码演示统一使用 `dzs-form`、`dzs-button` 和图片上传组件。
 - 修复加解密工具 CommonJS 导入在文档静态渲染环境下读取失败的问题。
 - 图片处理、图片剪贴板、Excel 演示资源跟随部署 base，修复 GitHub Pages 子路径加载失败。
 - 修复通知栏演示未绑定组件 ref，重新打开与关闭按钮现在可以操作通知。

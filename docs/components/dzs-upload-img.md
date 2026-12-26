@@ -30,11 +30,11 @@ const images = ref<DzsUploadImage[]>([])
 </template>
 </DemoBlock>
 
-与原组件一致，`auto-upload` 默认 `true`，设置 `upload-url`（或旧版 `up-file`）后由 `el-upload` 上传。示例显式设置 `:auto-upload="false"`，只在本地选择图片，不发送请求。
+与原组件一致，`auto-upload` 默认 `true`，设置 `action` 后由 `el-upload` 上传。示例显式设置 `:auto-upload="false"`，只在本地选择图片，不发送请求。
 
 ## 自定义上传
 
-兼容旧版 `uploadFun(file, success)` 回调，也支持直接返回上传结果的 Promise。选图时先校验格式、大小和数量，再调用上传方法。
+使用 `uploadFun(file, success, error)` 处理自定义上传，也可直接返回上传结果的 Promise。选图时先校验格式、大小和数量，再调用上传方法。
 
 <DemoBlock>
 <ClientOnly><UploadImgDemo variant="custom" /></ClientOnly>
@@ -51,7 +51,7 @@ const upload: ImageUploadHandler = (file, success, error) => {
 </script>
 
 <template>
-  <dzs-upload-img v-model:value="images" :upload-fun="upload" open-upload-fun :limit="3" />
+  <dzs-upload-img v-model="images" :upload-fun="upload" :limit="3" />
 </template>
 ```
 
@@ -69,7 +69,7 @@ const upload: ImageUploadHandler = (file, success, error) => {
 <template #source>
 
 ```vue
-<dzs-upload-img :value="imageUrls" status="details" :limit="3" :img-width="100" :img-height="90" />
+<dzs-upload-img :model-value="imageUrls" status="details" :limit="3" :img-width="100" :img-height="90" />
 ```
 
 </template>
@@ -79,8 +79,7 @@ const upload: ImageUploadHandler = (file, success, error) => {
 
 | 属性 | 说明 | 类型 | 默认值 | 可选值 |
 | --- | --- | --- | --- | --- |
-| model-value | 默认 v-model；与旧版模型同时传入时优先 | `DzsUploadValue` | `undefined` | — |
-| value | 兼容 v-model:value | `DzsUploadValue` | `undefined` | — |
+| model-value | 默认 v-model | `DzsUploadValue` | `undefined` | — |
 | action | 上传地址 | `string` | `'#'` | — |
 | limit | 最多文件数 | `number` | `1` | — |
 | max-size | 最大文件大小：图片单位 MB；附件单位字节 | `number` | `3` | — |
@@ -88,28 +87,23 @@ const upload: ImageUploadHandler = (file, success, error) => {
 | disabled | 禁用组件 | `boolean` | `false` | — |
 | status | 状态；details 表示详情 | `string` | `'add'` | — |
 | upload-fun | 自定义上传函数 (file, success, error) | `UploadHandler` | `undefined` | — |
-| open-upload-fun | 兼容原版自定义上传开关 | `boolean` | `false` | — |
 | headers | 上传请求头 | `Record<string, string>` | `{}` | — |
 | data | 额外上传表单数据 | `Record<string, string \| number \| boolean \| Blob>` | `{}` | — |
 | name | 上传文件字段名 | `string` | `'file'` | — |
 | with-credentials | 上传时携带凭据 | `boolean` | `false` | — |
 | multiple | 允许多选 | `boolean` | `undefined` | — |
-| upload-url | 图片上传接口地址，优先级高于 up-file 和 action | `string` | `''` | — |
-| up-file | 旧版上传地址别名，优先级高于 action | `string` | `''` | — |
 | img-width | 缩略图宽度 | `string \| number` | `'80px'` | — |
 | img-height | 缩略图高度 | `string \| number` | `'80px'` | — |
-| img-style | 附加图片样式字符串 | `string` | `undefined` | — |
 | max-size | 最大文件大小：图片单位 MB；附件单位字节 | `number` | `3` | — |
 | img-type | 允许的图片 MIME 或扩展名，逗号分隔 | `string` | `'image/jpeg,image/png,image/gif'` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
 | 事件 | 说明 | 参数（含类型） | 返回值 |
 | --- | --- | --- | --- |
 | update:modelValue | 同步对应 v-model | `files: DzsUploadImage[]` | `void` |
-| update:value | 同步对应 v-model | `files: DzsUploadImage[]` | `void` |
 | change | 内容或状态变化 | `files: DzsUploadImage[]` | `void` |
 | upload-success | 当前图片对象、服务端响应（本地模式无响应） | `file: DzsUploadImage, response?: unknown` | `void` |
 | upload-remove | 剩余数组、被删除的图片对象 | `files: DzsUploadImage[], removed: DzsUploadImage` | `void` |

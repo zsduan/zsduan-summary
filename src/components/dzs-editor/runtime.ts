@@ -1,4 +1,4 @@
-import type { RawEditorOptions, TinyMCE } from 'tinymce'
+import type { TinyMCE } from 'tinymce'
 import iframeContent from 'tinymce/skins/content/default/content.min.css?raw'
 import iframeUi from 'tinymce/skins/ui/oxide/content.min.css?raw'
 import uiSkin from 'tinymce/skins/ui/oxide/skin.min.css?raw'
@@ -85,11 +85,4 @@ export function imageDataUrl(file: Blob): Promise<string> {
     reader.onerror = () => reject(reader.error || new Error('读取图片失败'))
     reader.readAsDataURL(file)
   })
-}
-
-export function normalizeToolbar(value: RawEditorOptions['toolbar']): RawEditorOptions['toolbar'] {
-  const normalize = (text: string) => text.replace(/\bformatselect\b/g, 'blocks').replace(/\bfontselect\b/g, 'fontfamily').replace(/\bfontsizeselect\b/g, 'fontsize').replace(/\bautosave\b/g, 'restoredraft')
-  if (typeof value === 'string') return normalize(value)
-  if (Array.isArray(value) && value.every((entry): entry is string => typeof entry === 'string')) return value.map(normalize)
-  return value
 }

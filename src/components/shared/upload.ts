@@ -16,7 +16,6 @@ export type UploadSuccess = (response: unknown, file?: Partial<DzsUploadItem>) =
 export type UploadHandler = (file: DzsUploadItem, success: UploadSuccess, error: (error: unknown) => void) => unknown | Promise<unknown>
 export interface UploadCommonProps {
   modelValue?: DzsUploadValue
-  value?: DzsUploadValue
   action?: string
   limit?: number
   maxSize?: number
@@ -24,7 +23,6 @@ export interface UploadCommonProps {
   disabled?: boolean
   status?: string
   uploadFun?: UploadHandler
-  openUploadFun?: boolean
   headers?: Record<string, string>
   data?: Record<string, string | number | boolean | Blob>
   name?: string
@@ -32,25 +30,24 @@ export interface UploadCommonProps {
   multiple?: boolean
 }
 export interface UploadEvents {
-  (event: 'update:modelValue' | 'update:value' | 'change', files: DzsUploadItem[]): void
+  (event: 'update:modelValue' | 'change', files: DzsUploadItem[]): void
   (event: 'upload-success', file: DzsUploadItem, response?: unknown): void
   (event: 'upload-remove', files: DzsUploadItem[], removed: DzsUploadItem): void
   (event: 'error', error: Error, file?: DzsUploadItem): void
   (event: 'exceed', selected: File[], files: DzsUploadItem[]): void
 }
 
-// 仅共用值同步和旧回调适配，选择、拖拽、请求、进度与取消仍由 el-upload 处理。
+// Share upload state; Element Plus handles selection, requests and progress.
 export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'upload-img' | 'upload-file', validate: (file: File) => string | undefined) {
   const uploadRef = ref<UploadInstance>()
   const fileList = ref<DzsUploadItem[]>([])
   const readonly = computed(() => props.disabled || props.status === 'details')
-  const autoUpload = computed(() => props.autoUpload && !props.uploadFun && !props.openUploadFun)
+  const autoUpload = computed(() => props.autoUpload && !props.uploadFun)
   const ownedUrls = new Set<string>()
   let alive = true
   function publish() {
     const result = fileList.value.map(file => ({ ...file }))
     emit('update:modelValue', result)
-    emit('update:value', result)
     emit('change', result)
   }
   function report(cause: unknown, file?: DzsUploadItem) {
@@ -98,8 +95,6 @@ export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'u
     const failure = (cause: unknown) => {
       if (settled || !alive || !fileList.value.some(item => item.uid === file.uid)) return
       settled = true
-      // Vue 2 文件组件的第三个回调原为 deleteFile(index)。
-      if (typeof cause === 'number') { const target = fileList.value[cause]; if (target) remove(target); return }
       fileList.value.find(item => item.uid === file.uid)!.status = 'fail'
       report(cause, file)
       publish()
@@ -117,7 +112,7 @@ export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'u
     if (error) { void uploadRef.value?.handleRemove(file); report(error, file); return }
     if (!file.url) { file.url = URL.createObjectURL(file.raw); ownedUrls.add(file.url) }
     Object.assign(file, { fromItem: kind, file: file.raw, data: file.raw, fileIndex: list.length - 1 })
-    if (props.uploadFun || props.openUploadFun) {
+    if (props.uploadFun) {
       file.status = 'uploading'
       publish()
       customUpload(file as DzsUploadItem)
@@ -147,10 +142,10 @@ export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'u
   }
   async function submit() {
     if (readonly.value) return
-    if (props.uploadFun || props.openUploadFun) fileList.value.filter(file => file.raw && file.status === 'ready').forEach(customUpload)
+    if (props.uploadFun) fileList.value.filter(file => file.raw && file.status === 'ready').forEach(customUpload)
     else uploadRef.value?.submit()
   }
-  watch(() => props.modelValue ?? props.value, value => { fileList.value = normalize(value) }, { immediate: true, deep: true })
+  watch(() => props.modelValue, value => { fileList.value = normalize(value) }, { immediate: true, deep: true })
   watch(() => fileList.value.map(file => file.url), urls => {
     for (const url of ownedUrls) if (!urls.includes(url)) { URL.revokeObjectURL(url); ownedUrls.delete(url) }
   }, { flush: 'post' })

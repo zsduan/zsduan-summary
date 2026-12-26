@@ -31,12 +31,12 @@ import image4 from './assets/4.jpg'
 import image5 from './assets/5.jpg'
 import type { DzsSlideVerificationExpose, DzsSlideVerificationProps } from './types'
 defineOptions({ name: 'DzsSlideVerification' })
-const props = withDefaults(defineProps<DzsSlideVerificationProps>(), { modelValue: undefined, isShow: undefined, errorRange: 8, images: () => [image1, image2, image3, image4, image5], puzzleSize: 42, successDelay: 650, title: '安全验证', autoClose: true })
+const props = withDefaults(defineProps<DzsSlideVerificationProps>(), { modelValue: undefined, errorRange: 8, images: () => [image1, image2, image3, image4, image5], puzzleSize: 42, successDelay: 650, title: '安全验证', autoClose: true })
 const emit = defineEmits<{
-  (event: 'update:modelValue' | 'update:isShow', visible: boolean): void
+  (event: 'update:modelValue', visible: boolean): void
   (event: 'success' | 'fail' | 'close'): void
 }>()
-const visible = computed(() => props.modelValue ?? props.isShow ?? false)
+const visible = computed(() => props.modelValue ?? false)
 const imageBox = ref<HTMLElement>()
 const track = ref<HTMLElement>()
 const imageUrl = ref('')
@@ -105,7 +105,7 @@ function verify() {
   return false
 }
 function reset() { init() }
-function close() { clearTimeout(resetTimer); sequence++; endDrag(); emit('update:modelValue', false); emit('update:isShow', false); emit('close') }
+function close() { clearTimeout(resetTimer); sequence++; endDrag(); emit('update:modelValue', false); emit('close') }
 watch(visible, open => { if (open) void nextTick(init); else { clearTimeout(resetTimer); sequence++; endDrag() } }, { immediate: true, flush: 'post' })
 watch(() => props.images, () => { if (visible.value) init() })
 onBeforeUnmount(() => { clearTimeout(resetTimer); if (frame) cancelAnimationFrame(frame); sequence++ })

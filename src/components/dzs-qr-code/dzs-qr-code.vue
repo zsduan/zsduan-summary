@@ -8,7 +8,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import QRCode from 'qrcode'
 import type { QRCodeToDataURLOptions } from 'qrcode'
-import { createWifiPayload } from './payload'
+import { resolveQrCodeContent } from './payload'
 import type { DzsQrCodeExpose, DzsQrCodeOptions, DzsQrCodeProps } from './types'
 
 defineOptions({ name: 'DzsQrCode' })
@@ -19,9 +19,9 @@ const emit = defineEmits<{
   (event: 'ready', content: string): void
   (event: 'logo-error', url: string): void
 }>()
-const defaults: Required<Omit<DzsQrCodeOptions, 'wifi' | 'logo'>> = {
-  value: 'dzs-qr-code', size: 200, level: 'L', errorCorrectionLevel: 'M', bgColor: '#ffffff', fgColor: '#000000', margin: 0, scale: 4, version: -1,
-  logoWidth: 40, logoHeight: 40, text: '', font: 'bold 16px Arial', fontColor: '#000000', textHeight: 30, lineWidth: 2, lineColor: '#000000', showBoder: true, showBorder: true,
+const defaults: Required<Omit<DzsQrCodeOptions, 'wifi' | 'vcard' | 'tel' | 'email' | 'sms' | 'logo'>> = {
+  value: 'dzs-qr-code', size: 200, errorCorrectionLevel: 'M', bgColor: '#ffffff', fgColor: '#000000', margin: 0, scale: 4, version: -1,
+  logoWidth: 40, logoHeight: 40, text: '', font: 'bold 16px Arial', fontColor: '#000000', textHeight: 30, lineWidth: 2, lineColor: '#000000', showBorder: true,
 }
 const canvasRef = ref<HTMLCanvasElement>()
 const generation = ref(0)
@@ -29,8 +29,8 @@ const downloadable = ref(false)
 let disposed = false
 let currentDataUrl = ''
 const options = computed(() => ({ ...defaults, ...props.option, size: Math.min(1200, Math.max(80, Math.round(Number(props.option?.size) || defaults.size))) }))
-const content = computed(() => props.option?.wifi ? createWifiPayload(props.option.wifi) : String(props.option?.value ?? defaults.value))
-const dimensions = computed(() => ({ size: options.value.size, footer: options.value.text ? Math.max(20, Number(options.value.textHeight) || 30) : 0, border: props.option?.showBorder ?? props.option?.showBoder ?? true }))
+const content = computed(() => resolveQrCodeContent(props.option))
+const dimensions = computed(() => ({ size: options.value.size, footer: options.value.text ? Math.max(20, Number(options.value.textHeight) || 30) : 0, border: options.value.showBorder }))
 async function loadLogo(url: string): Promise<HTMLImageElement | undefined> {
   if (!url) return
   return new Promise(resolve => {
@@ -55,7 +55,7 @@ async function drawQrCode(): Promise<string> {
     margin: Math.max(0, Math.floor(Number(config.margin) || 0)),
     scale: Math.max(1, Math.floor(Number(config.scale) || 1)),
     version: Number(config.version) < 1 ? undefined : Number(config.version),
-    errorCorrectionLevel: props.option?.errorCorrectionLevel ?? props.option?.level ?? 'M',
+    errorCorrectionLevel: config.errorCorrectionLevel,
     color: { dark: config.fgColor, light: config.bgColor },
   }
   try {

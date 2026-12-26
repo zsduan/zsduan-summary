@@ -37,7 +37,7 @@ import { deepClone } from '../../tools/deep-clone'
 import TableColumn from './dzs-table-column.vue'
 import TableSider from './dzs-table-sider.vue'
 import { cellValue, columnId, filterColumns, filterRows, flattenRows, leafColumns } from './helpers'
-import type { DzsTableChange, DzsTableDensity, DzsTableExpose, DzsTableInstance, DzsTableNative, DzsTableOperation, DzsTablePageChange, DzsTableProps, DzsTableRow, DzsTableStatus, TableHeader } from './types'
+import type { DzsTableChange, DzsTableDensity, DzsTableExpose, DzsTableInstance, DzsTableOperation, DzsTablePageChange, DzsTableProps, DzsTableRow, DzsTableStatus, TableHeader } from './types'
 
 defineOptions({ name: 'DzsTable', inheritAttrs: false })
 const props = withDefaults(defineProps<DzsTableProps>(), {
@@ -46,7 +46,7 @@ const props = withDefaults(defineProps<DzsTableProps>(), {
   maxSize: 10, total: 0, footerPosition: 'right', loading: false, border: false,
 })
 const emit = defineEmits<{
-  (event: 'change' | 'onChange', change: DzsTableChange): void
+  (event: 'change', change: DzsTableChange): void
   (event: 'onPageChange', change: DzsTablePageChange): void
   (event: 'sizeChange' | 'currentChange' | 'update:currentPage' | 'update:pageSize', value: number): void
   (event: 'selectionChange' | 'siderSearch', rows: DzsTableRow[]): void
@@ -96,7 +96,7 @@ const treeChildren = computed(() => {
   return String((tree as { children?: string } | undefined)?.children || 'children')
 })
 const tableData = computed(() => filterRows(source.value, searchKey.value, query.value, treeChildren.value))
-const actionColumn = computed(() => ({ label: '操作', width: props.operationWidth || Math.max(140, props.operation.length * 56 + (slots.button ? 80 : 20)), ...props.operationOption }))
+const actionColumn = computed(() => ({ label: '操作', width: Math.max(140, props.operation.length * 56 + (slots.button ? 80 : 20)), ...props.operationOption }))
 const pageOptions = computed(() => ({ background: false, layout: width.value > 0 && width.value <= 768 ? 'sizes, total, prev, next' : 'total, sizes, prev, pager, next, jumper', pageSizes: [props.maxSize, props.maxSize * 2, props.maxSize * 4], ...props.paginationOptions }))
 function nativeTableProps(): Record<string, unknown> {
   const result: Record<string, unknown> = { stripe: true, border: props.border, ...props.tableOptions, ...attrs }
@@ -105,7 +105,7 @@ function nativeTableProps(): Record<string, unknown> {
   return result
 }
 function nativeSlots() { return Object.fromEntries(Object.entries(slots).filter(([name]) => ['empty', 'append'].includes(name))) }
-function change(status: DzsTableStatus, title: string, data: DzsTableRow | number) { const event = { status, title, data, size: data }; emit('change', event); emit('onChange', event) }
+function change(status: DzsTableStatus, title: string, data: DzsTableRow | number) { const event = { status, title, data }; emit('change', event) }
 function changePage(value: number) {
   if (page.value === value) return
   page.value = value; emit('update:currentPage', value)
@@ -119,8 +119,8 @@ function changeSize(value: number) {
 function onEdit(row: DzsTableRow) { change('edit', '编辑', row); emit('onEdit', row) }
 function onDetails(row: DzsTableRow) { change('details', '详情', row); emit('onDetails', row) }
 function onDel(row: DzsTableRow) { change('delete', '删除', row); emit('onDelete', row) }
-function runAction(action: DzsTableOperation, row: DzsTableRow) { if (action === 'edit') onEdit(row); else if (action === 'detail' || action === 'details') onDetails(row); else onDel(row) }
-function actionText(action: DzsTableOperation) { return action === 'edit' ? '编辑' : action === 'detail' || action === 'details' ? '详情' : '删除' }
+function runAction(action: DzsTableOperation, row: DzsTableRow) { if (action === 'edit') onEdit(row); else if (action === 'detail') onDetails(row); else onDel(row) }
+function actionText(action: DzsTableOperation) { return action === 'edit' ? '编辑' : action === 'detail' ? '详情' : '删除' }
 function selectable(row: DzsTableRow) { return row.selectable !== false }
 function selectionChanged(rows: DzsTableRow[]) { emit('selectionChange', rows) }
 function clearSelection() { tableRef.value?.clearSelection() }
@@ -175,6 +175,5 @@ onMounted(() => {
 })
 function onResize() { measure() }
 onBeforeUnmount(() => { observer?.disconnect(); window.removeEventListener('resize', onResize) })
-const native = new Proxy({} as DzsTableNative, { get(_, key) { if (key === 'value') return tableRef.value; const member = tableRef.value?.[key as keyof DzsTableInstance]; return typeof member === 'function' ? member.bind(tableRef.value) : member } })
-defineExpose<DzsTableExpose>({ tableRef, getTableMethods: () => native, setSelection, clearSelection, getSelectionRows, search, setVisibleColumns, setDensity, getTableData: () => deepClone(tableData.value), onEdit, onDetails, onDel })
+defineExpose<DzsTableExpose>({ tableRef, getTableMethods: () => tableRef.value, setSelection, clearSelection, getSelectionRows, search, setVisibleColumns, setDensity, getTableData: () => deepClone(tableData.value), onEdit, onDetails, onDel })
 </script>

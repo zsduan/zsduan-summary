@@ -32,12 +32,12 @@ import type { DzsDialogExpose, DzsDialogProps } from './types'
 
 defineOptions({ name: 'DzsDialog', inheritAttrs: false })
 const props = withDefaults(defineProps<DzsDialogProps>(), {
-  modelValue: undefined, isShow: undefined, title: '', width: '50%', height: '', options: () => ({}),
+  modelValue: undefined, title: '', width: '50%', height: '', options: () => ({}),
   fullscreen: false, showFullscreen: true, backgroundColor: 'transparent', fontColor: 'var(--el-text-color-primary, #333)',
   draggable: undefined, resizable: true, minWidth: 400,
 })
 const emit = defineEmits<{
-  (event: 'update:modelValue' | 'update:isShow' | 'update:fullscreen' | 'fullscreen-change', value: boolean): void
+  (event: 'update:modelValue' | 'update:fullscreen' | 'fullscreen-change', value: boolean): void
   (event: 'open' | 'opened' | 'close' | 'closed'): void
   (event: 'resize', width: number): void
 }>()
@@ -47,7 +47,7 @@ function appendToBody() { return Boolean(attrs.appendToBody ?? attrs['append-to-
 function forwardedSlots() { return Object.fromEntries(Object.entries(slots).filter(([name]) => !['default', 'title', 'header', 'footer'].includes(name))) }
 const headerVariables = computed(() => ({ '--el-dialog-header-background': props.backgroundColor, '--el-dialog-header-color': props.fontColor }))
 const internalVisible = ref(false)
-const visible = computed(() => props.modelValue ?? props.isShow ?? internalVisible.value)
+const visible = computed(() => props.modelValue ?? internalVisible.value)
 const isFullscreen = ref(props.fullscreen)
 const resizedWidth = ref<string>()
 const dialogRef = ref<{ handleClose(): void }>()
@@ -58,7 +58,6 @@ function setVisible(value: boolean) {
   if (value === visible.value) return
   internalVisible.value = value
   emit('update:modelValue', value)
-  emit('update:isShow', value)
 }
 function onClose() { stopResize?.(); setVisible(false); emit('close') }
 function onClosed() { stopResize?.(); emit('closed') }

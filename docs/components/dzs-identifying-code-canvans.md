@@ -4,7 +4,7 @@ import IdentifyingCodeDemo from '../demos/identifying-code-demo.vue'
 
 # IdentifyingCode 图形验证码
 
-保留原名称 `dzs-identifying-code-canvans`，支持默认 v-model、旧版 v-model:value、自定义字符、大写和手动刷新。
+保留原名称 `dzs-identifying-code-canvans`，支持默认 v-model、自定义字符、大写和手动刷新。
 
 ## 基础引入
 
@@ -83,7 +83,7 @@ const captcha = ref<DzsIdentifyingCodeCanvansExpose>()
 const code = ref('')
 </script>
 <template>
-  <dzs-identifying-code-canvans ref="captcha" v-model:value="code" :code-arr="['技', '术', '部', '好']" />
+  <dzs-identifying-code-canvans ref="captcha" v-model="code" :code-arr="['技', '术', '部', '好']" />
   <dzs-button @click="captcha?.generateCode()">刷新</dzs-button>
 </template>
 ```
@@ -97,8 +97,7 @@ const code = ref('')
 
 | 属性 | 说明 | 类型 | 默认值 | 可选值 |
 | --- | --- | --- | --- | --- |
-| model-value | 默认 v-model；与旧版模型同时传入时优先 | `string` | `undefined` | — |
-| value | 兼容 v-model:value | `string` | `undefined` | — |
+| model-value | 默认 v-model | `string` | `undefined` | — |
 | code-arr | 可选验证码字符 | `Array<string \| number>` | `[]` | — |
 | uppercase | 使用大写字母 | `boolean` | `false` | — |
 | case-sensitive | 比较时区分大小写 | `boolean` | `false` | — |
@@ -107,14 +106,13 @@ const code = ref('')
 | height | 高度；数字按 px 处理 | `number` | `44` | — |
 | disabled | 禁用组件 | `boolean` | `false` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
 | 事件 | 说明 | 参数（含类型） | 返回值 |
 | --- | --- | --- | --- |
 | update:modelValue | 同步对应 v-model | `code: string` | `void` |
-| update:value | 同步对应 v-model | `code: string` | `void` |
 | change | 内容或状态变化 | `code: string` | `void` |
 
 ## Slots

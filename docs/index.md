@@ -16,7 +16,7 @@ hero:
       link: /components/dzs-button
 features:
   - title: 熟悉的组件
-    details: 原生 Button、图片上传、Markdown 与富文本，兼容原项目的常用属性和事件。
+    details: 原生 Button、图片上传、Markdown 与富文本，提供统一的 Vue 3 属性和事件接口。
   - title: 统一的主题
     details: 复用 --el- 变量，与 Element Plus 原生组件共享完整主题色阶。
   - title: 轻量的工具

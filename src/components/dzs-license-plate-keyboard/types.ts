@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 export interface DzsLicensePlateKeyboardProps {
   modelValue?: string
-  isShow?: boolean
+  visible?: boolean
   bottom?: string
   allowPoliceO?: boolean
   maxLength?: number

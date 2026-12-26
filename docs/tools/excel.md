@@ -14,15 +14,13 @@ import ExcelToolDemo from '../demos/excel-tool-demo.vue'
 
 ```ts
 import { withBase } from 'vitepress'
-import { readeExcel, readeXlsx, asyncReadeExcel, exportCsv, exportXls, exportXlsx } from 'dzs-ui/tools/excel'
+import { readExcel, exportCsv, exportXls, exportXlsx } from 'dzs-ui/tools/excel'
 
-const byRef = await readeExcel({ file: fileRef.value })
-const byId = await readeExcel({ file: document.querySelector('#excel-file')!.files![0] })
-const byStream = await readeExcel({ file: await file.arrayBuffer() })
+const byRef = await readExcel({ file: fileRef.value })
+const byId = await readExcel({ file: document.querySelector('#excel-file')!.files![0] })
+const byStream = await readExcel({ file: await file.arrayBuffer() })
 // 文档站资源跟随部署子路径；业务项目可替换为自己的文件 URL。
-const byUrl = await readeExcel({ file: withBase('/demo/excel-sample.xlsx') })
-const byPromise = await asyncReadeExcel({ file })
-const compatible = await readeXlsx({ file })
+const byUrl = await readExcel({ file: withBase('/demo/excel-sample.xlsx') })
 
 exportCsv(byRef)
 exportXls(byRef)
@@ -36,15 +34,13 @@ exportXlsx(byRef)
 
 | 方法 | 参数 | 返回值 | 说明 |
 | --- | --- | --- | --- |
-| `readeExcel({ file })` | `File`、`Blob`、`ArrayBuffer` 或 URL 字符串 | `Promise<ExcelResult>` | 主读取方法；所有格式都通过此方法处理 |
-| ref 读取 | `fileRef.value`，类型为 `File` | `Promise<ExcelResult>` | 在 Vue 中从 ref 取得选中的 File，再传入 `readeExcel` |
-| id 读取 | `HTMLInputElement.files[0]` | `Promise<ExcelResult>` | 从 DOM 文件 input id 取得 File，再传入 `readeExcel` |
+| `readExcel({ file })` | `File`、`Blob`、`ArrayBuffer` 或 URL 字符串 | `Promise<ExcelResult>` | 主读取方法；所有格式都通过此方法处理 |
+| ref 读取 | `fileRef.value`，类型为 `File` | `Promise<ExcelResult>` | 在 Vue 中从 ref 取得选中的 File，再传入 `readExcel` |
+| id 读取 | `HTMLInputElement.files[0]` | `Promise<ExcelResult>` | 从 DOM 文件 input id 取得 File，再传入 `readExcel` |
 | 文件流读取 | `await file.arrayBuffer()` | `Promise<ExcelResult>` | 传入 ArrayBuffer，适合已由其他逻辑读取的文件数据 |
 | URL 读取 | 可访问的文件 URL 字符串 | `Promise<ExcelResult>` | 内部 fetch 文件；跨域地址需服务端允许 CORS |
-| `asyncReadeExcel({ file })` | 与 `readeExcel` 相同 | `Promise<ExcelResult>` | Promise 兼容方法名 |
-| `readeXlsx({ file })` | 与 `readeExcel` 相同 | `Promise<ExcelResult>` | 兼容旧项目方法名 |
 
-ref 和 id 是获取浏览器 File 的方式，不是独立解析器；取得 File 后都调用 `readeExcel`。
+ref 和 id 是获取浏览器 File 的方式，不是独立解析器；取得 File 后都调用 `readExcel`。
 
 ## 参数
 
@@ -82,5 +78,5 @@ ref 和 id 是获取浏览器 File 的方式，不是独立解析器；取得 Fi
 ## 导入
 
 ```ts
-import { readeExcel, asyncReadeExcel, readeXlsx, exportCsv, exportXls, exportXlsx } from 'dzs-ui/tools/excel'
+import { readExcel, readExcel, exportCsv, exportXls, exportXlsx } from 'dzs-ui/tools/excel'
 ```

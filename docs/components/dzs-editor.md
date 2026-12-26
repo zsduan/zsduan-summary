@@ -41,7 +41,7 @@ const content = ref('<p>开始编辑</p>')
 
 ```vue
 <dzs-editor
-  v-model:value="content"
+  v-model="content"
   :auto-save="false"
   :height="360"
   toolbar="undo redo save | bold italic | bullist numlist | link image | importword code"
@@ -87,18 +87,16 @@ const dark = ref(true)
 
 图片默认转为本地 data URL 保存在 HTML 中，不会自动请求原后台接口。需要服务器存储时传 `upload-image(file, progress)`，返回图片 URL 即可。
 
-旧版 `formatselect / fontselect / fontsizeselect / autosave` 工具栏名会转换为当前版本名称。合并保留 `importword`、打印和帮助按钮，默认仅启用开源插件；原 Vue 3 示例中未附带授权的商业插件不再列入默认配置，可通过 `options` 接入项目已有的授权插件。
+工具栏使用当前 TinyMCE 名称：`blocks / fontfamily / fontsize / restoredraft`。合并保留 `importword`、打印和帮助按钮，默认仅启用开源插件；原 Vue 3 示例中未附带授权的商业插件不再列入默认配置，可通过 `options` 接入项目已有的授权插件。
 
 ## Props
 
 | 属性 | 说明 | 类型 | 默认值 | 可选值 |
 | --- | --- | --- | --- | --- |
-| model-value | 默认 v-model；与旧版模型同时传入时优先 | `string` | `undefined` | — |
-| value | 兼容 v-model:value | `string` | `undefined` | — |
+| model-value | 默认 v-model | `string` | `undefined` | — |
 | height | 高度；数字按 px 处理 | `number \| string` | `500` | — |
 | width | 宽度；数字按 px 处理 | `number \| string` | `'100%'` | — |
 | show-save | 显示保存栏 | `boolean` | `true` | — |
-| show_save | 兼容原版保存栏属性，优先于 show-save | `boolean` | `undefined` | — |
 | auto-save | 编辑时同步模型 | `boolean` | `true` | — |
 | placeholder | 输入占位文字 | `string` | `'请输入内容'` | — |
 | plugins | TinyMCE 插件配置 | `string \| string[]` | `undefined` | — |
@@ -106,21 +104,18 @@ const dark = ref(true)
 | options | 组件配置，详见上方示例 | `RawEditorOptions` | `{}` | — |
 | readonly | 只读状态 | `boolean` | `false` | — |
 | dark | 启用本地暗色皮肤，覆盖工具栏、弹出菜单与正文；支持动态切换 | `boolean` | `false` | `true / false` |
-| escape-quotes | 启用旧版引号转义兼容 | `boolean` | `false` | — |
 | language | 编辑器语言 | `string` | `'zh_CN'` | — |
 | language-url | 自定义语言包地址 | `string` | `undefined` | — |
-| production_url | 兼容外部本地静态资源前缀 | `string` | `''` | — |
 | license-key | TinyMCE 自托管许可证标识；不需要 Cloud API key | `string` | `'gpl'` | — |
 | upload-image | 自定义图片上传，返回图片 URL | `(file: File, progress: (percentage: number) => void) => string \| Promise<string>` | `undefined` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
 | 事件 | 说明 | 参数（含类型） | 返回值 |
 | --- | --- | --- | --- |
 | update:modelValue | 同步对应 v-model | `value: string` | `void` |
-| update:value | 同步对应 v-model | `value: string` | `void` |
 | save | 手动或实时保存后的 HTML | `value: string` | `void` |
 | change | 内容或状态变化 | `value: string` | `void` |
 | ready | 初始化或绘制完成 | `editor: Editor` | `void` |

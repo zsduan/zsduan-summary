@@ -11,19 +11,19 @@
 import { nextTick, ref, watch } from 'vue'
 import type { DzsIpInputExpose, DzsIpInputProps } from './types'
 defineOptions({ name: 'DzsIpInput' })
-const props = withDefaults(defineProps<DzsIpInputProps>(), { modelValue: undefined, value: undefined, disabled: false, readonly: false, size: '', placeholder: '', ariaLabel: 'IPv4 地址' })
+const props = withDefaults(defineProps<DzsIpInputProps>(), { modelValue: undefined, disabled: false, readonly: false, size: '', placeholder: '', ariaLabel: 'IPv4 地址' })
 const emit = defineEmits<{
-  (event: 'update:modelValue' | 'update:value' | 'input' | 'change' | 'invalid', value: string): void
+  (event: 'update:modelValue' | 'change' | 'invalid', value: string): void
 }>()
 interface SegmentInput { input?: HTMLInputElement; focus(): void; blur(): void }
 const inputs: Array<SegmentInput | null> = []
 const segmentRefs = [0, 1, 2, 3].map(index => (value: unknown) => setInput(value, index))
 const segments = ref(['', '', '', ''])
 const clean = (value: string) => { const digits = value.replace(/\D/g, '').slice(0, 3); return digits ? String(Math.min(255, Number(digits))) : '' }
-watch(() => props.modelValue ?? props.value ?? '', value => { const parts = value.split('.'); segments.value = Array.from({ length: 4 }, (_, index) => clean(parts[index] ?? '')) }, { immediate: true })
+watch(() => props.modelValue ?? '', value => { const parts = value.split('.'); segments.value = Array.from({ length: 4 }, (_, index) => clean(parts[index] ?? '')) }, { immediate: true })
 function setInput(value: unknown, index: number) { inputs[index] = value as SegmentInput | null }
 function serialize() { return segments.value.every(value => !value) ? '' : segments.value.join('.') }
-function publish() { const value = serialize(); emit('update:modelValue', value); emit('update:value', value); emit('input', value); emit('change', value) }
+function publish() { const value = serialize(); emit('update:modelValue', value); emit('change', value) }
 function focus(index = 0) { inputs[Math.max(0, Math.min(3, index))]?.focus() }
 function move(index: number, end = false) { if (index < 0 || index > 3) return; void nextTick(() => { focus(index); const node = inputs[index]?.input; const position = end ? node?.value.length ?? 0 : 0; node?.setSelectionRange(position, position) }) }
 function input(value: string, index: number) {

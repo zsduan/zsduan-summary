@@ -67,8 +67,8 @@ describe('迁移的顶部操作栏', () => {
 })
 
 describe('迁移的 el-dialog 弹窗', () => {
-  it('兼容 isShow、默认模型和生命周期，标题/底部插槽保留', async () => {
-    const wrapper = mount(DzsDialog, { props: { isShow: true, title: '旧接口', options: { closeOnClickModal: false } }, slots: { title: '<strong>自定义标题</strong>', default: '内容', footer: '<button>完成</button>' } })
+  it('默认模型和生命周期，标题/底部插槽保留', async () => {
+    const wrapper = mount(DzsDialog, { props: { modelValue: true, title: '旧接口', options: { closeOnClickModal: false } }, slots: { title: '<strong>自定义标题</strong>', default: '内容', footer: '<button>完成</button>' } })
     wrappers.push(wrapper)
     await flushPromises()
     const dialog = wrapper.findComponent(ElDialog)
@@ -78,7 +78,6 @@ describe('迁移的 el-dialog 弹窗', () => {
     expect(document.body.textContent).toContain('自定义标题')
     expect(document.body.textContent).toContain('完成')
     dialog.vm.$emit('close')
-    expect(wrapper.emitted('update:isShow')).toEqual([[false]])
     expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
     expect(wrapper.emitted('close')).toHaveLength(1)
     await wrapper.setProps({ modelValue: false })

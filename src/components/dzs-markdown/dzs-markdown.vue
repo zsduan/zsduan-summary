@@ -7,7 +7,7 @@
       :preview-background="dark ? '#1f2329' : previewBackground" :toolbars-flag="!isPreview"
       :subfield="!isPreview && options.subfield !== false" :default-open="isPreview ? 'preview' : options.defaultOpen"
       :editable="!isPreview && options.editable !== false"
-      :navigation="!isPreview && (navigation ?? options.navigation === true)"
+      :navigation="!isPreview && (navigation)"
       @update:model-value="updateContent" @change="onChange" @save="save" @img-add="onImageAdd"
     />
     <div v-else class="dzs-markdown__fallback"><p v-if="error" role="alert">{{ error }}</p><p v-else>Markdown 加载中…</p><textarea :value="content" :readonly="isPreview" :placeholder="placeholder" @input="updateContent(($event.target as HTMLTextAreaElement).value)" /></div>
@@ -18,17 +18,17 @@
 <script setup lang="ts">
 import { computed, markRaw, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { Component } from 'vue'
-import { cssSize, readContent, writeContent } from '../shared/content'
+import { cssSize } from '../shared/content'
 import type { DzsMarkdownExpose, DzsMarkdownInstance, DzsMarkdownProps } from './types'
 
 defineOptions({ name: 'DzsMarkdown' })
 const props = withDefaults(defineProps<DzsMarkdownProps>(), {
   height: 'auto', width: '100%', placeholder: '请输入…', codeStyle: 'dark', fontSize: '14px',
-  ishljs: true, isPreview: false, dark: false, navigation: undefined, previewBackground: '#ffffff', markdownOption: () => ({}),
-  options: () => ({}), aiStream: false, streamList: () => [], typingSpeed: 16, escapeQuotes: false,
+  ishljs: true, isPreview: false, dark: false, navigation: false, previewBackground: '#ffffff', markdownOption: () => ({}),
+  options: () => ({}), aiStream: false, streamList: () => [], typingSpeed: 16,
 })
 const emit = defineEmits<{
-  (event: 'update:modelValue' | 'update:value' | 'save' | 'sava' | 'onSave' | 'stream-end', value: string): void
+  (event: 'update:modelValue' | 'save' | 'stream-end', value: string): void
   (event: 'change', value: string, html?: string): void
   (event: 'img-add', position: number, file: File): void
   (event: 'ready', editor: DzsMarkdownInstance | undefined): void
@@ -36,7 +36,7 @@ const emit = defineEmits<{
 }>()
 const editorRef = ref<DzsMarkdownInstance>()
 const markdownEditor = shallowRef<Component>()
-const content = ref(readContent(props.modelValue ?? props.value, props.escapeQuotes))
+const content = ref((props.modelValue ?? ''))
 const error = ref('')
 const imageError = ref('')
 const toolbarOptions = computed(() => ({
@@ -61,17 +61,17 @@ let ended = false
 function updateContent(value: string, html?: string) {
   if (value === content.value) return
   content.value = value
-  const result = writeContent(value, props.escapeQuotes)
-  emit('update:modelValue', result); emit('update:value', result)
+  const result = value
+  emit('update:modelValue', result)
   emit('change', result, html)
 }
 function onChange(value: string, html?: string) {
   updateContent(value, html)
 }
 function save() {
-  const result = writeContent(content.value, props.escapeQuotes)
-  emit('update:modelValue', result); emit('update:value', result)
-  emit('save', result); emit('sava', result); emit('onSave', result)
+  const result = content.value
+  emit('update:modelValue', result)
+  emit('save', result)
   return result
 }
 function insertImage(position: number, url: string) { editorRef.value?.$img2Url(position, url) }
@@ -97,11 +97,11 @@ function pump() {
     updateContent(content.value + character)
   } else {
     chunkIndex++; charIndex = 0
-    if (chunk.end || chunk.isEnd) { ended = true; emit('stream-end', content.value); return }
+    if (chunk.end) { ended = true; emit('stream-end', content.value); return }
   }
   timer = setTimeout(pump, Math.max(0, props.typingSpeed))
 }
-watch(() => props.modelValue ?? props.value, value => { content.value = readContent(value, props.escapeQuotes) })
+watch(() => props.modelValue, value => { content.value = (value ?? '') })
 watch(() => props.streamList, (value, previous) => {
   if (!value.length || (previous && value.length < previous.length)) resetStream()
   if (mounted && props.aiStream && !timer && !ended) pump()

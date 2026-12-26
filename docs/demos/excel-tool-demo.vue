@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import * as XLSX from 'xlsx'
 import { demoAsset } from './demo-assets'
-import { asyncReadeExcel, exportCsv, exportXls, exportXlsx, readeExcel, readeXlsx, type ExcelResult } from '../../src/tools/excel'
+import { exportCsv, exportXls, exportXlsx, readExcel, type ExcelResult } from '../../src/tools/excel'
 
 const fileInput = ref<HTMLInputElement | null>(null)
 const selectedFile = ref<File | null>(null)
@@ -23,7 +23,7 @@ async function onFileChange(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0]
   if (file) {
     selectedFile.value = file
-    await readAlias()
+    await readByRef()
   }
 }
 async function showResult(method: string, result: ExcelResult) {
@@ -32,29 +32,21 @@ async function showResult(method: string, result: ExcelResult) {
 }
 async function readByRef() {
   if (!selectedFile.value) return output.value = '请先选择本地 Excel 文件'
-  await showResult('readeExcel：通过 Vue ref 获取 File', await readeExcel({ file: selectedFile.value }))
+  await showResult('readExcel：通过 Vue ref 获取 File', await readExcel({ file: selectedFile.value }))
 }
 async function readById() {
   const file = document.querySelector<HTMLInputElement>('#excel-tool-file')?.files?.[0]
   if (!file) return output.value = '请先选择本地 Excel 文件'
-  await showResult('readeExcel：通过 DOM id 获取 File', await readeExcel({ file }))
+  await showResult('readExcel：通过 DOM id 获取 File', await readExcel({ file }))
 }
 async function readStream() {
   if (!selectedFile.value) return output.value = '请先选择本地 Excel 文件'
   const streamBuffer = await selectedFile.value.arrayBuffer()
-  await showResult('readeExcel：通过 File.arrayBuffer 文件流读取', await readeExcel({ file: streamBuffer }))
+  await showResult('readExcel：通过 File.arrayBuffer 文件流读取', await readExcel({ file: streamBuffer }))
 }
 async function readUrl() {
-  try { await showResult('readeExcel：通过网络 URL 读取', await readeExcel({ file: sampleUrl })) }
+  try { await showResult('readExcel：通过网络 URL 读取', await readExcel({ file: sampleUrl })) }
   catch (error) { output.value = error instanceof Error ? error.message : String(error) }
-}
-async function readPromise() {
-  if (!selectedFile.value) return output.value = '请先选择本地 Excel 文件'
-  await showResult('asyncReadeExcel：Promise 方式读取', await asyncReadeExcel({ file: selectedFile.value }))
-}
-async function readAlias() {
-  if (!selectedFile.value) return output.value = '请先选择本地 Excel 文件'
-  await showResult('readeXlsx：兼容方法名读取', await readeXlsx({ file: selectedFile.value }))
 }
 function download(format: 'csv' | 'xls' | 'xlsx') {
   if (!lastResult.value) { output.value = '请先读取工作簿，再选择导出格式'; return }
@@ -74,7 +66,7 @@ onMounted(async () => {
   transfer.items.add(selectedFile.value)
   if (fileInput.value) fileInput.value.files = transfer.files
   output.value = '已准备 dzs-ui-示例.xlsx；可直接点击各方式读取，也可选择自己的 Excel 文件。'
-  await showResult('默认示例工作簿已自动读取', await readeExcel({ file: selectedFile.value }))
+  await showResult('默认示例工作簿已自动读取', await readExcel({ file: selectedFile.value }))
 })
 </script>
 
@@ -82,14 +74,13 @@ onMounted(async () => {
   <div class="excel-tool-demo">
     <p class="excel-tool-demo__note">基于 xlsx 实现；下方默认生成一份本地示例工作簿，也可选择自己的 .xls / .xlsx 文件。</p>
     <div class="excel-tool-demo__picker"><el-button @click="chooseFile">选择 Excel 文件</el-button><span>{{ selectedFile?.name ?? '准备中' }}</span><input id="excel-tool-file" ref="fileInput" class="excel-tool-demo__hidden" type="file" accept=".xls,.xlsx" @change="onFileChange" /></div>
-    <section><h3>通过 ref 读取文件</h3><el-button @click="readByRef">readeExcel（ref）</el-button></section>
-    <section><h3>通过 id 读取文件</h3><el-button @click="readById">readeExcel（id）</el-button></section>
-    <section><h3>通过文件流读取文件</h3><el-button @click="readStream">readeExcel（ArrayBuffer）</el-button></section>
+    <section><h3>通过 ref 读取文件</h3><el-button @click="readByRef">readExcel（ref）</el-button></section>
+    <section><h3>通过 id 读取文件</h3><el-button @click="readById">readExcel（id）</el-button></section>
+    <section><h3>通过文件流读取文件</h3><el-button @click="readStream">readExcel（ArrayBuffer）</el-button></section>
     <section><h3>通过网络地址读取文件</h3><div class="excel-tool-demo__url"><el-input :model-value="sampleUrl" readonly /><el-button @click="readUrl">读取 URL</el-button></div></section>
-    <section><h3>Promise 方式读取</h3><el-button @click="readPromise">asyncReadeExcel</el-button><span class="excel-tool-demo__hint">选择文件时会自动调用 readeXlsx 并更新下方数据与 HTML 预览。</span></section>
     <section><h3>导出与格式转换</h3><el-button-group><el-button @click="download('csv')">导出 CSV</el-button><el-button @click="download('xls')">导出 XLS</el-button><el-button @click="download('xlsx')">导出 XLSX</el-button></el-button-group></section>
     <pre class="excel-tool-demo__output" aria-live="polite">{{ output }}</pre>
-    <section v-if="htmlPreview"><h3>readeExcel 返回的 HTML 预览</h3><div class="excel-tool-demo__html" v-html="htmlPreview" /></section>
+    <section v-if="htmlPreview"><h3>readExcel 返回的 HTML 预览</h3><div class="excel-tool-demo__html" v-html="htmlPreview" /></section>
     <table v-if="previewRows.length" class="excel-tool-demo__table"><tbody><tr v-for="(row, rowIndex) in previewRows" :key="rowIndex"><td v-for="(cell, key) in row" :key="String(key)">{{ cell }}</td></tr></tbody></table>
   </div>
 </template>

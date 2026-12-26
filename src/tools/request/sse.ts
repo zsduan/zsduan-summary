@@ -1,10 +1,9 @@
-// SSE 请求封装：统一构造 EventSource 地址、Electron 会话参数和消息解析。
-import { createRequestUrl, getSessionToken, type RequestQueryValue } from "./fetch";
+// SSE 请求封装：统一构造 EventSource 地址和消息解析。
+import { createRequestUrl, type RequestQueryValue } from "./fetch";
 
 export interface SseOptions<T = string> {
   url: string | URL;
   params?: Record<string, RequestQueryValue | RequestQueryValue[]>;
-  includeSession?: boolean;
   withCredentials?: boolean;
   parse?: "json" | "text";
   events?: string[];
@@ -28,11 +27,6 @@ export class SseClient<T = string> {
   connect(): this {
     if (this.source && this.source.readyState !== EventSource.CLOSED) return this;
     const params = { ...(this.options.params || {}) };
-    const target = new URL(createRequestUrl(this.options.url, params));
-    if (target.origin === window.location.origin && this.options.includeSession !== false) {
-      const token = getSessionToken();
-      if (token && params.session == null) params.session = token;
-    }
     const source = new EventSource(createRequestUrl(this.options.url, params), {
       withCredentials: this.options.withCredentials ?? true,
     });

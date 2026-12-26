@@ -41,9 +41,9 @@ const props = withDefaults(defineProps<DzsHeaderButtonProps>(), {
   rules: () => ['add', 'import', 'export', 'export-all', 'export-current', 'export-select', 'delete'],
 })
 const emit = defineEmits<{
-  (event: DzsHeaderButtonAction | 'batch-delete'): void
-  (event: 'btnClick' | 'btn-click', action: DzsHeaderButtonAction): void
-  (event: 'changeFile' | 'change-file', files: DzsUploadFileItem[]): void
+  (event: DzsHeaderButtonAction): void
+  (event: 'btnClick', action: DzsHeaderButtonAction): void
+  (event: 'changeFile', files: DzsUploadFileItem[]): void
 }>()
 const confirming = ref(false)
 function getRules(rule: DzsHeaderButtonRule | DzsHeaderButtonRule[]) {

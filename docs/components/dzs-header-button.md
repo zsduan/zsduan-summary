@@ -84,7 +84,7 @@ function handleAction(action: string) {
 | action | 上传地址 | `string` | `'#'` | — |
 | upload-props | 导入面板的 UploadFile 配置 | `Partial<DzsUploadFileProps>` | `{}` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
@@ -96,11 +96,8 @@ function handleAction(action: string) {
 | exportCurrent | 对应操作触发；batchDelete 在确认后触发 | 无 | `void` |
 | exportSelect | 对应操作触发；batchDelete 在确认后触发 | 无 | `void` |
 | batchDelete | 对应操作触发；batchDelete 在确认后触发 | 无 | `void` |
-| batch-delete | 用户确认后触发一次 | 无 | `void` |
 | btnClick | 触发 btnClick 时通知 | `action: DzsHeaderButtonAction` | `void` |
-| btn-click | add、export、exportAll、exportCurrent、exportSelect 或 batchDelete | `action: DzsHeaderButtonAction` | `void` |
 | changeFile | 触发 changeFile 时通知 | `files: DzsUploadFileItem[]` | `void` |
-| change-file | 当前文件数组 | `files: DzsUploadFileItem[]` | `void` |
 
 ## Slots
 

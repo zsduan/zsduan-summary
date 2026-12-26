@@ -32,7 +32,7 @@ const box = ref<HTMLElement | null>(null)
 </template>
 </DemoBlock>
 
-省略 `target` 或传 `body/html` 时监听页面滚动，按钮默认固定在视口右下方。旧写法 `target=".el-main"` 继续可用。容器必须有固定高度并设置 `overflow-y: auto`。
+省略 `target` 或传 `body/html` 时监听页面滚动，按钮默认固定在视口右下方。可以通过 `target=".el-main"` 指定滚动容器。容器必须有固定高度并设置 `overflow-y: auto`。
 
 ## 自定义按钮内容
 
@@ -59,7 +59,7 @@ const box = ref<HTMLElement | null>(null)
 | right | 右侧偏移；数字按 px 处理 | `number \| string` | `20` | — |
 | bottom | 底部偏移 | `number \| string` | `20` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 

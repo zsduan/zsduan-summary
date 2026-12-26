@@ -9,17 +9,13 @@ export interface DzsPullToRefreshProps {
   disabled?: boolean
   enablePullDownRefresh?: boolean
   enableReachBottom?: boolean
-  /** 新名称优先，兼容原 onReachBottomDistance。 */
   reachBottomDistance?: number
-  onReachBottomDistance?: number
   refreshHeaderHeight?: number
-  pullDownRefreshHeight?: number
   refreshBackgroundColor?: string
   successDuration?: number
   finished?: boolean
   onPullDownRefresh?: (controls: DzsRefreshControls) => void | Promise<unknown>
   onReachBottom?: (controls: DzsLoadMoreControls) => void | Promise<unknown>
-  refreshFunLoading?: () => void
 }
 export interface DzsPullToRefreshExpose {
   scrollRef: Ref<HTMLElement | undefined>
@@ -33,8 +29,6 @@ export interface DzsPullToRefreshExpose {
   loadMore(): boolean
   finishRefresh(success?: boolean): void
   finishLoadMore(result?: boolean | DzsLoadMoreResult): void
-  stopPullDownRefresh(success?: boolean): void
-  stopLoadMore(result?: boolean | DzsLoadMoreResult): void
   checkBottom(): void
   reset(): void
 }

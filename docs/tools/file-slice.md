@@ -43,7 +43,16 @@ const merged = await fileSliceMerge({
 | sort | 合并前按文件名末尾的分片序号排序 | `true`、`false`；默认 true |
 | success / fail | 成功或失败回调 | — |
 
-## 切片返回值
+## 返回值
+
+| type | 数据类型 | 说明 |
+| --- | --- | --- |
+| `slice` | `Promise<SliceResult>` | 成功时兑现为下方切片结果对象，success 接收同一对象 |
+| `merge` | `Promise<MergeResult>` | 成功时兑现为下方合并结果对象，success 接收同一对象 |
+
+两种操作均为异步操作，需要 `await` 取得结果；实际函数签名为 `Promise<SliceResult \| MergeResult>`，失败时 Promise 拒绝。
+
+### 切片返回字段
 
 | 名称 | 数据类型 | 说明 |
 | --- | --- | --- |
@@ -57,7 +66,7 @@ const merged = await fileSliceMerge({
 | file | `File` | 原始文件 |
 | md5 | `string` | 原文件摘要；md5 关闭时为空字符串 |
 
-## 合并返回值
+### 合并返回字段
 
 | 名称 | 数据类型 | 说明 |
 | --- | --- | --- |

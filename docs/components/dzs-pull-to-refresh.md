@@ -63,9 +63,9 @@ function onLoadMore(done: DzsLoadMoreControls) {
 
 ## 自定义刷新区域与高度
 
-`refresh-header-height` 控制可拉出的区域高度。优先使用 `#refresh-header`，也保留原 `#refreshHeader`；插槽参数 `{ state, distance, progress, text, refreshing, refresh, finish }`。不提供插槽时，显示内置文本和 spinner。背景色用 `refresh-background-color` 设置。默认区域在滚动内容上方，不占用列表布局高度。
+`refresh-header-height` 控制可拉出的区域高度。使用 `#refresh-header` 自定义刷新区域；插槽参数 `{ state, distance, progress, text, refreshing, refresh, finish }`。不提供插槽时，显示内置文本和 spinner。背景色用 `refresh-background-color` 设置。默认区域在滚动内容上方，不占用列表布局高度。
 
-加载插槽优先使用 kebab-case `#load-more`，旧 `#loadMore` 继续兼容；参数 `{ state, loading, finished, loadMore, finish }`。底部加载完成由 `done.finish()` 通知，不设超时。触底达到阈值后每次只触发一次：完成后滚离底部再回来可请求下一页；如果列表高度增加到视口外，也可继续滚动触发。`finished` 为 true 后不再请求。
+加载插槽使用 `#load-more`；参数 `{ state, loading, finished, loadMore, finish }`。底部加载完成由 `done.finish()` 通知，不设超时。触底达到阈值后每次只触发一次：完成后滚离底部再回来可请求下一页；如果列表高度增加到视口外，也可继续滚动触发。`finished` 为 true 后不再请求。
 
 ## Props
 
@@ -75,18 +75,15 @@ function onLoadMore(done: DzsLoadMoreControls) {
 | disabled | 禁用组件 | `boolean` | `false` | — |
 | enable-pull-down-refresh | 允许鼠标与触摸下拉刷新 | `boolean` | `true` | — |
 | enable-reach-bottom | 开启触底加载 | `boolean` | `false` | — |
-| reach-bottom-distance | 距底部多少 px 触发；优先于旧别名 | `number` | `undefined` | — |
-| on-reach-bottom-distance | 旧版触底距离别名 | `number` | `20` | — |
-| refresh-header-height | 拉出区域高度，px；优先于旧别名 | `number` | `undefined` | — |
-| pull-down-refresh-height | 旧版刷新区域高度 | `number` | `50` | — |
+| reach-bottom-distance | 距底部多少 px 触发 | `number` | `20` | — |
+| refresh-header-height | 拉出区域高度，px | `number` | `50` | — |
 | refresh-background-color | 刷新区域背景色 | `string` | `'var(--el-fill-color-light, #f5f7fa)'` | — |
 | success-duration | 成功状态停留时间，ms；0 立即结束 | `number` | `600` | — |
 | finished | 没有更多数据 | `boolean` | `false` | — |
 | on-pull-down-refresh | 刷新回调；使用 controls.finish/fail 或返回 Promise | `(controls: DzsRefreshControls) => void \| Promise<unknown>` | `undefined` | — |
 | on-reach-bottom | 加载回调；使用 controls.finish/fail 或返回 Promise | `(controls: DzsLoadMoreControls) => void \| Promise<unknown>` | `undefined` | — |
-| refresh-fun-loading | 旧版开始刷新通知回调 | `() => void` | `undefined` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
@@ -104,10 +101,8 @@ function onLoadMore(done: DzsLoadMoreControls) {
 | --- | --- | --- | --- |
 | `header` | 自定义 header 区域 | 无 | VNode 内容 |
 | `refresh-header` | 自定义 refresh-header 区域 | `{ state: DzsRefreshState, distance: number, progress: number, text: string, refreshing: boolean, refresh: () => boolean, finish: (success?: boolean) => void }` | VNode 内容 |
-| `refreshHeader` | 自定义 refreshHeader 区域 | `{ state: DzsRefreshState, distance: number, progress: number, refreshing: boolean, height: number, finish: (success?: boolean) => void }` | VNode 内容 |
 | `default` | 默认内容 | 无 | VNode 内容 |
 | `load-more` | 自定义 load-more 区域 | `{ state: DzsLoadMoreState, loading: boolean, finished: boolean, loadMore: () => boolean, finish: (result?: boolean \| DzsLoadMoreResult) => void }` | VNode 内容 |
-| `loadMore` | 自定义 loadMore 区域 | `{ state: DzsLoadMoreState, loading: boolean, finished: boolean, loadMore: () => boolean, finish: (result?: boolean \| DzsLoadMoreResult) => void }` | VNode 内容 |
 
 ## 实例方法
 
@@ -117,8 +112,6 @@ function onLoadMore(done: DzsLoadMoreControls) {
 | `loadMore` | 主动加载更多，返回是否成功启动 | 无 | `boolean` |
 | `finishRefresh` | 结束刷新，success 默认 true | `success?: boolean` | `void` |
 | `finishLoadMore` | 结束加载，可标记 success/finished | `result?: boolean \| DzsLoadMoreResult` | `void` |
-| `stopPullDownRefresh` | 兼容 finishRefresh | `success?: boolean` | `void` |
-| `stopLoadMore` | 兼容 finishLoadMore | `result?: boolean \| DzsLoadMoreResult` | `void` |
 | `checkBottom` | 主动检查触底 | 无 | `void` |
 | `reset` | 重置状态 | 无 | `void` |
 

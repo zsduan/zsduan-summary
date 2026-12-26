@@ -144,7 +144,7 @@ onBeforeUnmount(() => { clearTimeout(submitTimer); clearTimeout(copyTimer); debo
           </div>
 
           <div class="section-heading"><h2>为不同场景，提供恰当反馈</h2><span>VARIANTS & STATES</span></div>
-          <section class="card examples"><div class="example-row"><div class="example-info"><span class="example-index">01</span><div><h3>基础按钮</h3><p>用颜色表达操作的优先级与意图</p></div></div><div class="button-line"><dzs-button @click="log('默认按钮')">默认按钮</dzs-button><dzs-button type="primary" @click="log('主要操作')">主要操作</dzs-button><dzs-button type="success" @click="log('成功状态')">成功状态</dzs-button><dzs-button type="warning" @click="log('警告操作')">警告操作</dzs-button><dzs-button type="danger" @click="log('危险操作')">危险操作</dzs-button></div></div><div class="example-row"><div class="example-info"><span class="example-index">02</span><div><h3>轻量表达</h3><p>为次要操作保留适当的呼吸感</p></div></div><div class="button-line"><dzs-button type="primary" plain @click="log('朴素按钮')">朴素按钮</dzs-button><dzs-button type="primary" round @click="log('圆角按钮')">圆角按钮</dzs-button><dzs-button type="primary" text @click="log('文字按钮')">文字按钮 ↗</dzs-button><dzs-button type="primary" plain @click="log('图标按钮')"><template #icon-left>＋</template>图标按钮</dzs-button><dzs-button disabled>禁用状态</dzs-button></div></div><div class="example-row"><div class="example-info"><span class="example-index">03</span><div><h3>加载与尺寸</h3><p>异步操作，让等待有迹可循</p></div></div><div class="button-line"><dzs-button type="primary" :loading="busy" loading-text="提交中…" @click="submit">{{ busy ? '提交中…' : '体验异步提交' }}</dzs-button><span class="demo-divider"/><dzs-button size="large" @click="log('large')">Large</dzs-button><dzs-button @click="log('default')">Default</dzs-button><dzs-button size="small" @click="log('small')">Small</dzs-button><dzs-button size="mini" @click="log('mini')">Mini</dzs-button></div></div></section>
+          <section class="card examples"><div class="example-row"><div class="example-info"><span class="example-index">01</span><div><h3>基础按钮</h3><p>用颜色表达操作的优先级与意图</p></div></div><div class="button-line"><dzs-button @click="log('默认按钮')">默认按钮</dzs-button><dzs-button type="primary" @click="log('主要操作')">主要操作</dzs-button><dzs-button type="success" @click="log('成功状态')">成功状态</dzs-button><dzs-button type="warning" @click="log('警告操作')">警告操作</dzs-button><dzs-button type="danger" @click="log('危险操作')">危险操作</dzs-button></div></div><div class="example-row"><div class="example-info"><span class="example-index">02</span><div><h3>轻量表达</h3><p>为次要操作保留适当的呼吸感</p></div></div><div class="button-line"><dzs-button type="primary" plain @click="log('朴素按钮')">朴素按钮</dzs-button><dzs-button type="primary" round @click="log('圆角按钮')">圆角按钮</dzs-button><dzs-button type="primary" text @click="log('文字按钮')">文字按钮 ↗</dzs-button><dzs-button type="primary" plain @click="log('图标按钮')"><template #icon-left>＋</template>图标按钮</dzs-button><dzs-button disabled>禁用状态</dzs-button></div></div><div class="example-row"><div class="example-info"><span class="example-index">03</span><div><h3>加载与尺寸</h3><p>异步操作，让等待有迹可循</p></div></div><div class="button-line"><dzs-button type="primary" :loading="busy" loading-text="提交中…" @click="submit">{{ busy ? '提交中…' : '体验异步提交' }}</dzs-button><span class="demo-divider"/><dzs-button size="large" @click="log('large')">Large</dzs-button><dzs-button @click="log('default')">Default</dzs-button><dzs-button size="small" @click="log('small')">Small</dzs-button><dzs-button size="small" @click="log('mini')">Mini</dzs-button></div></div></section>
           <section class="theme-banner"><div class="theme-banner-icon">◐</div><div><h3>一份主题，一致体验。</h3><p>dzs-ui 与原生 Element Plus 共享色彩语言。</p></div><div class="swatches"><button v-for="item in colors" :key="item" :style="{ background: item }" :class="{ selected: color === item }" :aria-label="'主题色 ' + item" @click="changeColor(item)">{{ color === item ? '✓' : '' }}</button></div><button class="banner-link" @click="panel = 'theme'">探索主题 <span>↗</span></button></section>
         </template>
 
@@ -191,9 +191,9 @@ setTheme('{{ color }}')</code></pre><p>完整生成 light-3 / 5 / 7 / 8 / 9 与 
           <section class="card migration-playground"><HeaderButtonDemo variant="slots" /></section>
         </template>
         <template v-else-if="panel === 'dialog'">
-          <div class="page-heading"><div><span class="eyebrow">COMPONENT / 07</span><h1>Dialog <span>弹窗</span></h1><p>兼容原接口，支持拖动、横向缩放和全屏切换。</p></div></div>
+          <div class="page-heading"><div><span class="eyebrow">COMPONENT / 07</span><h1>Dialog <span>弹窗</span></h1><p>支持拖动、横向缩放和全屏切换。</p></div></div>
           <section class="card migration-playground"><DialogDemo /></section>
-          <section class="card migration-playground"><DialogDemo variant="legacy" /></section>
+          <section class="card migration-playground"><DialogDemo variant="basic" /></section>
           <section class="card migration-playground"><DialogDemo variant="custom" /></section>
         </template>
         <template v-else-if="panel === 'form'">
@@ -205,7 +205,7 @@ setTheme('{{ color }}')</code></pre><p>完整生成 light-3 / 5 / 7 / 8 / 9 与 
           </section>
         </template>
         <template v-else-if="panel === 'table'">
-          <div class="page-heading"><div><span class="eyebrow">COMPONENT / 09</span><h1>Table <span>表格</span></h1><p>兼容两边的配置，支持 render、TSX、插槽及侧栏工具。</p></div></div>
+          <div class="page-heading"><div><span class="eyebrow">COMPONENT / 09</span><h1>Table <span>表格</span></h1><p>支持 render、TSX、插槽及侧栏工具。</p></div></div>
           <section class="card migration-playground">
             <label class="demo-row">选择示例 <select v-model="tableExample"><option v-for="entry in tableExamples" :key="entry[0]" :value="entry[0]">{{ entry[1] }}</option></select></label>
             <TableJsxDemo v-if="tableExample === 'jsx'" />

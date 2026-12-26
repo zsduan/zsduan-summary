@@ -38,3 +38,12 @@ const grouped = groupSort({ list: people, key: 'department', type: 'group' })
 | --- | --- | --- |
 | `sort` | `T[]` | 排序后的新数组；原数组不变 |
 | `group` | `Map<unknown, T[]>` | 按字段值归类的 Map；每组包含原数组项 |
+
+### 分组结果的读取值
+
+| 名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| Map 的键 | `unknown` | 所选 key 字段的原始值，如部门名；保留其原始数据类型 |
+| Map 的值 | `T[]` | 属于该组的原数组项，保持输入顺序；数组项保留原引用 |
+| result.get(字段值) | `T[] \| undefined` | 读取指定分组的数组；分组不存在时为 `undefined` |
+| result.size | `number` | 分组数量；空数组的分组结果为 0 |

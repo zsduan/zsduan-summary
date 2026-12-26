@@ -21,9 +21,6 @@ const output = computed(() => {
   <div class="format-time-demo">
     <div class="format-time-demo__label">返回结果</div>
     <pre class="format-time-demo__result">{{ mode === 'async' ? 'Promise<string>：' : '' }}{{ mode === 'async' ? '2026/12/25 20:33' : output }}</pre>
-    <p v-if="mode === 'format-method'" class="format-time-demo__note">回调参数：{ dateInfo: DateInfo, date: string }。</p>
-    <p v-if="mode === 'diff'" class="format-time-demo__note">返回 allday、day、hours、allHours、minutes、allMinutes、seconds、allSeconds、timeDiff。</p>
-    <p v-if="mode === 'last'" class="format-time-demo__note">返回 previousDate、nextDate、nowDate 和 dateInfo。</p>
   </div>
 </template>
 
@@ -31,5 +28,4 @@ const output = computed(() => {
 .format-time-demo { display: grid; gap: 10px; }
 .format-time-demo__label { color: var(--el-text-color-secondary); font-size: 13px; }
 .format-time-demo__result { margin: 0; padding: 12px; border-radius: 6px; background: var(--el-fill-color-light); white-space: pre-wrap; font: 13px/1.65 ui-monospace, Consolas, monospace; }
-.format-time-demo__note { margin: 0; color: var(--el-text-color-secondary); font-size: 13px; }
 </style>

@@ -1,6 +1,6 @@
 ﻿<template>
   <div class="dzs-upload-img" :class="{ 'is-readonly': readonly, 'is-full': fileList.length >= limit }" :style="cardStyle" @click.stop>
-    <el-upload ref="uploadRef" v-bind="$attrs" :action="uploadUrl || upFile || action" list-type="picture-card"
+    <el-upload ref="uploadRef" v-bind="$attrs" :action="action" list-type="picture-card"
       :file-list="fileList" :limit="limit" :accept="imgType" :multiple="multiple ?? limit > 1" :disabled="readonly"
       :auto-upload="autoUpload" :headers="headers" :data="data" :name="name" :with-credentials="withCredentials"
       :before-upload="beforeUpload" :on-change="handleChange" :on-success="handleSuccess" :on-error="handleError"
@@ -24,12 +24,12 @@ import type { DzsUploadImgProps, DzsUploadImage, DzsUploadImgExpose } from './ty
 
 defineOptions({ name: 'DzsUploadImg', inheritAttrs: false })
 const props = withDefaults(defineProps<DzsUploadImgProps>(), {
-  uploadUrl: '', upFile: '', action: '#', imgWidth: '80px', imgHeight: '80px', limit: 1, maxSize: 3,
-  imgType: 'image/jpeg,image/png,image/gif', autoUpload: true, disabled: false, status: 'add', openUploadFun: false,
+  action: '#', imgWidth: '80px', imgHeight: '80px', limit: 1, maxSize: 3,
+  imgType: 'image/jpeg,image/png,image/gif', autoUpload: true, disabled: false, status: 'add',
   headers: () => ({}), data: () => ({}), name: 'file', withCredentials: false,
 })
 const emit = defineEmits<{
-  (event: 'update:modelValue' | 'update:value' | 'change', files: DzsUploadImage[]): void
+  (event: 'update:modelValue' | 'change', files: DzsUploadImage[]): void
   (event: 'upload-success', file: DzsUploadImage, response?: unknown): void
   (event: 'upload-remove', files: DzsUploadImage[], removed: DzsUploadImage): void
   (event: 'preview', file: DzsUploadImage): void
@@ -51,10 +51,6 @@ function preview(file: DzsUploadImage) {
   dialogVisible.value = true
   emit('preview', file)
 }
-const cardStyle = computed(() => {
-  const legacy = typeof document === 'undefined' ? undefined : document.createElement('div')
-  if (legacy) legacy.style.cssText = props.imgStyle || ''
-  return { '--el-upload-picture-card-size': legacy?.style.width || cssSize(props.imgWidth), '--el-upload-picture-card-height': legacy?.style.height || cssSize(props.imgHeight) }
-})
+const cardStyle = computed(() => ({ '--el-upload-picture-card-size': cssSize(props.imgWidth), '--el-upload-picture-card-height': cssSize(props.imgHeight) }))
 defineExpose<DzsUploadImgExpose>({ ...methods, preview })
 </script>

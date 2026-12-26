@@ -115,7 +115,7 @@ function restoreDemo() {
 
 <template>
   <section class="backend-four vp-raw" aria-label="后台四件套组合示例">
-    <dzs-form v-model="searchValue" class="backend-four__search" :options="searchOptions" inline :is-scroll="false" :show-footer="false" :copy-and-paste="false" :anti-shake-time="0" :gutter="16" @on-search="applySearch" @on-reset="resetSearch" />
+    <dzs-form v-model="searchValue" class="backend-four__search" :options="searchOptions" inline :is-scroll="false" :show-footer="false" :copy-and-paste="false" :anti-shake-time="0" :gutter="16" @search="applySearch" @reset="resetSearch" />
     <dzs-header-button class="backend-four__toolbar" :rules="headerRules" @btn-click="headerAction">
       <template #left>
         <dzs-button type="primary" @click="openEditor('add')"><template #icon-left>＋</template>新增</dzs-button>

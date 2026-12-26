@@ -40,3 +40,12 @@ await copy({ text: withBase('/demo/tool-image.svg'), type: 'image' })
 | 名称 | 数据类型 | 说明 |
 | --- | --- | --- |
 | Promise 结果 | `Promise<boolean>` | 成功为 true，失败为 false |
+
+### 回调参数
+
+| 名称 | 数据类型 | 说明 |
+| --- | --- | --- |
+| success.code | `200` | 复制成功状态码 |
+| success.msg | `string` | 成功说明，值为 `复制成功` |
+| fail.code | `500` | 复制失败状态码 |
+| fail.msg | `string` | 失败原因，例如浏览器不支持或未获得剪贴板权限 |

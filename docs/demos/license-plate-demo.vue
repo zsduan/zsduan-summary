@@ -12,7 +12,7 @@ const plateField = ref<HTMLElement | null>(null)
   <div class="demo-box migration-demo vp-raw">
     <div ref="plateField" class="plate-demo__field"><el-input v-model="plate" readonly placeholder="点此打开车牌键盘" @click="keyboard?.show()" @focus="keyboard?.show()" /></div>
     <div class="demo-row"><dzs-button @click="keyboard?.show()">打开键盘</dzs-button><dzs-button @click="message = keyboard?.validatePlateNumber() ? '车牌格式有效' : '当前内容不符合演示校验规则'">检查车牌</dzs-button><span>{{ message }}</span></div>
-    <dzs-license-plate-keyboard ref="keyboard" v-model="plate" :is-show="false" :overlay-target="plateField" @change="message = '已输入 ' + $event" @complete="message = '完成输入：' + $event" />
+    <dzs-license-plate-keyboard ref="keyboard" v-model="plate" :visible="false" :overlay-target="plateField" @change="message = '已输入 ' + $event" @complete="message = '完成输入：' + $event" />
     <div class="plate-demo__preview">当前车牌：{{ plate || '尚未输入' }}</div>
   </div>
 </template>

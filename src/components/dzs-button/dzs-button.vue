@@ -14,14 +14,13 @@
       isplain: plain,
       isround: round,
       iscircle: circle,
-      [className]: className,
     }, size && size !== 'default' ? `dzs-button-${size}` : '']"
     @click="onClick"
   >
     <span v-if="loading" class="dzs-button-spinner" aria-hidden="true" />
-    <span v-else-if="$slots['icon-left'] || $slots.icon || icon" class="dzs-button-icon-left">
+    <span v-else-if="$slots['icon-left'] || icon" class="dzs-button-icon-left">
       <slot name="icon-left">
-        <slot name="icon"><component :is="icon" v-if="icon" /></slot>
+        <component :is="icon" v-if="icon" />
       </slot>
     </span>
     <span v-if="$slots.default || (loading && loadingText)" class="dzs-button-content">
@@ -38,7 +37,7 @@ import type { DzsButtonProps, DzsButtonExpose } from './types'
 
 defineOptions({ name: 'DzsButton', inheritAttrs: false })
 const props = withDefaults(defineProps<DzsButtonProps>(), {
-  type: 'default', size: '', disabled: false, className: '',
+  type: 'default', size: '', disabled: false,
   plain: false, round: false, circle: false, text: false, nativeType: 'button',
   loading: false, loadingText: '',
 })

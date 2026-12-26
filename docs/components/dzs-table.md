@@ -1,6 +1,6 @@
 # Table 表格
 
-基于 `el-table`，融合 summary 与 admin 的列配置、操作列、分页、复选及侧栏工具。兼容原来的 `tableHeader`、`list`、`tableOptions`、`operationOption` 与事件名称，支持 `user.profile.name` 这类嵌套字段。
+基于 `el-table`，融合 summary 与 admin 的列配置、操作列、分页、复选及侧栏工具。通过 `tableHeader`、`list`、`tableOptions` 和 `operationOption` 配置，支持 `user.profile.name` 这类嵌套字段。
 
 ## 基础引入与操作列
 
@@ -45,7 +45,7 @@ function change(event: DzsTableChange) {
 </template>
 </DemoBlock>
 
-整体安装 `app.use(DzsUI)` 后可直接写 `<dzs-table>`。单独导入时按上面方式引入样式；Vue 和 Element Plus 沿用项目已有依赖。编辑、详情、删除只发出事件，由业务页面处理接口和确认框。操作顺序与 `operation` 数组一致；`details`、`del` 也作为 `detail`、`delete` 的别名支持。
+整体安装 `app.use(DzsUI)` 后可直接写 `<dzs-table>`。单独导入时按上面方式引入样式；Vue 和 Element Plus 沿用项目已有依赖。编辑、详情、删除只发出事件，由业务页面处理接口和确认框。操作顺序与 `operation` 数组一致。
 
 ## 单元格、动态字段与表头插槽
 
@@ -362,7 +362,6 @@ const columns: TableHeader[] = [
 | list | 表格行数据 | `DzsTableRow[]` | `[]` | — |
 | operation | 行操作列表 | `DzsTableOperation[]` | `[]` | — |
 | operation-option | 操作列的 Element Plus 配置 | `Record<string, unknown>` | `{}` | — |
-| operation-width | 兼容旧版操作列宽度；优先使用 operation-option.width | `number \| string` | `undefined` | — |
 | table-options | 原生 el-table 配置 | `Record<string, unknown>` | `{}` | — |
 | selection-option | 复选列原生配置 | `Record<string, unknown>` | `{}` | — |
 | pagination-options | 原生分页配置 | `Record<string, unknown>` | `{}` | — |
@@ -381,7 +380,7 @@ const columns: TableHeader[] = [
 | height | 高度；数字按 px 处理 | `number \| string` | `undefined` | — |
 | border | 显示表格边框 | `boolean` | `false` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 current-page 未传时读取 paginationOptions，最终为 1；page-size 未传时读取 paginationOptions，最终为 max-size。operation-width 未传时自动估算。
 
@@ -390,7 +389,6 @@ current-page 未传时读取 paginationOptions，最终为 1；page-size 未传�
 | 事件 | 说明 | 参数（含类型） | 返回值 |
 | --- | --- | --- | --- |
 | change | 内容或状态变化 | `change: DzsTableChange` | `void` |
-| onChange | `{ status, title, data, size }`，size 为旧 admin 兼容字段，与 data 相同 | `change: DzsTableChange` | `void` |
 | onPageChange | 触发 onPageChange 时通知 | `change: DzsTablePageChange` | `void` |
 | sizeChange | 每页条数变化 | `value: number` | `void` |
 | currentChange | 页码变化 | `value: number` | `void` |

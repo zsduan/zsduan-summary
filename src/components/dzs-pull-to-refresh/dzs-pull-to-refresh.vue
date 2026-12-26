@@ -4,16 +4,14 @@
     <div ref="scrollRef" class="dzs-pull-to-refresh__scroll refresh-container" :class="{ 'is-dragging': dragging }" @scroll.passive="onScroll" @mousedown="mouseStart" @touchstart.passive="touchStart" @touchmove="touchMove" @touchend="touchEnd" @touchcancel="cancelGesture">
       <div class="dzs-pull-to-refresh__track" :class="{ 'is-dragging': dragging }" :style="{ transform: `translate3d(0, ${safeDistance}px, 0)` }">
         <div class="dzs-pull-to-refresh__header refresh-header" :style="{ height: headerHeight + 'px', backgroundColor: refreshBackgroundColor }" :aria-hidden="safeDistance === 0" role="status">
-          <slot name="refresh-header" v-bind="headerScope"><slot name="refreshHeader" v-bind="headerScope"><span v-if="isRefreshing" class="dzs-pull-to-refresh__spinner" aria-hidden="true" /><span>{{ refreshText }}</span></slot></slot>
+          <slot name="refresh-header" v-bind="headerScope"><span v-if="isRefreshing" class="dzs-pull-to-refresh__spinner" aria-hidden="true" /><span>{{ refreshText }}</span></slot>
         </div>
         <div ref="contentRef" class="dzs-pull-to-refresh__content"><slot /></div>
         <div v-if="enableReachBottom" class="dzs-pull-to-refresh__footer load-more" role="status">
           <slot name="load-more" :state="effectiveLoadState" :loading="isLoadingMore" :finished="hasFinished" :load-more="loadMore" :finish="finishLoadMore">
-            <slot name="loadMore" :state="effectiveLoadState" :loading="isLoadingMore" :finished="hasFinished" :load-more="loadMore" :finish="finishLoadMore">
               <span v-if="isLoadingMore"><span class="dzs-pull-to-refresh__spinner" aria-hidden="true" /> 加载中…</span>
               <span v-else-if="hasFinished">没有更多了</span>
               <button v-else type="button" :disabled="disabled || active !== undefined" @click="loadMore">{{ loadState === 'error' ? '加载失败，点击重试' : '上拉或点击加载更多' }}</button>
-            </slot>
           </slot>
         </div>
       </div>
@@ -25,7 +23,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallow
 import { cssSize } from '../shared/content'
 import type { DzsLoadMoreControls, DzsLoadMoreResult, DzsLoadMoreState, DzsPullToRefreshExpose, DzsPullToRefreshProps, DzsRefreshControls, DzsRefreshState } from './types'
 defineOptions({ name: 'DzsPullToRefresh' })
-const props = withDefaults(defineProps<DzsPullToRefreshProps>(), { height: '100%', disabled: false, enablePullDownRefresh: true, enableReachBottom: false, onReachBottomDistance: 20, pullDownRefreshHeight: 50, refreshBackgroundColor: 'var(--el-fill-color-light, #f5f7fa)', successDuration: 600, finished: false })
+const props = withDefaults(defineProps<DzsPullToRefreshProps>(), { height: '100%', disabled: false, enablePullDownRefresh: true, enableReachBottom: false, reachBottomDistance: 20, refreshHeaderHeight: 50, refreshBackgroundColor: 'var(--el-fill-color-light, #f5f7fa)', successDuration: 600, finished: false })
 const emit = defineEmits<{
   (event: 'refresh', controls: DzsRefreshControls): void
   (event: 'load-more', controls: DzsLoadMoreControls): void
@@ -40,16 +38,16 @@ const distance = ref(0)
 const dragging = ref(false)
 const active = shallowRef<{ kind: 'refresh' | 'load-more'; id: number }>()
 const headerHeight = computed(() => {
-  const value = Number(props.refreshHeaderHeight ?? props.pullDownRefreshHeight ?? 50)
+  const value = Number(props.refreshHeaderHeight)
   return Number.isFinite(value) && value > 0 ? value : 50
 })
 const safeDistance = computed(() => Number.isFinite(distance.value) ? Math.max(0, distance.value) : 0)
 const refreshProgress = computed(() => {
   const current = Number(distance.value)
-  const total = Number(props.refreshHeaderHeight ?? props.pullDownRefreshHeight ?? 50)
+  const total = Number(props.refreshHeaderHeight)
   return Number.isFinite(current) && Number.isFinite(total) && total > 0 ? Math.min(1, Math.max(0, current / total)) : 0
 })
-const bottomDistance = computed(() => Math.max(0, props.reachBottomDistance ?? props.onReachBottomDistance))
+const bottomDistance = computed(() => Math.max(0, props.reachBottomDistance))
 const isRefreshing = computed(() => refreshState.value === 'refreshing')
 const isLoadingMore = computed(() => loadState.value === 'loading')
 const hasFinished = computed(() => props.finished || loadState.value === 'finished')
@@ -60,9 +58,7 @@ defineSlots<{
   default(props: Record<string, never>): unknown
   header(props: Record<string, never>): unknown
   'refresh-header'(props: { state: DzsRefreshState; distance: number; progress: number; text: string; refreshing: boolean; refresh: typeof refresh; finish: typeof finishRefresh }): unknown
-  refreshHeader(props: { state: DzsRefreshState; distance: number; progress: number; text: string; refreshing: boolean; refresh: typeof refresh; finish: typeof finishRefresh }): unknown
   'load-more'(props: { state: DzsLoadMoreState; loading: boolean; finished: boolean; loadMore: typeof loadMore; finish: typeof finishLoadMore }): unknown
-  loadMore(props: { state: DzsLoadMoreState; loading: boolean; finished: boolean; loadMore: typeof loadMore; finish: typeof finishLoadMore }): unknown
 }>()
 let sequence = 0
 let disposed = false
@@ -86,7 +82,6 @@ function refresh(): boolean {
   if (scrollRef.value) scrollRef.value.scrollTop = 0
   const controls: DzsRefreshControls = { finish: success => { if (sameAction('refresh', id)) finishRefresh(success) }, fail: () => { if (sameAction('refresh', id)) { finishRefresh(false); emit('error', undefined, 'refresh') } } }
   try {
-    props.refreshFunLoading?.()
     const result = props.onPullDownRefresh?.(controls)
     if (result) void result.then(() => controls.finish(), cause => report(cause, 'refresh', id))
   } catch (cause) { report(cause, 'refresh', id) }
@@ -181,5 +176,5 @@ onMounted(() => {
 })
 onUpdated(measureContent)
 onBeforeUnmount(() => { disposed = true; cancelGesture(); clearTimeout(feedbackTimer); observer?.disconnect(); window.removeEventListener('resize', checkBottom); active.value = undefined })
-defineExpose<DzsPullToRefreshExpose>({ scrollRef, refreshState, loadState, distance, dragging, isRefreshing, isLoadingMore, refresh, loadMore, finishRefresh, finishLoadMore, stopPullDownRefresh: finishRefresh, stopLoadMore: finishLoadMore, checkBottom, reset })
+defineExpose<DzsPullToRefreshExpose>({ scrollRef, refreshState, loadState, distance, dragging, isRefreshing, isLoadingMore, refresh, loadMore, finishRefresh, finishLoadMore, checkBottom, reset })
 </script>

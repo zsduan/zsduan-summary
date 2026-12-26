@@ -23,7 +23,6 @@ export interface FormItemConfig {
   colProps?: Record<string, unknown>
   formItemProps?: Record<string, unknown>
   isHidden?: boolean | ((model: DzsFormData) => boolean)
-  isShow?: boolean
   /** 整项插槽，不创建 el-form-item；props.isSlot 则保留 label。 */
   isSlot?: boolean
   /** 仍参与编辑，但提交和复制时排除此字段。 */
@@ -51,16 +50,12 @@ export interface DzsFormButtonText {
 export interface DzsFormLoading {
   loading?: boolean
   loadingText?: string
-  text?: string
   spinner?: string
   background?: string
 }
 export interface DzsFormProps {
   options?: DzsFormOptions
   modelValue?: DzsFormData
-  value?: DzsFormData
-  /** 保留原组件的拼写。 */
-  bottonText?: DzsFormButtonText
   buttonText?: DzsFormButtonText
   showButton?: boolean
   showFooter?: boolean
@@ -76,9 +71,9 @@ export interface DzsFormProps {
   copyAndPaste?: boolean
 }
 export interface DzsFormChange { key: string; value: unknown }
-export type DzsFormSubmitEvent = 'onSubmit' | 'onSearch' | 'submit' | 'search'
+export type DzsFormSubmitEvent = 'submit' | 'search'
 export interface DzsFormFailure extends Error { code: number; msg: string; fields?: unknown }
-export type DzsFormNative = FormInstance & { readonly value: FormInstance | undefined }
+export type DzsFormNative = FormInstance | undefined
 export interface DzsFormExpose {
   formRef: Ref<FormInstance | undefined>
   getFormMethod(): DzsFormNative
@@ -96,10 +91,3 @@ export interface DzsFormExpose {
   copyData(): Promise<boolean>
   pasteData(): Promise<boolean>
 }
-// 旧项目的类型名称仍可按需导入。
-export type formItemInstance = FormItemConfig
-export type formInstance = DzsFormOptions
-export type formProps = NonNullable<DzsFormOptions['formProps']>
-export type statusInstance = DzsFormStatus
-export type children = FormOption
-export type dzsFormInstance = DzsFormExpose

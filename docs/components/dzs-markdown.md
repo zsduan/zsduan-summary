@@ -31,7 +31,7 @@ const content = ref('# 你好，Markdown\n\n支持 **编辑** 和实时预览。
 </template>
 </DemoBlock>
 
-原来的 `v-model:value` 继续可用，普通 `v-model` 使用 `modelValue`。同时传入时以 `modelValue` 为准。
+通过默认 `v-model` 同步 Markdown 内容。
 
 ## 只读预览与主题
 
@@ -73,11 +73,11 @@ const dark = ref(true)
 </template>
 </DemoBlock>
 
-编辑器内部的导航目录默认关闭，工具栏仍保留目录按钮，可以手动展开。需要初始展开时设置 `:navigation="true"`，也兼容 `:options="{ navigation: true }"`；显式 `navigation` 优先于旧配置。只读预览不展示目录。`code-style` 只控制代码高亮，`dark` 控制整个编辑器；暗色模式优先使用内置背景，切回浅色会恢复原背景配置。
+编辑器内部的导航目录默认关闭，工具栏仍保留目录按钮，可以手动展开。需要初始展开时设置 `:navigation="true"`，目录由 `navigation` 属性控制。只读预览不展示目录。`code-style` 只控制代码高亮，`dark` 控制整个编辑器；暗色模式优先使用内置背景，切回浅色会恢复原背景配置。
 
 ## 流式输出
 
-逐字输出分批追加的消息，兼容旧数据中的 `end` 和 `isEnd`，不会再修改传入消息的 `message`。
+逐字输出分批追加的消息，使用 `end: true` 标记结束，不会再修改传入消息的 `message`。
 
 <DemoBlock>
 <ClientOnly><MarkdownDemo variant="stream" :theme-dark="isDark" /></ClientOnly>
@@ -91,7 +91,7 @@ const content = ref('')
 const chunks = ref<MarkdownStreamChunk[]>([])
 // 在自己的接口回调中追加：
 // chunks.value.push({ message: '分段内容' })
-// chunks.value.push({ isEnd: true })
+// chunks.value.push({ end: true })
 </script>
 
 <template>
@@ -106,8 +106,7 @@ const chunks = ref<MarkdownStreamChunk[]>([])
 
 | 属性 | 说明 | 类型 | 默认值 | 可选值 |
 | --- | --- | --- | --- | --- |
-| model-value | 默认 v-model；与旧版模型同时传入时优先 | `string` | `undefined` | — |
-| value | 兼容 v-model:value | `string` | `undefined` | — |
+| model-value | 默认 v-model | `string` | `undefined` | — |
 | height | 高度；数字按 px 处理 | `string \| number` | `'auto'` | — |
 | width | 宽度；数字按 px 处理 | `string \| number` | `'100%'` | — |
 | placeholder | 输入占位文字 | `string` | `'请输入…'` | — |
@@ -116,27 +115,23 @@ const chunks = ref<MarkdownStreamChunk[]>([])
 | ishljs | 启用代码高亮 | `boolean` | `true` | — |
 | is-preview | 只读预览 | `boolean` | `false` | — |
 | dark | 整个编辑器使用暗色配色，支持动态切换 | `boolean` | `false` | `true / false` |
-| navigation | 初始展开内部目录；显式设置优先于 options.navigation | `boolean` | `undefined`（未配置时关闭） | `true / false` |
+| navigation | 初始展开内部目录 | `boolean` | `false` | `true / false` |
 | preview-background | 浅色模式的预览区背景；dark 开启时使用内置暗色背景 | `string` | `'#ffffff'` | — |
 | markdown-option | Markdown 解析开关 | `Record<string, boolean>` | `{}` | — |
 | options | 组件配置，详见上方示例 | `Record<string, unknown>` | `{}` | — |
 | ai-stream | 开启逐字输出 | `boolean` | `false` | — |
 | stream-list | 流式消息数组 | `MarkdownStreamChunk[]` | `[]` | — |
 | typing-speed | 逐字输出间隔，单位 ms | `number` | `16` | — |
-| escape-quotes | 启用旧版引号转义兼容 | `boolean` | `false` | — |
 | upload-image | 自定义图片上传，返回图片 URL | `(file: File, position: number) => string \| Promise<string>` | `undefined` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
 | 事件 | 说明 | 参数（含类型） | 返回值 |
 | --- | --- | --- | --- |
 | update:modelValue | 同步对应 v-model | `value: string` | `void` |
-| update:value | 同步对应 v-model | `value: string` | `void` |
-| save | 保存内容；兼容旧事件 sava、onSave | `value: string` | `void` |
-| sava | 触发 sava 时通知 | `value: string` | `void` |
-| onSave | 触发 onSave 时通知 | `value: string` | `void` |
+| save | 保存内容 | `value: string` | `void` |
 | stream-end | 流结束后的内容 | `value: string` | `void` |
 | change | 内容或状态变化 | `value: string, html?: string` | `void` |
 | img-add | 图片位置、File；可配合实例 insertImage 回填 URL | `position: number, file: File` | `void` |

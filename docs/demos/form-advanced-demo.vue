@@ -104,8 +104,8 @@ function fill() {
       </div>
       <label v-if="variant === 'validation'" class="demo-row"><input v-model="busy" type="checkbox" />显示 loading 遮罩</label>
       <dzs-button v-if="variant === 'media' && !mediaReady" @click="mediaReady = true">加载上传与编辑示例</dzs-button>
-      <dzs-form v-if="variant !== 'media' || mediaReady" ref="form" v-model:value="value" :status="state" :options="options" :copy-and-paste="false" :loading-option="{ loading: busy, loadingText: '正在处理…' }"
-        @change="changed" @on-submit="submitted = JSON.stringify($event, null, 2)">
+      <dzs-form v-if="variant !== 'media' || mediaReady" ref="form" v-model="value" :status="state" :options="options" :copy-and-paste="false" :loading-option="{ loading: busy, loadingText: '正在处理…' }"
+        @change="changed" @submit="submitted = JSON.stringify($event, null, 2)">
         <template v-if="variant === 'slots'" #form-header><p>form-header：以下表单项支持前后插槽与完整替换。</p></template>
         <template v-if="variant === 'slots'" #nicknameBefore><span>前置内容</span></template>
         <template v-if="variant === 'slots'" #nicknameAfter><small>After：仍保留原输入框</small></template>

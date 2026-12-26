@@ -23,7 +23,7 @@ onBeforeUnmount(() => clearTimeout(timer))
       <dzs-button @click="status = '左右图标 click'"><template #icon-left>↓</template>下载文件<template #icon-right>↗</template></dzs-button>
     </div>
     <div v-else-if="variant === 'loading'" class="demo-row"><dzs-button type="primary" :loading="loading" loading-text="提交中…" @click="submit">提交表单</dzs-button><dzs-button :loading="loading" @click="submit">保留原文字</dzs-button></div>
-    <div v-else-if="variant === 'sizes'" class="demo-row"><dzs-button v-for="size in (['large', 'default', 'medium', 'small', 'mini'] as const)" :key="size" :size="size" @click="status = 'size: ' + size">{{ size }}</dzs-button></div>
+    <div v-else-if="variant === 'sizes'" class="demo-row"><dzs-button v-for="size in (['large', 'default', 'small'] as const)" :key="size" :size="size" @click="status = 'size: ' + size">{{ size }}</dzs-button></div>
     <div v-else class="demo-row"><dzs-button disabled>默认禁用</dzs-button><dzs-button type="primary" disabled>主要禁用</dzs-button><dzs-button type="primary" plain disabled>朴素禁用</dzs-button></div>
     <div v-if="variant !== 'disabled'" class="demo-status" aria-live="polite">{{ status }}</div>
   </div>

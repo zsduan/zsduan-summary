@@ -30,7 +30,7 @@ const files = ref<DzsUploadFileItem[]>([])
 </template>
 </DemoBlock>
 
-与原来一致，`auto-upload` 默认 `true`，设置 `action` 即可上传。示例显式关闭自动上传，只在本地选择文件。仍可使用 `v-model:value`。
+`auto-upload` 默认 `true`，设置 `action` 即可上传。示例显式关闭自动上传，只在本地选择文件，通过默认 `v-model` 同步文件列表。
 
 ## 按钮模式
 
@@ -62,21 +62,20 @@ const upload: FileUploadHandler = (file, success, error) => {
 </script>
 
 <template>
-  <dzs-upload-file v-model:value="files" :upload-fun="upload" open-upload-fun :limit="3" />
+  <dzs-upload-file v-model="files" :upload-fun="upload" :limit="3" />
 </template>
 ```
 
 </template>
 </DemoBlock>
 
-兼容 `uploadFun(file, success, deleteFile)`，第三个回调传数字时仍按下标删除；传 Error 时报告失败。也支持返回上传结果的 Promise。每个文件只调用一次自定义上传，避免与自动请求重复。
+自定义上传使用 `uploadFun(file, success, error)`，第三个回调用于报告失败，也可直接返回上传结果的 Promise。每个文件只调用一次自定义上传，避免与自动请求重复。
 
 ## Props
 
 | 属性 | 说明 | 类型 | 默认值 | 可选值 |
 | --- | --- | --- | --- | --- |
-| model-value | 默认 v-model；与旧版模型同时传入时优先 | `DzsUploadValue` | `undefined` | — |
-| value | 兼容 v-model:value | `DzsUploadValue` | `undefined` | — |
+| model-value | 默认 v-model | `DzsUploadValue` | `undefined` | — |
 | action | 上传地址 | `string` | `'#'` | — |
 | limit | 最多文件数 | `number` | `1` | — |
 | max-size | 最大文件大小：图片单位 MB；附件单位字节 | `number` | `5 * 1024 * 1024` | — |
@@ -84,7 +83,6 @@ const upload: FileUploadHandler = (file, success, error) => {
 | disabled | 禁用组件 | `boolean` | `false` | — |
 | status | 状态；details 表示详情 | `string` | `'add'` | — |
 | upload-fun | 自定义上传函数 (file, success, error) | `UploadHandler` | `undefined` | — |
-| open-upload-fun | 兼容原版自定义上传开关 | `boolean` | `false` | — |
 | headers | 上传请求头 | `Record<string, string>` | `{}` | — |
 | data | 额外上传表单数据 | `Record<string, string \| number \| boolean \| Blob>` | `{}` | — |
 | name | 上传文件字段名 | `string` | `'file'` | — |
@@ -96,14 +94,13 @@ const upload: FileUploadHandler = (file, success, error) => {
 | is-button | 按钮模式 | `boolean` | `false` | — |
 | is-open-tip | 显示格式与大小提示 | `boolean` | `true` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
 | 事件 | 说明 | 参数（含类型） | 返回值 |
 | --- | --- | --- | --- |
 | update:modelValue | 同步对应 v-model | `files: DzsUploadFileItem[]` | `void` |
-| update:value | 同步对应 v-model | `files: DzsUploadFileItem[]` | `void` |
 | change | 内容或状态变化 | `files: DzsUploadFileItem[]` | `void` |
 | upload-success | 当前文件、响应 | `file: DzsUploadFileItem, response?: unknown` | `void` |
 | upload-remove | 剩余文件数组、删除的文件 | `files: DzsUploadFileItem[], removed: DzsUploadFileItem` | `void` |

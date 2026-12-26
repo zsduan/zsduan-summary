@@ -12,7 +12,6 @@ function delayOf(value: DzsDebounceBinding) {
 }
 function eventOf(el: HTMLElement, value: DzsDebounceBinding) {
   if (typeof value === 'object' && typeof value.event === 'string') return value.event
-  if (typeof value === 'object' && value.type) return value.type
   return el.matches('input, textarea, select') ? 'input' : 'click'
 }
 function attach(el: HTMLElement, binding: DirectiveBinding<DzsDebounceBinding>) {

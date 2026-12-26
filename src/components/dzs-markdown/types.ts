@@ -3,12 +3,10 @@ import type { ComponentPublicInstance, Ref } from 'vue'
 export interface MarkdownStreamChunk {
   message?: string
   end?: boolean
-  isEnd?: boolean
 }
 
 export interface DzsMarkdownProps {
   modelValue?: string
-  value?: string
   height?: string | number
   width?: string | number
   placeholder?: string
@@ -18,7 +16,7 @@ export interface DzsMarkdownProps {
   isPreview?: boolean
   /** 编辑、预览、工具栏与目录使用暗色配色。 */
   dark?: boolean
-  /** 初始展开编辑器内的导航目录；默认关闭，优先于 options.navigation。 */
+  /** 初始展开编辑器内的导航目录，默认关闭。 */
   navigation?: boolean
   previewBackground?: string
   markdownOption?: Record<string, boolean>
@@ -26,7 +24,6 @@ export interface DzsMarkdownProps {
   aiStream?: boolean
   streamList?: MarkdownStreamChunk[]
   typingSpeed?: number
-  escapeQuotes?: boolean
   uploadImage?: (file: File, position: number) => string | Promise<string>
 }
 

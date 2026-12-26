@@ -124,7 +124,7 @@ const article = ref<DzsArticleItemExpose>()
 | row | 简介最多行数 | `number` | `3` | — |
 | show-footer | 显示底部区域 | `boolean` | `true` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 

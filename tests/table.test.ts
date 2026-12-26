@@ -16,9 +16,9 @@ function table(props: DzsTableProps = {}, slots: Record<string, (scope: { row: D
   return wrapper
 }
 describe('迁移表格', () => {
-  it('保留原配置、嵌套字段、formatter、操作顺序与两种原生 ref 访问', async () => {
+  it('配置、嵌套字段、formatter、操作顺序与原生实例访问', async () => {
     const formatter = vi.fn((row: DzsTableRow) => '¥' + row.amount)
-    const wrapper = table({ tableHeader: [{ key: 'profile.city', label: '城市' }, { key: 'amount', label: '金额', props: { formatter } }], list: [{ id: 1, profile: { city: '杭州' }, amount: 0 }], operation: ['detail', 'edit', 'delete'], operationWidth: 200, tableOptions: { rowKey: 'id' } })
+    const wrapper = table({ tableHeader: [{ key: 'profile.city', label: '城市' }, { key: 'amount', label: '金额', props: { formatter } }], list: [{ id: 1, profile: { city: '杭州' }, amount: 0 }], operation: ['detail', 'edit', 'delete'], operationOption: { width: 200 }, tableOptions: { rowKey: 'id' } })
     await flushPromises()
     expect(wrapper.find('tbody').text()).toContain('杭州')
     expect(wrapper.find('tbody').text()).toContain('¥0')
@@ -27,9 +27,9 @@ describe('迁移表格', () => {
     await actions[0].trigger('click')
     expect(wrapper.emitted('onDetails')?.[0][0]).toMatchObject({ id: 1 })
     expect(wrapper.emitted('change')?.[0][0]).toMatchObject({ status: 'details', data: { id: 1 } })
-    expect(wrapper.emitted('onChange')).toHaveLength(1)
-    expect(typeof wrapper.vm.getTableMethods().doLayout).toBe('function')
-    expect(typeof wrapper.vm.getTableMethods().value?.doLayout).toBe('function')
+    expect(wrapper.emitted('change')).toHaveLength(1)
+    expect(typeof wrapper.vm.getTableMethods()?.doLayout).toBe('function')
+    expect(typeof wrapper.vm.getTableMethods()?.doLayout).toBe('function')
   })
   it('render 保留闭包并响应列表更新；支持插槽和自定义表头', async () => {
     const clicked = vi.fn()

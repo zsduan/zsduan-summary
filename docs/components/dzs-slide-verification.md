@@ -38,8 +38,7 @@ import 'dzs-ui/theme-chalk/dzs-slide-verification.css'
 
 | 属性 | 说明 | 类型 | 默认值 | 可选值 |
 | --- | --- | --- | --- | --- |
-| model-value | 默认 v-model；与旧版模型同时传入时优先 | `boolean` | `undefined` | — |
-| is-show | 兼容 v-model:is-show | `boolean` | `undefined` | — |
+| model-value | 默认 v-model | `boolean` | `undefined` | — |
 | error-range | 拼图允许误差，px | `number` | `8` | — |
 | images | 拼图背景图片列表 | `string[]` | `内置 5 张图片` | — |
 | puzzle-size | 拼图块大小，px | `number` | `42` | — |
@@ -47,14 +46,13 @@ import 'dzs-ui/theme-chalk/dzs-slide-verification.css'
 | title | 标题 | `string` | `'安全验证'` | — |
 | auto-close | 成功后自动关闭 | `boolean` | `true` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
 | 事件 | 说明 | 参数（含类型） | 返回值 |
 | --- | --- | --- | --- |
 | update:modelValue | 同步对应 v-model | `visible: boolean` | `void` |
-| update:isShow | 同步对应 v-model | `visible: boolean` | `void` |
 | success | 触发 success 时通知 | 无 | `void` |
 | fail | 触发 fail 时通知 | 无 | `void` |
 | close | 关闭时触发 | 无 | `void` |

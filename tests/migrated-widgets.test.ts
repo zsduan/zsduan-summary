@@ -12,14 +12,14 @@ function paste(node: Element, text: string) { const event = new Event('paste', {
 
 describe('迁移的 IPv4 输入', () => {
   it('清空保留空段，0/255 边界正确，外部回填固定四段且不重复发事件', async () => {
-    const wrapper = mount(DzsIpInput, { props: { value: '192.168.0.255' } }); wrappers.push(wrapper)
+    const wrapper = mount(DzsIpInput, { props: { modelValue: '192.168.0.255' } }); wrappers.push(wrapper)
     const inputs = wrapper.findAll('input')
     await inputs[0].setValue('')
     expect(wrapper.emitted('update:modelValue')).toEqual([['.168.0.255']])
-    expect(wrapper.emitted('update:value')).toHaveLength(1)
+    expect(wrapper.emitted('update:modelValue')).toHaveLength(1)
     await inputs[1].setValue('999')
     expect(wrapper.emitted('change')?.at(-1)).toEqual(['.255.0.255'])
-    await wrapper.setProps({ value: '10.1' })
+    await wrapper.setProps({ modelValue: '10.1' })
     expect(wrapper.findAll('input').map(input => (input.element as HTMLInputElement).value)).toEqual(['10', '1', '', ''])
     expect(wrapper.emitted('change')).toHaveLength(2)
     wrapper.vm.clear(); await flushPromises()
@@ -40,7 +40,7 @@ describe('迁移的 IPv4 输入', () => {
     expect(wrapper.emitted('change')).toHaveLength(1)
   })
   it('点号和空段删除只控制当前输入，不拦截其他输入框按键', async () => {
-    const wrapper = mount(DzsIpInput, { props: { value: '12..1.1' }, attachTo: document.body }); wrappers.push(wrapper)
+    const wrapper = mount(DzsIpInput, { props: { modelValue: '12..1.1' }, attachTo: document.body }); wrappers.push(wrapper)
     const inputs = wrapper.findAll('input')
     wrapper.vm.focus()
     await inputs[0].trigger('keydown', { key: '.' }); await flushPromises()
@@ -128,7 +128,7 @@ describe('图形验证码', () => {
     const wrapper = mount(DzsIdentifyingCodeCanvans, { props: { codeArr: ['甲', '乙', '丙', '丁'] } }); wrappers.push(wrapper)
     expect(wrapper.vm.getCode()).toBe('甲甲甲甲')
     expect(ctx.fillText).toHaveBeenCalledWith('甲', 0, 0)
-    expect(wrapper.emitted('update:value')).toHaveLength(1)
+    expect(wrapper.emitted('update:modelValue')).toHaveLength(1)
     await wrapper.setProps({ codeArr: ['a'], uppercase: true, length: 6 })
     expect(wrapper.vm.getCode()).toBe('AAAAAA')
     expect(ctx.fillText).toHaveBeenLastCalledWith('A', 0, 0)

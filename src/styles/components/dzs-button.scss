@@ -37,12 +37,8 @@
   &.isround { border-radius: 20px; }
   &.iscircle { width: 32px; padding: 0; border-radius: 50%; }
   &.dzs-button-large { height: 40px; padding: 12px 20px; }
-  &.dzs-button-medium { height: 36px; padding: 10px 20px; }
   &.dzs-button-small { height: 32px; padding: 9px 15px; font-size: 12px; }
-  &.dzs-button-mini { height: 28px; padding: 6px 15px; font-size: 12px; }
   &.iscircle.dzs-button-large { width: 40px; padding: 0; }
-  &.iscircle.dzs-button-medium { width: 36px; padding: 0; }
-  &.iscircle.dzs-button-mini { width: 28px; padding: 0; }
 
   &.dzs-button-text {
     border-color: transparent;

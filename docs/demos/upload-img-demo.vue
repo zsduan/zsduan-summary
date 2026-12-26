@@ -16,7 +16,7 @@ const upload: ImageUploadHandler = (file, success) => new Promise<void>(resolve 
 
 <template>
   <div class="demo-box migration-demo">
-    <dzs-upload-img v-model="images" :auto-upload="false" :limit="3" :max-size="3" img-type="image/jpeg,image/png,image/gif,image/webp" :img-width="100" :img-height="90" :status="variant === 'details' ? 'details' : 'add'" :upload-fun="variant === 'custom' ? upload : undefined" :open-upload-fun="variant === 'custom'" @upload-success="status = '已处理：' + ($event.name || '图片')" @upload-remove="status = '删除完成，剩余 ' + $event.length + ' 张'" @error="status = $event.message" />
+    <dzs-upload-img v-model="images" :auto-upload="false" :limit="3" :max-size="3" img-type="image/jpeg,image/png,image/gif,image/webp" :img-width="100" :img-height="90" :status="variant === 'details' ? 'details' : 'add'" :upload-fun="variant === 'custom' ? upload : undefined"  @upload-success="status = '已处理：' + ($event.name || '图片')" @upload-remove="status = '删除完成，剩余 ' + $event.length + ' 张'" @error="status = $event.message" />
     <div class="demo-status" aria-live="polite">{{ status }}</div>
   </div>
 </template>

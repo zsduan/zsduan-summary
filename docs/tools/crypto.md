@@ -35,8 +35,8 @@ const objectDigest = MD5({ name: 'zsduan', age: 18 })
 
 | 参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| word | 待加密字符串；也可直接把字符串作为函数参数 | 必填 |
-| key | AES 密钥 | 内置兼容密钥；建议显式传 16 字符 |
+| word | 待加密字符串 | 必填 |
+| key | AES 密钥 | 必填，显式传入项目密钥 |
 | success | 加密成功回调，参数为密文 | — |
 | fail | 错误回调 | — |
 
@@ -51,7 +51,7 @@ const objectDigest = MD5({ name: 'zsduan', age: 18 })
 | 参数 | 说明 | 默认值 |
 | --- | --- | --- |
 | word | 待加密对象；加密前会 JSON.stringify | 必填 |
-| key | AES 密钥 | 内置兼容密钥；建议显式传 16 字符 |
+| key | AES 密钥 | 必填，显式传入项目密钥 |
 | success | 加密成功回调，参数为密文 | — |
 | fail | 错误回调 | — |
 
@@ -65,8 +65,8 @@ const objectDigest = MD5({ name: 'zsduan', age: 18 })
 
 | 参数 | 说明 | 默认值 / 可选值 |
 | --- | --- | --- |
-| word | ACEencrypt 生成的密文；也可直接把密文作为函数参数 | 必填 |
-| key | 加密时使用的同一个 AES 密钥 | 内置兼容密钥 |
+| word | ACEencrypt 生成的密文 | 必填 |
+| key | 加密时使用的同一个 AES 密钥 | 必填，与加密密钥相同 |
 | type | 解密结果形式 | `string`、`object`；默认 `string` |
 | success / fail | 成功或失败回调 | — |
 
@@ -81,7 +81,7 @@ const objectDigest = MD5({ name: 'zsduan', age: 18 })
 | 参数 | 说明 | 默认值 / 可选值 |
 | --- | --- | --- |
 | word | 对象加密生成的密文 | 必填 |
-| key | 加密时使用的同一个 AES 密钥 | 内置兼容密钥 |
+| key | 加密时使用的同一个 AES 密钥 | 必填，与加密密钥相同 |
 | type | 必须设为对象解析模式 | `string`、`object`；使用 `object` |
 | success / fail | 成功或失败回调 | — |
 
@@ -105,4 +105,4 @@ const objectDigest = MD5({ name: 'zsduan', age: 18 })
 | --- | --- | --- |
 | digest | `string` | 32 位小写十六进制摘要 |
 
-AES-ECB/PKCS7 为旧数据格式兼容保留；新功能应使用带认证的现代加密方案。MD5 适合校验或兼容用途，不应用于密码存储。
+AES 使用 ECB/PKCS7 模式；加解密必须显式提供同一个密钥。MD5 适合校验，不应用于密码存储。

@@ -25,11 +25,9 @@ describe('Markdown 暗色模式与内部目录', () => {
     expect(navigation.attributes('style')).toContain('display: none')
   })
 
-  it('兼容原目录配置，显式 navigation 属性优先', async () => {
-    const legacy = await setup({ options: { navigation: true } })
-    const closed = await setup({ navigation: false, options: { navigation: true } })
+  it('使用 navigation 属性控制目录', async () => {
+    const closed = await setup({ navigation: false })
     const opened = await setup({ navigation: true })
-    expect(legacy.find('.v-note-navigation-wrapper').attributes('style') ?? '').not.toContain('display: none')
     expect(closed.find('.v-note-navigation-wrapper').attributes('style')).toContain('display: none')
     expect(opened.find('.v-note-navigation-wrapper').attributes('style') ?? '').not.toContain('display: none')
   })

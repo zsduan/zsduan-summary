@@ -28,7 +28,6 @@ import DirectivesDemo from '../demos/directives-demo.vue'
 | `time` | `number` | 500ms | 防抖等待时间或节流间隔，负数按 0 处理 |
 | `callback` | `(event: Event) => void` | — | 达到触发条件时调用，并接收原始 DOM 事件 |
 | `event` | `string` | 输入元素为 `input`，其他元素为 `click` | 监听的 DOM 事件名 |
-| `type` | `string` | 同上 | 旧配置别名，优先级低于 `event` |
 
 绑定值变化时会更新指令配置；元素卸载时移除监听器并清除等待中的防抖定时器。
 

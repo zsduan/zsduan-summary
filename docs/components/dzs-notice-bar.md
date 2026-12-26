@@ -4,7 +4,7 @@ import NoticeBarDemo from '../demos/notice-bar-demo.vue'
 
 # NoticeBar 通知栏
 
-沿用旧文本、图标、滚动、单行／多行、左右插槽和关闭方法，支持 v-model、主题类型与关闭后重新打开。
+支持文本、图标、滚动、单行／多行、左右插槽、v-model、主题类型与关闭后重新打开。
 
 ## 基础引入与滚动
 
@@ -47,7 +47,7 @@ const visible = ref(true)
 
 | 属性 | 说明 | 类型 | 默认值 | 可选值 |
 | --- | --- | --- | --- | --- |
-| model-value | 默认 v-model；与旧版模型同时传入时优先 | `boolean` | `undefined` | — |
+| model-value | 默认 v-model | `boolean` | `undefined` | — |
 | text | 显示文字 | `string` | `'我是一段提示文字'` | — |
 | icon | 左侧图标 | `string` | `'el-icon-bell'` | — |
 | img-src | 左侧图片地址 | `string` | `''` | — |
@@ -62,7 +62,7 @@ const visible = ref(true)
 | background-color | 背景颜色 | `string` | `'rgba(64, 158, 255, 0.12)'` | — |
 | type | 组件语义类型 | `'info' \| 'success' \| 'warning' \| 'error'` | `'info'` | `'info' \| 'success' \| 'warning' \| 'error'` |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 未传 `model-value` 时初始显示。`type` 提供主题语义，`color` 和 `background-color` 可覆盖颜色。
 

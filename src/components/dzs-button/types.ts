@@ -1,7 +1,7 @@
 import type { Component, Ref } from 'vue'
 
 export type DzsButtonType = '' | 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info'
-export type DzsButtonSize = '' | 'default' | 'large' | 'small' | 'medium' | 'mini'
+export type DzsButtonSize = '' | 'default' | 'large' | 'small'
 
 export interface DzsButtonProps {
   type?: DzsButtonType
@@ -10,8 +10,6 @@ export interface DzsButtonProps {
   disabled?: boolean
   /** 加载时替换默认插槽的文字；为空时保留原内容。 */
   loadingText?: string
-  /** 兼容参考组件，额外 class 与原生 class 同时生效。 */
-  className?: string
   plain?: boolean
   round?: boolean
   circle?: boolean

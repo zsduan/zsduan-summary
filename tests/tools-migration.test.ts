@@ -8,7 +8,7 @@ import { fetchRequest } from '../src/tools/request/fetch'
 import { asyncFormatTime, chainFormatTime, formatTime, setTime } from '../src/tools/format-time'
 import { sendNotification } from '../src/tools/notification'
 import * as XLSX from 'xlsx'
-import { asyncReadeExcel, exportExcel, readeExcel, readeXlsx } from '../src/tools/excel'
+import { exportExcel, readExcel } from '../src/tools/excel'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -39,8 +39,8 @@ describe('migrated browser tools', () => {
     expect(tree[0].children).toHaveLength(2)
   })
 
-  it('creates a UUID v4 shaped identifier', () => {
-    expect(guid()).toMatch(/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i)
+  it('creates a date/time based GUID without browser UUID APIs', () => {
+    expect(guid()).toMatch(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i)
   })
 
   it('uses Fetch and parses a JSON response with query parameters', async () => {
@@ -82,19 +82,17 @@ describe('migrated browser tools', () => {
     document.body.querySelectorAll('.el-notification').forEach(node => node.remove())
   })
 
-  it('reads xlsx from File and ArrayBuffer aliases and exports supported formats', async () => {
+  it('reads xlsx from File and ArrayBuffer and exports supported formats', async () => {
     const sheet = XLSX.utils.aoa_to_sheet([['name', 'age'], ['Zhang', 48]])
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, sheet, 'People')
     const bytes = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer
     const file = new File([bytes], 'people.xlsx')
-    const byFile = await readeExcel({ file })
-    const byBuffer = await asyncReadeExcel({ file: bytes })
-    const byAlias = await readeXlsx({ file })
+    const byFile = await readExcel({ file })
+    const byBuffer = await readExcel({ file: bytes })
     expect(byFile.sheet_name).toEqual(['People'])
     expect(byFile.data.People[0]).toEqual({ name: 'Zhang', age: 48 })
     expect(byBuffer.data.People).toEqual(byFile.data.People)
-    expect(byAlias.xlsxname).toBe('people.xlsx')
     expect(exportExcel).toBeTypeOf('function')
   })
 })

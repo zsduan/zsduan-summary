@@ -1,6 +1,5 @@
 export interface DzsSlideVerificationProps {
   modelValue?: boolean
-  isShow?: boolean
   errorRange?: number
   images?: string[]
   puzzleSize?: number

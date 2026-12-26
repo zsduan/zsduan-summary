@@ -4,7 +4,7 @@ import DialogDemo from '../demos/dialog-demo.vue'
 
 # Dialog 弹窗
 
-基于 `el-dialog` 迁移，保留原接口、标题拖动、横向缩放和全屏切换。拖动复用 Element Plus，不再注册 Vue 2 全局指令。
+基于 `el-dialog` 封装，支持标题拖动、横向缩放和全屏切换。
 
 ## 基础引入
 
@@ -37,30 +37,6 @@ const visible = ref(false)
 </template>
 </DemoBlock>
 
-## 兼容原 isShow
-
-<DemoBlock>
-<ClientOnly><DialogDemo variant="legacy" /></ClientOnly>
-<template #source>
-
-```vue
-<dzs-dialog
-  v-model:is-show="visible"
-  title="原有弹窗"
-  width="60%"
-  height="180px"
-  :options="{ closeOnClickModal: false }"
-  @close="onClose"
->
-  弹窗内容
-</dzs-dialog>
-```
-
-</template>
-</DemoBlock>
-
-支持 `v-model:isShow` 和 `v-model:is-show`。Vue 2 的 `.sync` 需改成 Vue 3 的 `v-model:is-show`。默认 `v-model` 和旧模型同时传入时，以默认 `v-model` 为准。
-
 ## 自定义标题、底部与颜色
 
 <DemoBlock>
@@ -88,8 +64,7 @@ const visible = ref(false)
 
 | 属性 | 说明 | 类型 | 默认值 | 可选值 |
 | --- | --- | --- | --- | --- |
-| model-value | 默认 v-model；与旧版模型同时传入时优先 | `boolean` | `undefined` | — |
-| is-show | 兼容 v-model:is-show | `boolean` | `undefined` | — |
+| model-value | 默认 v-model | `boolean` | `undefined` | — |
 | title | 标题 | `string` | `''` | — |
 | width | 宽度；数字按 px 处理 | `string \| number` | `'50%'` | — |
 | height | 高度；数字按 px 处理 | `string \| number` | `''` | — |
@@ -102,14 +77,13 @@ const visible = ref(false)
 | resizable | 允许从两侧调整宽度 | `boolean` | `true` | — |
 | min-width | 调整时最小宽度，单位 px | `number` | `400` | — |
 
-`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
 | 事件 | 说明 | 参数（含类型） | 返回值 |
 | --- | --- | --- | --- |
 | update:modelValue | 同步对应 v-model | `value: boolean` | `void` |
-| update:isShow | 同步对应 v-model | `value: boolean` | `void` |
 | update:fullscreen | 同步对应 v-model | `value: boolean` | `void` |
 | fullscreen-change | 全屏状态 | `value: boolean` | `void` |
 | open | 对应原生生命周期事件 | 无 | `void` |

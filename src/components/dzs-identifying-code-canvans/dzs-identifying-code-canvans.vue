@@ -8,11 +8,11 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import type { DzsIdentifyingCodeCanvansExpose, DzsIdentifyingCodeCanvansProps } from './types'
 defineOptions({ name: 'DzsIdentifyingCodeCanvans' })
-const props = withDefaults(defineProps<DzsIdentifyingCodeCanvansProps>(), { modelValue: undefined, value: undefined, codeArr: () => [], uppercase: false, caseSensitive: false, length: 4, width: 120, height: 44, disabled: false })
-const emit = defineEmits<{ (event: 'update:modelValue' | 'update:value' | 'change', code: string): void }>()
+const props = withDefaults(defineProps<DzsIdentifyingCodeCanvansProps>(), { modelValue: undefined, codeArr: () => [], uppercase: false, caseSensitive: false, length: 4, width: 120, height: 44, disabled: false })
+const emit = defineEmits<{ (event: 'update:modelValue' | 'change', code: string): void }>()
 const canvasRef = ref<HTMLCanvasElement>()
 const unavailable = ref(false)
-const code = ref(props.modelValue ?? props.value ?? '')
+const code = ref(props.modelValue ?? '')
 const positive = (value: number, minimum: number, fallback: number) => Number.isFinite(value) ? Math.max(minimum, Math.round(value)) : fallback
 const dimensions = computed(() => ({ width: positive(props.width, 40, 120), height: positive(props.height, 24, 44) }))
 const pool = computed(() => Array.from(props.codeArr.map(String).join('')).filter(character => character.trim()))
@@ -42,7 +42,7 @@ function generateCode() {
   const length = Math.min(12, positive(props.length, 1, 4))
   const value = Array.from({ length }, () => characters[Math.floor(Math.random() * characters.length)]).join('')
   code.value = props.uppercase ? value.toUpperCase() : value
-  draw(); emit('update:modelValue', code.value); emit('update:value', code.value); emit('change', code.value)
+  draw(); emit('update:modelValue', code.value); emit('change', code.value)
   return code.value
 }
 function compare(value: string): boolean {
@@ -50,7 +50,7 @@ function compare(value: string): boolean {
   return props.caseSensitive ? value === code.value : value.toLowerCase() === code.value.toLowerCase()
 }
 onMounted(() => { if (code.value) draw(); else generateCode() })
-watch(() => props.modelValue ?? props.value, value => { if (value !== undefined && value !== code.value) { code.value = value; if (value) draw(); else generateCode() } }, { flush: 'post' })
+watch(() => props.modelValue, value => { if (value !== undefined && value !== code.value) { code.value = value; if (value) draw(); else generateCode() } }, { flush: 'post' })
 watch([() => pool.value.join(''), () => props.uppercase, () => props.length], generateCode)
 watch(dimensions, draw)
 defineExpose<DzsIdentifyingCodeCanvansExpose>({ canvasRef, generateCode, getCode: () => code.value, compare })

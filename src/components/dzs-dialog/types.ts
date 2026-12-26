@@ -4,8 +4,6 @@ import type { DialogProps } from 'element-plus'
 export type DzsDialogOptions = Partial<Omit<DialogProps, 'modelValue' | 'fullscreen' | 'width' | 'title'>> & Record<string, unknown>
 export interface DzsDialogProps {
   modelValue?: boolean
-  /** 兼容原组件 v-model:is-show / v-model:isShow。 */
-  isShow?: boolean
   title?: string
   width?: string | number
   height?: string | number
