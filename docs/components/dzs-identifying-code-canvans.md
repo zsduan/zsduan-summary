@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import IdentifyingCodeDemo from '../demos/identifying-code-demo.vue'
+</script>
+
 # IdentifyingCode 图形验证码
 
 保留原名称 `dzs-identifying-code-canvans`，支持默认 v-model、旧版 v-model:value、自定义字符、大写和手动刷新。
@@ -89,16 +93,45 @@ const code = ref('')
 
 自定义字符数量不受原来“必须大于 4 个”的限制，可以重复抽取。外部传入非空模型会绘制该值，空模型在初始化时自动生成。
 
-## API
+## Props
 
-| 属性 | 说明 | 默认值 |
+| 属性 | 说明 | 类型 | 默认值 | 可选值 |
+| --- | --- | --- | --- | --- |
+| model-value | 默认 v-model；与旧版模型同时传入时优先 | `string` | `undefined` | — |
+| value | 兼容 v-model:value | `string` | `undefined` | — |
+| code-arr | 可选验证码字符 | `Array<string \| number>` | `[]` | — |
+| uppercase | 使用大写字母 | `boolean` | `false` | — |
+| case-sensitive | 比较时区分大小写 | `boolean` | `false` | — |
+| length | 验证码字符数量 | `number` | `4` | — |
+| width | 宽度；数字按 px 处理 | `number` | `120` | — |
+| height | 高度；数字按 px 处理 | `number` | `44` | — |
+| disabled | 禁用组件 | `boolean` | `false` | — |
+
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+
+## Events
+
+| 事件 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| update:modelValue | 同步对应 v-model | `code: string` | `void` |
+| update:value | 同步对应 v-model | `code: string` | `void` |
+| change | 内容或状态变化 | `code: string` | `void` |
+
+## Slots
+
+无公开插槽。
+
+## 实例方法
+
+| 方法 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| `generateCode` | 生成并返回新验证码 | 无 | `string` |
+| `getCode` | 获取当前验证码 | 无 | `string` |
+| `compare` | 比较输入与当前验证码 | `value: string` | `boolean` |
+
+### 实例状态
+
+| 名称 | 类型 | 说明 |
 | --- | --- | --- |
-| model-value / value | 当前验证码，支持两种 v-model | 自动生成 |
-| code-arr | 自定义字符池，字符串或数字数组 | 内置字母数字 |
-| uppercase | 生成字符转为大写 | false |
-| case-sensitive | 比较时是否区分大小写 | false |
-| length | 生成字符数，1–12 | 4 |
-| width / height | 显示尺寸，px | 120 / 44 |
-| disabled | 禁用点击刷新 | false |
+| `canvasRef` | `Ref<HTMLCanvasElement \| undefined>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
 
-事件 `change(code)`、`update:modelValue`、`update:value`。实例方法 `generateCode(): string`、`getCode(): string`、`compare(value: string): boolean`；`canvasRef` 为画布引用。Canvas 不可用时显示文本。此组件用于前端展示与交互，服务端验证需要由业务后端完成。

@@ -25,6 +25,12 @@ it('本地 TinyMCE 核心、中文和免费插件可加载', async () => {
   expect(tiny.PluginManager.get('image')).toBeTruthy()
   expect(tiny.PluginManager.get('table')).toBeTruthy()
   expect(document.getElementById('dzs-tinymce-skin')?.textContent).toContain('.tox')
+  expect(tiny.ThemeManager.get('dzs-silver-dark')).toBeTypeOf('function')
+  const darkSkin = document.getElementById('dzs-tinymce-dark-skin')?.textContent
+  expect(darkSkin).toContain('.tox.dzs-tinymce-dark .tox-toolbar')
+  expect(darkSkin).toContain('.tox.dzs-tinymce-dark.tox-tinymce-aux')
+  expect(darkSkin).toContain('.tox-tinymce.dzs-tinymce-dark{')
+  expect(darkSkin).not.toContain('.tox-tinymce{')
 })
 it('实际 dzs-markdown 示例挂载后显示工具栏和 TypeScript 代码预览', async () => {
   const wrapper = mount(DzsMarkdown, { props: { modelValue: '# dzs-ui Markdown\n\n```ts\nconst message = "Hello Vue 3"\n```', height: '380px' } })

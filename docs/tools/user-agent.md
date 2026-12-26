@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ToolCatalogDemo from '../demos/tool-catalog-demo.vue'
+</script>
+
 # 浏览器与 App 环境识别
 
 这个菜单放置两个相关工具：`getUserAgent` 解析浏览器、系统和设备信息；`phoneAppNavigator` 判断页面是否运行在常见手机 App WebView 中。

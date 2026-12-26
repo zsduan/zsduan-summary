@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import BacktopDemo from '../demos/backtop-demo.vue'
+</script>
+
 # Backtop 返回顶部
 
 支持页面和独立容器滚动；滚动超过阈值后显示按钮，点击平滑返回顶部。
@@ -45,13 +49,35 @@ const box = ref<HTMLElement | null>(null)
 </template>
 </DemoBlock>
 
-## API
+## Props
 
-| 属性 | 说明 | 默认值 |
-| --- | --- | --- |
-| target | 滚动容器选择器或 HTMLElement | body |
-| visibility-height | 显示按钮的滚动阈值，px | 100 |
-| duration | 动画毫秒数，0 表示立即返回 | 400 |
-| right / bottom | 定位偏移，数字按 px 处理 | 20 / 20 |
+| 属性 | 说明 | 类型 | 默认值 | 可选值 |
+| --- | --- | --- | --- | --- |
+| target | 滚动容器选择器或元素 | `string \| HTMLElement \| null` | `'body'` | — |
+| visibility-height | 超过此滚动距离显示，单位 px | `number` | `100` | — |
+| duration | 返回顶部动画时长，单位 ms | `number` | `400` | — |
+| right | 右侧偏移；数字按 px 处理 | `number \| string` | `20` | — |
+| bottom | 底部偏移 | `number \| string` | `20` | — |
 
-默认插槽替换按钮内容，事件 `click(event)`、`backtop()`。通过 ref 调用 `backToTop()` 可主动返回；容器被 `v-if` 替换后，可调用 `refresh()` 重新绑定。目标切换、卸载时清理监听和动画，滚轮或触摸操作可中断正在执行的动画。目标暂未出现时不会报错。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+
+## Events
+
+| 事件 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| click | 触发 click 时通知 | `eventValue: MouseEvent` | `void` |
+| backtop | 触发 backtop 时通知 | 无 | `void` |
+
+## Slots
+
+| 插槽 | 说明 | 作用域参数 | 内容返回 |
+| --- | --- | --- | --- |
+| `default` | 默认内容 | 无 | VNode 内容 |
+
+## 实例方法
+
+| 方法 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| `backToTop` | 返回顶部 | 无 | `void` |
+| `refresh` | 刷新或开始刷新；布尔返回值表示是否成功启动 | 无 | `void` |
+

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, h, nextTick, onBeforeUnmount, ref } from 'vue'
-import { DzsButton, DzsTable } from '../../src'
+import { DzsButton } from '../../src/components/dzs-button'
+import { DzsTable } from '../../src/components/dzs-table'
 import type { DzsTableChange, DzsTableExpose, DzsTablePageChange, TableHeader } from '../../src'
 import { tableDemoRows } from './table-data'
 import type { TableDemoRow } from './table-data'

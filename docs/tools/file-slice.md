@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import FileSliceToolDemo from '../demos/file-slice-tool-demo.vue'
+</script>
+
 # fileSliceMerge 文件切片与合并
 
 选择文件后可立即看到切片数量、每片大小和 MD5，并逐片下载或下载全部。合并区可以直接使用刚生成的分片，也可以多选本地分片文件再合并下载。

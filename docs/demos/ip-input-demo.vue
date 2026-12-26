@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { DzsButton, DzsIpInput } from '../../src'
+import { DzsButton } from '../../src/components/dzs-button'
+import { DzsIpInput } from '../../src/components/dzs-ip-input'
 import type { DzsIpInputExpose } from '../../src'
 withDefaults(defineProps<{ variant?: 'basic' | 'state' }>(), { variant: 'basic' })
 const value = ref('192.168.1.1')

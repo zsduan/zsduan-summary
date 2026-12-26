@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ToolsDemo from '../demos/tools-demo.vue'
+</script>
+
 # 工具函数整体导入
 
 工具函数可从统一入口导入，也可从每个独立菜单页面给出的子路径按需导入。工具函数覆盖数组与对象、日期、浏览器能力、文件处理和网络请求；不会要求安装 Axios。

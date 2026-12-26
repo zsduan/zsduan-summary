@@ -7,6 +7,7 @@ import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
 export default defineConfig({
   root: 'playground',
+  publicDir: '../docs/public',
   plugins: [vue(), vueJsx(), Components({ dts: false, resolvers: [ElementPlusResolver({ importStyle: 'css' })] })],
   server: { port: 5173, fs: { allow: ['..'] } },
   css: { preprocessorOptions: { scss: { api: 'modern-compiler' } } },

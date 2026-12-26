@@ -14,6 +14,8 @@ export interface DzsEditorProps {
   toolbar?: string | string[]
   options?: RawEditorOptions
   readonly?: boolean
+  /** 使用本地暗色皮肤；支持动态切换，切换时保留当前内容。 */
+  dark?: boolean
   escapeQuotes?: boolean
   language?: string
   languageUrl?: string

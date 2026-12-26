@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ToolsDemo from '../demos/tools-demo.vue'
+</script>
+
 # throttle 节流
 
 控制执行频率，适合滚动监听、窗口尺寸变化等连续事件。

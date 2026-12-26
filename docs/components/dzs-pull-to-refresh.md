@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import PullToRefreshDemo from '../demos/pull-to-refresh-demo.vue'
+</script>
+
 # PullToRefresh 下拉刷新
 
 支持桌面鼠标和手机触摸。在滚动容器顶部下拉达到阈值后调用刷新函数；靠近底部可按距离触发加载更多。请求成功、失败与结束由业务显式回调，组件不使用固定超时伪装完成。
@@ -65,31 +69,68 @@ function onLoadMore(done: DzsLoadMoreControls) {
 
 ## Props
 
-| 属性 | 说明 | 默认值 |
+| 属性 | 说明 | 类型 | 默认值 | 可选值 |
+| --- | --- | --- | --- | --- |
+| height | 高度；数字按 px 处理 | `string \| number` | `'100%'` | — |
+| disabled | 禁用组件 | `boolean` | `false` | — |
+| enable-pull-down-refresh | 允许鼠标与触摸下拉刷新 | `boolean` | `true` | — |
+| enable-reach-bottom | 开启触底加载 | `boolean` | `false` | — |
+| reach-bottom-distance | 距底部多少 px 触发；优先于旧别名 | `number` | `undefined` | — |
+| on-reach-bottom-distance | 旧版触底距离别名 | `number` | `20` | — |
+| refresh-header-height | 拉出区域高度，px；优先于旧别名 | `number` | `undefined` | — |
+| pull-down-refresh-height | 旧版刷新区域高度 | `number` | `50` | — |
+| refresh-background-color | 刷新区域背景色 | `string` | `'var(--el-fill-color-light, #f5f7fa)'` | — |
+| success-duration | 成功状态停留时间，ms；0 立即结束 | `number` | `600` | — |
+| finished | 没有更多数据 | `boolean` | `false` | — |
+| on-pull-down-refresh | 刷新回调；使用 controls.finish/fail 或返回 Promise | `(controls: DzsRefreshControls) => void \| Promise<unknown>` | `undefined` | — |
+| on-reach-bottom | 加载回调；使用 controls.finish/fail 或返回 Promise | `(controls: DzsLoadMoreControls) => void \| Promise<unknown>` | `undefined` | — |
+| refresh-fun-loading | 旧版开始刷新通知回调 | `() => void` | `undefined` | — |
+
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+
+## Events
+
+| 事件 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| refresh | 触发 refresh 时通知 | `controls: DzsRefreshControls` | `void` |
+| load-more | 触发 load-more 时通知 | `controls: DzsLoadMoreControls` | `void` |
+| refresh-success | 刷新成功 | 无 | `void` |
+| load-success | 加载成功 | 无 | `void` |
+| error | 发生错误 | `cause: unknown, action: 'refresh' \| 'load-more'` | `void` |
+
+## Slots
+
+| 插槽 | 说明 | 作用域参数 | 内容返回 |
+| --- | --- | --- | --- |
+| `header` | 自定义 header 区域 | 无 | VNode 内容 |
+| `refresh-header` | 自定义 refresh-header 区域 | `{ state: DzsRefreshState, distance: number, progress: number, text: string, refreshing: boolean, refresh: () => boolean, finish: (success?: boolean) => void }` | VNode 内容 |
+| `refreshHeader` | 自定义 refreshHeader 区域 | `{ state: DzsRefreshState, distance: number, progress: number, refreshing: boolean, height: number, finish: (success?: boolean) => void }` | VNode 内容 |
+| `default` | 默认内容 | 无 | VNode 内容 |
+| `load-more` | 自定义 load-more 区域 | `{ state: DzsLoadMoreState, loading: boolean, finished: boolean, loadMore: () => boolean, finish: (result?: boolean \| DzsLoadMoreResult) => void }` | VNode 内容 |
+| `loadMore` | 自定义 loadMore 区域 | `{ state: DzsLoadMoreState, loading: boolean, finished: boolean, loadMore: () => boolean, finish: (result?: boolean \| DzsLoadMoreResult) => void }` | VNode 内容 |
+
+## 实例方法
+
+| 方法 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| `refresh` | 刷新或开始刷新；布尔返回值表示是否成功启动 | 无 | `boolean` |
+| `loadMore` | 主动加载更多，返回是否成功启动 | 无 | `boolean` |
+| `finishRefresh` | 结束刷新，success 默认 true | `success?: boolean` | `void` |
+| `finishLoadMore` | 结束加载，可标记 success/finished | `result?: boolean \| DzsLoadMoreResult` | `void` |
+| `stopPullDownRefresh` | 兼容 finishRefresh | `success?: boolean` | `void` |
+| `stopLoadMore` | 兼容 finishLoadMore | `result?: boolean \| DzsLoadMoreResult` | `void` |
+| `checkBottom` | 主动检查触底 | 无 | `void` |
+| `reset` | 重置状态 | 无 | `void` |
+
+### 实例状态
+
+| 名称 | 类型 | 说明 |
 | --- | --- | --- |
-| height | 组件高度，支持 px、vh、百分比或数字 | 100% |
-| enable-pull-down-refresh | 允许桌面／手机下拉刷新 | true |
-| enable-reach-bottom | 允许触底加载 | false |
-| reach-bottom-distance | 距滚动容器底部多少 px 触发加载；兼容 `onReachBottomDistance` | 20 |
-| refresh-header-height | 拉出区域高度，兼容 `pullDownRefreshHeight` | 50 |
-| refresh-background-color | 刷新区域背景 | Element Plus 浅灰 |
-| success-duration | 刷新成功状态显示多久，毫秒；0 立即收起 | 600 |
-| finished | 没有更多数据，不再请求 | false |
-| disabled | 禁用手势和底部加载 | false |
-| on-pull-down-refresh | 刷新回调 `({ finish, fail })`，也可返回 Promise | — |
-| on-reach-bottom | 加载回调 `({ finish, fail })`，也可返回 Promise | — |
-| refresh-fun-loading | 兼容旧版开始刷新回调 | — |
+| `scrollRef` | `Ref<HTMLElement \| undefined>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
+| `refreshState` | `Ref<DzsRefreshState>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
+| `loadState` | `Ref<DzsLoadMoreState>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
+| `distance` | `Ref<number>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
+| `dragging` | `Ref<boolean>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
+| `isRefreshing` | `ComputedRef<boolean>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
+| `isLoadingMore` | `ComputedRef<boolean>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
 
-## Events 与实例方法
-
-| 事件 / 方法 | 作用 |
-| --- | --- |
-| refresh(controls) | 下拉达到阈值时发出；也可程序化调用 `refresh()` |
-| load-more(controls) | 触底加载；也可调用实例 `loadMore()` |
-| refresh-success / load-success | 对应成功完成时触发 |
-| error(cause, action) | 回调同步 throw 或 Promise reject |
-| finishRefresh(success?) / finishLoadMore(result?) | 主动结束当前请求 |
-| stopPullDownRefresh(success?) / stopLoadMore(result?) | 兼容原实例方法名 |
-| reset() / checkBottom() | 重置状态 / 主动检查滚动位置 |
-
-旧组件在 3 秒、5 秒后自动关闭刷新和加载的行为已移除：组件现在等待真实请求完成。旧 `onPullDownRefresh/onReachBottom` 回调名称、`refreshFunLoading`、`pullDownRefreshHeight`、`onReachBottomDistance`、`refreshHeader/loadMore` 插槽均兼容。

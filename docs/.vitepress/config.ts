@@ -4,12 +4,12 @@ import vueJsx from '@vitejs/plugin-vue-jsx'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import { hashRouter } from './hash-router'
 import { buildDate } from '../../scripts/build-paths'
+import { resolve } from 'node:path'
 
 export default defineConfig({
   lang: 'zh-CN',
   title: 'dzs-ui',
   description: '基于 Vue 3 的业务组件与工具函数',
-  // 构建后进一步内联全部资源，不依赖固定部署目录。
   // build:doc creates a root-domain build and a separate GitHub Pages subpath build.
   base: process.env.DZS_DOCS_BASE || '/',
   router: { prefetchLinks: false },
@@ -19,7 +19,11 @@ export default defineConfig({
   vite: {
     plugins: [vueJsx(), ...(process.env.DZS_DOCS_HASH === 'true' ? [hashRouter({ portable: true })] : []), Components({
       dts: false,
-      resolvers: [ElementPlusResolver({ importStyle: 'css' })],
+      resolvers: [ElementPlusResolver({ importStyle: 'css' }), name => {
+        if (!name.startsWith('Dzs')) return
+        const component = name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+        return { name, from: resolve('src/components', component, 'index.ts').replace(/\\/g, '/') }
+      }],
     })],
     ssr: { noExternal: ['element-plus', '@element-plus/icons-vue'] },
     css: {
@@ -27,11 +31,12 @@ export default defineConfig({
       postcss: { plugins: [postcssIsolateStyles({ includeFiles: [/vp-doc\.css$/] })] },
       preprocessorOptions: { scss: { api: 'modern-compiler' } },
     },
-    build: { chunkSizeWarningLimit: 800, modulePreload: false, cssCodeSplit: false, assetsInlineLimit: 100_000_000 },
+    build: { chunkSizeWarningLimit: 800, modulePreload: false, cssCodeSplit: true, assetsInlineLimit: 4096 },
     server: { port: 5174 },
   },
   themeConfig: {
     logo: { src: '/logo.svg', alt: 'dzs-ui' },
+    socialLinks: [{ icon: 'github', link: 'https://github.com/zsduan/zsduan-summary', ariaLabel: '组件开源地址' }],
     nav: [
       { text: '快速开始', link: '/guide/installation' },
       { text: '组件', items: [
@@ -58,9 +63,16 @@ export default defineConfig({
       { text: '组合展示', items: [{ text: '后台四件套', link: '/combinations/backend-four' }] },
       { text: 'Vue 指令', link: '/directives/' },
       { text: '工具函数', link: '/tools/' },
+      { text: '更新日志', link: '/guide/changelog' },
+      { text: 'npm', link: 'https://www.npmjs.com/package/dzs-ui' },
+      { text: '关于我', items: [
+        { text: '我的开源项目', link: 'https://gitee.com/zsduan/' },
+        { text: '组件开源地址', link: 'https://github.com/zsduan/zsduan-summary' },
+        { text: '我的博客', link: 'https://anran233.com' },
+      ] },
     ],
     sidebar: [
-      { text: '开始使用', items: [{ text: '安装与引入', link: '/guide/installation' }, { text: '主题与色彩', link: '/guide/theme' }] },
+      { text: '开始使用', items: [{ text: '安装与引入', link: '/guide/installation' }, { text: '主题与色彩', link: '/guide/theme' }, { text: '本地开发', link: '/guide/development' }, { text: '构建与部署', link: '/guide/deployment' }, { text: '更新日志', link: '/guide/changelog' }] },
       { text: '组件', items: [
         { text: 'Button 按钮', link: '/components/dzs-button' },
         { text: 'Markdown 编辑器', link: '/components/dzs-markdown' },
@@ -117,6 +129,5 @@ export default defineConfig({
     search: { provider: 'local' },
     outline: { label: '本页目录', level: [2, 3] },
     docFooter: { prev: '上一页', next: '下一页' },
-    footer: { message: '基于 Vue 3 · TypeScript · Element Plus', copyright: 'dzs-ui · 组件与工具函数' },
   },
 })

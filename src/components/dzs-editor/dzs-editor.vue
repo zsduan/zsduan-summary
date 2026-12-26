@@ -1,5 +1,5 @@
 <template>
-  <div class="dzs-editor" :style="{ width: cssSize(width, '100%') }">
+  <div class="dzs-editor" :class="{ 'dzs-editor--dark': dark }" :style="{ width: cssSize(width, '100%') }">
     <div v-if="show_save ?? showSave" class="dzs-editor__actions">
       <span>关闭实时保存后，点击保存同步内容</span>
       <label><input v-model="realtime" type="checkbox" :disabled="readonly" />实时保存</label>
@@ -17,13 +17,13 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Editor, RawEditorOptions } from 'tinymce'
 import { cssSize, readContent, writeContent } from '../shared/content'
-import { builtinPlugins, defaultToolbar, editorContentStyle, imageDataUrl, loadTinyMCE, normalizeToolbar } from './runtime'
+import { builtinPlugins, defaultToolbar, darkEditorContentStyle, editorContentStyle, imageDataUrl, loadTinyMCE, normalizeToolbar } from './runtime'
 import type { DzsEditorExpose, DzsEditorProps } from './types'
 
 defineOptions({ name: 'DzsEditor' })
 const props = withDefaults(defineProps<DzsEditorProps>(), {
   height: 500, width: '100%', showSave: true, autoSave: true, placeholder: '请输入内容',
-  options: () => ({}), readonly: false, escapeQuotes: false, language: 'zh_CN',
+  options: () => ({}), readonly: false, dark: false, escapeQuotes: false, language: 'zh_CN',
   production_url: '', licenseKey: 'gpl',
 })
 const emit = defineEmits<{
@@ -95,6 +95,7 @@ async function initEditor() {
   if (!mounted || !target.value) return
   const current = ++generation
   ready.value = false; error.value = ''
+  if (instance) content.value = instance.getContent()
   instance?.remove(); instance = undefined
   try {
     const engine = await loadTinyMCE()
@@ -111,6 +112,7 @@ async function initEditor() {
       font_family_formats: '微软雅黑=Microsoft YaHei,Arial,sans-serif;宋体=SimSun,serif;Arial=arial,helvetica,sans-serif;Times New Roman=times new roman,times;',
       font_size_formats: '12px 14px 16px 18px 20px 24px 28px 32px 36px',
       ...options,
+      ...(props.dark ? { theme: 'dzs-silver-dark', skin: false, content_css: false, content_style: `${darkEditorContentStyle}\n${options.content_style ?? ''}` } : {}),
       ...(props.production_url ? { base_url: `${props.production_url.replace(/\/$/, '')}/tinymce` } : {}),
       ...(props.languageUrl ? { language_url: props.languageUrl } : {}),
       target: target.value, height: props.height, width: '100%', readonly: props.readonly,
@@ -145,7 +147,7 @@ watch(() => props.modelValue ?? props.value, value => {
 })
 watch(() => props.autoSave, value => { realtime.value = value })
 watch(() => props.readonly, value => instance?.mode.set(value ? 'readonly' : 'design'))
-watch(() => [props.toolbar, props.plugins, props.options, props.height, props.language], () => { if (mounted) void nextTick(initEditor) }, { deep: true })
+watch(() => [props.toolbar, props.plugins, props.options, props.height, props.language, props.dark], () => { if (mounted) void nextTick(initEditor) }, { deep: true })
 onMounted(() => { mounted = true; void initEditor() })
 onBeforeUnmount(() => { mounted = false; generation++; instance?.remove(); instance = undefined })
 defineExpose<DzsEditorExpose>({ getContent, setContent, save, focus, getEditor: () => instance, importWord })

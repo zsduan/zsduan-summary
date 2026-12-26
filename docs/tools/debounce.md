@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ToolsDemo from '../demos/tools-demo.vue'
+</script>
+
 # debounce 防抖
 
 在连续调用结束后执行最后一次调用，适合搜索输入、草稿保存等场景。

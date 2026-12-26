@@ -1,13 +1,13 @@
 <template>
-  <div class="dzs-markdown" :class="[`dzs-markdown--${codeStyle}`, { 'is-preview': isPreview, 'is-streaming': aiStream }]" :style="{ width: cssSize(width, '100%'), height: cssSize(height), fontSize }">
+  <div class="dzs-markdown" :class="[`dzs-markdown--${codeStyle}`, { 'is-dark': dark, 'is-preview': isPreview, 'is-streaming': aiStream }]" :style="{ width: cssSize(width, '100%'), height: cssSize(height), fontSize }">
     <component
       :is="markdownEditor" v-if="markdownEditor" ref="editorRef" v-bind="editorOptions"
       :model-value="content" :placeholder="placeholder" :toolbars="toolbarOptions"
       :code-style="codeStyle" :ishljs="ishljs" :font-size="fontSize"
-      :preview-background="previewBackground" :toolbars-flag="!isPreview"
+      :preview-background="dark ? '#1f2329' : previewBackground" :toolbars-flag="!isPreview"
       :subfield="!isPreview && options.subfield !== false" :default-open="isPreview ? 'preview' : options.defaultOpen"
       :editable="!isPreview && options.editable !== false"
-      :navigation="!isPreview && options.navigation !== false"
+      :navigation="!isPreview && (navigation ?? options.navigation === true)"
       @update:model-value="updateContent" @change="onChange" @save="save" @img-add="onImageAdd"
     />
     <div v-else class="dzs-markdown__fallback"><p v-if="error" role="alert">{{ error }}</p><p v-else>Markdown 加载中…</p><textarea :value="content" :readonly="isPreview" :placeholder="placeholder" @input="updateContent(($event.target as HTMLTextAreaElement).value)" /></div>
@@ -24,7 +24,7 @@ import type { DzsMarkdownExpose, DzsMarkdownInstance, DzsMarkdownProps } from '.
 defineOptions({ name: 'DzsMarkdown' })
 const props = withDefaults(defineProps<DzsMarkdownProps>(), {
   height: 'auto', width: '100%', placeholder: '请输入…', codeStyle: 'dark', fontSize: '14px',
-  ishljs: true, isPreview: false, previewBackground: '#ffffff', markdownOption: () => ({}),
+  ishljs: true, isPreview: false, dark: false, navigation: undefined, previewBackground: '#ffffff', markdownOption: () => ({}),
   options: () => ({}), aiStream: false, streamList: () => [], typingSpeed: 16, escapeQuotes: false,
 })
 const emit = defineEmits<{
@@ -50,6 +50,7 @@ const toolbarOptions = computed(() => ({
 const editorOptions = computed(() => ({
   externalLink: { markdown_css: false, hljs_js: false, hljs_css: false, hljs_lang: () => '', katex_js: false, katex_css: false },
   autofocus: false, ...props.options,
+  ...(props.dark ? { toolbarsBackground: '#262a32', editorBackground: '#1f2329' } : {}),
 }))
 let mounted = false
 let timer: ReturnType<typeof setTimeout> | undefined

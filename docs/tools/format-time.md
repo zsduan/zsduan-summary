@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import FormatTimeDemo from '../demos/format-time-demo.vue'
+</script>
+
 # formatTime 日期时间工具
 
 时间工具包含独立格式化、异步格式化、链式格式化，以及 `setTime` 上的格式化、时间差、前后日期、星期、日期序号和闰年判断。每个方法都提供可运行示例和返回值说明。

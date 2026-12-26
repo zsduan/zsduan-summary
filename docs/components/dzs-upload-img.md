@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import UploadImgDemo from '../demos/upload-img-demo.vue'
+</script>
+
 # UploadImg 图片上传
 
 基于 Element Plus 的 `el-upload` 和 `el-dialog`，保留原组件接口，使用 Vue 3 写法。支持本地选择、接口上传、自定义回调、图片预览及详情模式。
@@ -73,37 +77,60 @@ const upload: ImageUploadHandler = (file, success, error) => {
 
 ## Props
 
-| 属性 | 说明 | 默认值 |
-| --- | --- | --- |
-| model-value / value | 单个 URL、URL 数组、图片对象数组；支持两种 v-model | [] |
-| upload-url / up-file / action | 上传接口地址，优先级从左到右 | 空字符串 |
-| img-width / img-height | 缩略图尺寸，字符串或 px 数字 | 80px / 80px |
-| img-style | 兼容旧版样式字符串，设置时优先于宽高 | — |
-| limit / max-size | 最多张数 / 单张最大 MB | 1 / 3 |
-| img-type | MIME 或扩展名列表，逗号分隔 | image/jpeg,image/png,image/gif |
-| auto-upload | 自动向接口上传；false 时可本地选择或调用 submit | true |
-| upload-fun | 自定义上传；存在时优先于默认请求 | — |
-| open-upload-fun | 兼容旧版自定义上传开关 | false |
-| status / disabled | details 模式或禁用后不可添加删除 | add / false |
-| headers / data / name | 请求头、额外表单数据、文件字段名 | {} / {} / file |
-| with-credentials | 跨域请求携带凭据 | false |
-| multiple | 多选；不传时按 limit 是否大于 1 判断 | 自动 |
+| 属性 | 说明 | 类型 | 默认值 | 可选值 |
+| --- | --- | --- | --- | --- |
+| model-value | 默认 v-model；与旧版模型同时传入时优先 | `DzsUploadValue` | `undefined` | — |
+| value | 兼容 v-model:value | `DzsUploadValue` | `undefined` | — |
+| action | 上传地址 | `string` | `'#'` | — |
+| limit | 最多文件数 | `number` | `1` | — |
+| max-size | 最大文件大小：图片单位 MB；附件单位字节 | `number` | `3` | — |
+| auto-upload | 自动上传；自定义上传时由回调接管 | `boolean` | `true` | — |
+| disabled | 禁用组件 | `boolean` | `false` | — |
+| status | 状态；details 表示详情 | `string` | `'add'` | — |
+| upload-fun | 自定义上传函数 (file, success, error) | `UploadHandler` | `undefined` | — |
+| open-upload-fun | 兼容原版自定义上传开关 | `boolean` | `false` | — |
+| headers | 上传请求头 | `Record<string, string>` | `{}` | — |
+| data | 额外上传表单数据 | `Record<string, string \| number \| boolean \| Blob>` | `{}` | — |
+| name | 上传文件字段名 | `string` | `'file'` | — |
+| with-credentials | 上传时携带凭据 | `boolean` | `false` | — |
+| multiple | 允许多选 | `boolean` | `undefined` | — |
+| upload-url | 图片上传接口地址，优先级高于 up-file 和 action | `string` | `''` | — |
+| up-file | 旧版上传地址别名，优先级高于 action | `string` | `''` | — |
+| img-width | 缩略图宽度 | `string \| number` | `'80px'` | — |
+| img-height | 缩略图高度 | `string \| number` | `'80px'` | — |
+| img-style | 附加图片样式字符串 | `string` | `undefined` | — |
+| max-size | 最大文件大小：图片单位 MB；附件单位字节 | `number` | `3` | — |
+| img-type | 允许的图片 MIME 或扩展名，逗号分隔 | `string` | `'image/jpeg,image/png,image/gif'` | — |
+
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
-| 事件 | 参数 |
-| --- | --- |
-| update:modelValue / update:value / change | 规范化图片对象数组 |
-| upload-success | 当前图片对象、服务端响应（本地模式无响应） |
-| upload-remove | 剩余数组、被删除的图片对象 |
-| preview | 正在预览的图片对象 |
-| exceed | 本次选择的 File 数组、当前图片数组 |
-| error | Error、当前图片（如有） |
+| 事件 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| update:modelValue | 同步对应 v-model | `files: DzsUploadImage[]` | `void` |
+| update:value | 同步对应 v-model | `files: DzsUploadImage[]` | `void` |
+| change | 内容或状态变化 | `files: DzsUploadImage[]` | `void` |
+| upload-success | 当前图片对象、服务端响应（本地模式无响应） | `file: DzsUploadImage, response?: unknown` | `void` |
+| upload-remove | 剩余数组、被删除的图片对象 | `files: DzsUploadImage[], removed: DzsUploadImage` | `void` |
+| preview | 正在预览的图片对象 | `file: DzsUploadImage` | `void` |
+| exceed | 本次选择的 File 数组、当前图片数组 | `selected: File[], files: DzsUploadImage[]` | `void` |
+| error | 发生错误 | `error: Error, file?: DzsUploadImage` | `void` |
 
-本地选图返回的 blob URL 只用于预览，保存到后台前需调用自己的上传接口。删除和卸载会释放组件创建的临时地址，不会修改父组件传入的数组。
+## Slots
 
-## Slots 与实例方法
+| 插槽 | 说明 | 作用域参数 | 内容返回 |
+| --- | --- | --- | --- |
+| `default` | 默认内容 | 无 | VNode 内容 |
+| `tip` | 自定义 tip 区域 | 无 | VNode 内容 |
 
-`default` 自定义选择区域，`tip` 自定义提示，其余插槽和未声明属性透传至 `el-upload`。
+## 实例方法
 
-组件 ref 提供 `submit()`、`clearFiles()`、`remove(fileOrUid)`、`preview(file)`、`getFiles()`。
+| 方法 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| `submit` | 提交上传队列 | 无 | `Promise<void>` |
+| `clearFiles` | 清空文件列表 | 无 | `void` |
+| `remove` | 按文件对象或标识移除 | `file: DzsUploadImage \| number \| string` | `void` |
+| `preview` | 打开图片预览 | `file: DzsUploadImage` | `void` |
+| `getFiles` | 获取文件列表副本 | 无 | `DzsUploadImage[]` |
+

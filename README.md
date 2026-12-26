@@ -1,28 +1,49 @@
 # dzs-ui
 
-基于 Vue 3、TypeScript 和 Element Plus 的组件库与工具函数集。组件使用 `dzs-` 命名，支持全局安装和按需导入。
+**English** · [简体中文](./README_ZH.md)
 
-[在线文档](https://zongjie.anran233.com/) · [GitHub Pages 文档](https://zsduan.github.io/zsduan-summary/)
+A Vue 3 component library and utility collection built with TypeScript and Element Plus. Supports global registration and individual imports.
 
-## 安装
+[Documentation](https://zongjie.anran233.com/) · [GitHub Pages](https://zsduan.github.io/zsduan-summary/) · [npm](https://www.npmjs.com/package/dzs-ui) · [Source code](https://github.com/zsduan/zsduan-summary)
 
-项目已安装 Vue 3.3+ 和 Element Plus 2.5+ 时：
+The documentation site is currently available in Chinese only. English documentation is in progress.
+
+## Installation
+
+If your project already has Vue 3.3+ and Element Plus 2.5+:
+
+Choose one package manager:
 
 ```sh
+npm install dzs-ui
+yarn add dzs-ui
 pnpm add dzs-ui
 ```
 
-新项目可一起安装：
+For a new project:
 
 ```sh
+npm install dzs-ui vue element-plus
+yarn add dzs-ui vue element-plus
 pnpm add dzs-ui vue element-plus
 ```
 
-Vue 和 Element Plus 由业务项目提供，作为 peer dependencies 使用。库支持 Vue 3.3 及以上版本。
+Vue and Element Plus are peer dependencies supplied by your application. Check the Vue version requirements of your chosen Element Plus release.
 
-## 快速开始
+For slow connections to npm in mainland China, use a registry mirror for this installation:
 
-全局注册组件并引入完整样式：
+```sh
+npm install dzs-ui --registry=https://registry.npmmirror.com
+pnpm add dzs-ui --registry=https://registry.npmmirror.com
+```
+
+For Yarn 1, use `yarn add dzs-ui --registry=https://registry.npmmirror.com`. For Yarn 2+, first run `yarn config set npmRegistryServer https://registry.npmmirror.com`, then `yarn add dzs-ui`. Restore the official registry with `yarn config set npmRegistryServer https://registry.npmjs.org/` when needed.
+
+Mirrors may lag behind npm. Use the official npm registry to install the latest release or publish a package.
+
+## Quick start
+
+Register all components and import the stylesheet:
 
 ```ts
 import { createApp } from 'vue'
@@ -33,7 +54,7 @@ import App from './App.vue'
 createApp(App).use(DzsUI).mount('#app')
 ```
 
-也可以单独导入组件和样式：
+Or import a component and its styles individually:
 
 ```vue
 <script setup lang="ts">
@@ -45,28 +66,24 @@ const loading = ref(false)
 </script>
 
 <template>
-  <dzs-button type="primary" :loading="loading" loading-text="提交中">
+  <dzs-button type="primary" :loading="loading" loading-text="Submitting">
     <template #icon-left>＋</template>
-    提交
+    Submit
     <template #icon-right>→</template>
   </dzs-button>
 </template>
 ```
 
-组件入口不会自动加载 CSS。组件属性、事件、插槽和交互示例见在线文档。
+JavaScript entries do not import CSS automatically. See the documentation for props, events, slots, and interactive examples.
 
-## 组件
+## Components and utilities
 
-Button、Markdown、Editor、UploadImg、UploadFile、HeaderButton、Dialog、Form、Table、ArticleItem、Backtop、IdentifyingCode、IpInput、NoticeBar、PullToRefresh、LicensePlateKeyboard、QrCode 和 SlideVerification。
+Includes Button, Markdown, Editor, UploadImg, UploadFile, HeaderButton, Dialog, Form, Table, ArticleItem, Backtop, IdentifyingCode, IpInput, NoticeBar, PullToRefresh, LicensePlateKeyboard, QrCode, and SlideVerification.
 
-Markdown 编辑器与 TinyMCE 资源随包本地化并按需加载。TinyMCE 使用本地自托管模式，不需要 Tiny Cloud API key。Vue 和 Element Plus 不会打入库产物。
-
-## 工具函数
-
-可以从统一入口或独立子路径导入：
+Markdown and TinyMCE assets are bundled locally and loaded on demand. The self-hosted TinyMCE setup does not require a Tiny Cloud API key. Vue and Element Plus are excluded from the library bundle.
 
 ```ts
-import { debounce, deepClone, guid, fetchRequest } from 'dzs-ui/tools'
+import { debounce, deepClone, guid } from 'dzs-ui/tools'
 import { getCalendar } from 'dzs-ui/tools/calendar'
 
 const save = debounce((value: string) => console.log(value), 300)
@@ -74,19 +91,15 @@ const copied = deepClone({ name: 'dzs-ui' })
 const id = guid()
 ```
 
-包含防抖节流、深拷贝、颜色主题、搜索与排序、日期日历、Excel 读写、加密、剪贴板、通知、文件分片、请求、SignalR、WebSocket 和 SSE 等。完整清单与返回值说明见文档站的“工具函数”。
+Utilities cover debounce, throttle, deep cloning, theme colors, search, sorting, calendars, Excel files, encryption, the clipboard, notifications, file chunks, Fetch, SignalR, WebSocket, and SSE.
 
-## 主题
+## Theming
 
-默认引入 CSS：
-
-```ts
-import 'dzs-ui/dist/style.css'
-```
-
-如需编译时自定义 Sass 变量，安装 Sass 后使用 SCSS 入口，不要同时引入 CSS：
+Use `dzs-ui/dist/style.css` for ready-to-use styles. For compile-time customization, install Sass and import your own SCSS entry instead of the CSS file:
 
 ```sh
+npm install -D sass
+yarn add -D sass
 pnpm add -D sass
 ```
 
@@ -97,45 +110,48 @@ pnpm add -D sass
 );
 ```
 
-运行时也可以调用 `setTheme('#ff6b6b')` 同步主题色阶。
+To change the theme at runtime, import `setTheme` from `dzs-ui/tools/color` and call `setTheme('#ff6b6b')`.
 
-## 本地开发与构建
+## Development and builds
 
-需要 Node.js 20.19+ 和 pnpm。
+Requires Node.js 20.19+ and pnpm.
 
 ```sh
 pnpm install
-pnpm dev          # playground
-pnpm dev:doc      # 文档站
-pnpm build        # 组件库
-pnpm build:play   # playground
-pnpm build:doc    # 两套文档站
+pnpm dev          # Component playground
+pnpm dev:doc      # Documentation site
+pnpm build        # Library
+pnpm build:play   # Playground
+pnpm build:doc    # Both documentation variants
 ```
-
-构建产物按日期放在 `dist/YYYYMMDD/`：
 
 ```text
 dist/YYYYMMDD/
-├─ dzs-ui/       # 可发布 npm 包：package.json、README.md、LICENSE、dist/
-├─ docs/         # 根域名部署版
-├─ docs-github/  # GitHub Pages 项目子路径版
-└─ playground/   # 本地组件调试页
+├─ dzs-ui/       # npm package: package.json, both READMEs, LICENSE, dist/
+├─ docs/         # Root-domain documentation
+├─ docs-github/  # GitHub Pages project documentation
+└─ playground/   # Component playground
 ```
 
-## 发布到 npm
+Upload the complete documentation directory. The root-domain build uses regular page URLs; the GitHub Pages build uses `/zsduan-summary/` and hash routing. Preview builds over HTTP.
 
-先构建并生成本地 tarball：
+## Publishing
 
 ```sh
 pnpm build
 pnpm pack:check
 ```
 
-然后在生成的包目录发布。仓库根目录是私有项目，不能从根目录发布：
+After logging in to npm, publish from the generated `dist/YYYYMMDD/dzs-ui/` directory:
 
-```powershell
-cd E:\zsduan-ui\dist\YYYYMMDD\dzs-ui
-npm publish --access public
+```sh
+npm publish --access public --registry=https://registry.npmjs.org/
 ```
 
-发布前先登录 npm，并确认包名和版本可用。许可证为 MIT，包名为 `dzs-ui`。
+The repository root is private and is not the publishable package. Use a new version for each release.
+
+## License and links
+
+MIT · Copyright (c) 2026 zsduan. Bundled third-party software retains its respective licenses.
+
+[My open-source projects](https://gitee.com/zsduan/) · [Component source](https://github.com/zsduan/zsduan-summary) · [My blog](https://anran233.com)

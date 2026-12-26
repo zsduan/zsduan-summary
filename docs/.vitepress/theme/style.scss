@@ -7,6 +7,25 @@
   --vp-home-hero-name-color: var(--el-color-primary);
 }
 
+.docs-language-note { margin: 0 0 16px; color: var(--vp-c-text-2); font-size: 13px; line-height: 1.7; }
+.docs-package-info { margin-top: 20px; }
+.docs-package-info__version { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 14px; }
+.docs-npm-badge { display: inline-flex; overflow: hidden; border-radius: 3px; font: 12px/22px ui-monospace, monospace; text-decoration: none !important; color: #fff !important; vertical-align: middle; }
+.docs-npm-badge span { padding: 0 7px; background: #555; }
+.docs-npm-badge strong { padding: 0 7px; background: #007ec6; font-weight: 500; }
+.docs-package-info .docs-language-note { margin-top: 10px; }
+.docs-site-footer { padding: 24px; border-top: 1px solid var(--vp-c-divider); color: var(--vp-c-text-2); font-size: 13px; text-align: center; }
+.docs-site-footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 24px; }
+.docs-site-footer a { color: var(--vp-c-brand-1); }
+.docs-site-footer p { margin-top: 8px; }
+.docs-site-footer__filing { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 20px; margin-top: 10px; font-size: 12px; line-height: 1.8; }
+.docs-site-footer__filing a { color: var(--vp-c-text-2); text-decoration: none; }
+.docs-site-footer__filing a:hover { color: var(--vp-c-brand-1); }
+.docs-site-footer__filing a:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 4px; border-radius: 2px; }
+@media (min-width: 960px) {
+  .Layout:has(.VPDoc.has-sidebar) .docs-site-footer { margin-left: var(--vp-sidebar-width); }
+}
+
 .VPSidebar {
   scrollbar-width: thin;
   scrollbar-color: var(--vp-c-divider) transparent;
@@ -49,6 +68,8 @@
 .VPDocAsideOutline .content { border-left: 0; }
 .VPDocAsideOutline .outline-marker { display: none; }
 .VPDocAsideOutline .outline-title { color: var(--vp-c-brand-1); font-size: 16px; font-weight: 700; }
+.VPDocAsideOutline .outline-link { font-size: 14px; line-height: 32px; }
+.VPDocAsideOutline .outline-link.active { color: var(--vp-c-brand-1); font-size: 16px; font-weight: 700; }
 
 .demo-block {
   margin: 20px 0 28px;

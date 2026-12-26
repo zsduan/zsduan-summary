@@ -16,6 +16,7 @@ import { deepClone } from '../../src/tools/deep-clone'
 import { generateTheme, hexToRgb } from '../../src/tools/color'
 import { sendNotification } from '../../src/tools/notification'
 import BinarySearchTree from '../../src/tools/binary-tree'
+import { demoAsset } from './demo-assets'
 
 const props = defineProps<{ name: string }>()
 const result = ref('点击按钮运行示例')
@@ -24,7 +25,7 @@ const counter = ref(0)
 const notificationType = ref<'success' | 'warning' | 'info' | 'error'>('success')
 const notificationTitle = ref('操作成功')
 const notificationMessage = ref('数据已保存，页面内通知正常显示。')
-const sourceHtml = '<img src="/demo/tool-image.svg" width="1300" alt="本地静态示例图">'
+const sourceHtml = `<img src="${demoAsset('tool-image.svg')}" width="1300" alt="本地静态示例图">`
 const processedHtml = formatHtmlImages({ html: sourceHtml })
 const addDebounced = debounce(() => { counter.value++; result.value = `防抖回调执行 ${counter.value} 次` }, 300)
 const addThrottled = throttle(() => { counter.value++; result.value = `节流回调执行 ${counter.value} 次` }, 1000)
@@ -39,7 +40,7 @@ async function run() {
       case 'guid': result.value = guid(); break
       case 'user-agent': result.value = JSON.stringify(getUserAgent(), null, 2); break
       case 'phone-app-navigator': result.value = phoneAppNavigator(); break
-      case 'format-html-images': result.value = formatHtmlImages({ html: '<p><img src="/assets/demo.png"></p>', imageBaseUrl: 'https://example.com' }); break
+      case 'format-html-images': result.value = formatHtmlImages({ html: sourceHtml }); break
       case 'group-sort': result.value = JSON.stringify(groupSort({ list: [{ name: '乙', age: 20 }, { name: '甲', age: 18 }], key: 'age' }), null, 2); break
       case 'search': result.value = JSON.stringify(search({ data: [{ name: '按钮' }, { name: '表格' }], keyword: '按', key: 'name' }), null, 2); break
       case 'format-time': result.value = formatTime({ date: '2026-12-25 09:08:07', format: 'yyyy-MM-dd HH:mm:ss' }); break

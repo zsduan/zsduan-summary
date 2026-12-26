@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import HeaderButtonDemo from '../demos/header-button-demo.vue'
+</script>
+
 # HeaderButton 顶部操作栏
 
 迁移原来的新增、Excel 导入、批量删除及导出操作。按钮使用 `dzs-button`，导入使用基于 `el-upload` 的 `dzs-upload-file`。
@@ -72,28 +76,45 @@ function handleAction(action: string) {
 
 ## Props
 
-| 属性 | 说明 | 默认值 |
-| --- | --- | --- |
-| label-position | left / center / right | right |
-| rules | add、import、delete、export、export-all、export-current、export-select | 全部 |
-| is-batch-delete | 沿用原含义，true 时**禁用**批量删除 | false |
-| action | Excel 上传地址 | # |
-| upload-props | 传给 dzs-upload-file，默认文件类型为 xls / xlsx | {} |
+| 属性 | 说明 | 类型 | 默认值 | 可选值 |
+| --- | --- | --- | --- | --- |
+| label-position | 操作栏对齐方式 | `'left' \| 'center' \| 'right'` | `'right'` | `'left' \| 'center' \| 'right'` |
+| rules | 允许展示的操作 | `DzsHeaderButtonRule[]` | `['add', 'import', 'export', 'export-all', 'export-current', 'export-select', 'delete']` | — |
+| is-batch-delete | true 时禁用批量删除 | `boolean` | `false` | — |
+| action | 上传地址 | `string` | `'#'` | — |
+| upload-props | 导入面板的 UploadFile 配置 | `Partial<DzsUploadFileProps>` | `{}` | — |
+
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
-| 事件 | 参数 / 说明 |
-| --- | --- |
-| add / export | 新增 / 普通导出 |
-| export-all / export-current / export-select | 导出全部 / 当前页面 / 选中 |
-| batch-delete | 用户确认后触发一次 |
-| btn-click | add、export、exportAll、exportCurrent、exportSelect 或 batchDelete |
-| change-file | 当前文件数组 |
+| 事件 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| add | 对应操作触发；batchDelete 在确认后触发 | 无 | `void` |
+| export | 对应操作触发；batchDelete 在确认后触发 | 无 | `void` |
+| exportAll | 对应操作触发；batchDelete 在确认后触发 | 无 | `void` |
+| exportCurrent | 对应操作触发；batchDelete 在确认后触发 | 无 | `void` |
+| exportSelect | 对应操作触发；batchDelete 在确认后触发 | 无 | `void` |
+| batchDelete | 对应操作触发；batchDelete 在确认后触发 | 无 | `void` |
+| batch-delete | 用户确认后触发一次 | 无 | `void` |
+| btnClick | 触发 btnClick 时通知 | `action: DzsHeaderButtonAction` | `void` |
+| btn-click | add、export、exportAll、exportCurrent、exportSelect 或 batchDelete | `action: DzsHeaderButtonAction` | `void` |
+| changeFile | 触发 changeFile 时通知 | `files: DzsUploadFileItem[]` | `void` |
+| change-file | 当前文件数组 | `files: DzsUploadFileItem[]` | `void` |
 
-原来的 `btnClick`、`changeFile`、`batchDelete`、`exportAll`、`exportCurrent`、`exportSelect` 监听写法继续可用。Vue 3 会匹配对应的短横线事件，每次操作只发一次事件，避免重复执行接口。
+## Slots
 
-## Slots 与实例方法
+| 插槽 | 说明 | 作用域参数 | 内容返回 |
+| --- | --- | --- | --- |
+| `left` | 自定义 left 区域 | 无 | VNode 内容 |
+| `default` | 默认内容 | 无 | VNode 内容 |
+| `right` | 自定义 right 区域 | 无 | VNode 内容 |
 
-`left`、`default`、`right` 按顺序展示，`rules=[]` 时仍保留自定义插槽。
+## 实例方法
 
-组件 ref 提供 `getRules(ruleOrArray)`、`exportMethod(action)`、`batchDelete()`。
+| 方法 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| `getRules` | 判断操作权限 | `rule: DzsHeaderButtonRule \| DzsHeaderButtonRule[]` | `boolean` |
+| `exportMethod` | 触发对应导出操作 | `action: DzsHeaderButtonAction` | `void` |
+| `batchDelete` | 确认后触发批量删除 | 无 | `Promise<void>` |
+

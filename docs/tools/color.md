@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import ThemeDemo from '../demos/theme-demo.vue'
+import ColorDemo from '../demos/color-demo.vue'
+</script>
+
 # color 颜色工具
 
 `color.ts` 包含颜色转换、混色和主题设置，统一放在此页面。

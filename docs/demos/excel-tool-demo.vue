@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import * as XLSX from 'xlsx'
+import { demoAsset } from './demo-assets'
 import { asyncReadeExcel, exportCsv, exportXls, exportXlsx, readeExcel, readeXlsx, type ExcelResult } from '../../src/tools/excel'
 
 const fileInput = ref<HTMLInputElement | null>(null)
 const selectedFile = ref<File | null>(null)
 const output = ref('正在准备可运行的示例工作簿…')
 const lastResult = ref<ExcelResult | null>(null)
-const sampleUrl = '/demo/excel-sample.xlsx'
+const sampleUrl = demoAsset('excel-sample.xlsx')
 const previewRows = computed(() => {
   const name = lastResult.value?.sheet_name[0]
   return name ? lastResult.value?.data[name]?.slice(0, 5) ?? [] : []

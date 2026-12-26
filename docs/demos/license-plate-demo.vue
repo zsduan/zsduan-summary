@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { DzsButton, DzsLicensePlateKeyboard } from '../../src'
+import { DzsButton } from '../../src/components/dzs-button'
+import { DzsLicensePlateKeyboard } from '../../src/components/dzs-license-plate-keyboard'
 import type { DzsLicensePlateKeyboardExpose } from '../../src'
 const keyboard = ref<DzsLicensePlateKeyboardExpose>()
 const plate = ref('')

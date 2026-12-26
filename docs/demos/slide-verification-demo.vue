@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { DzsButton, DzsSlideVerification } from '../../src'
+import { DzsButton } from '../../src/components/dzs-button'
+import { DzsSlideVerification } from '../../src/components/dzs-slide-verification'
 const visible = ref(false)
 const errorRange = ref(8)
 const result = ref('尚未验证')

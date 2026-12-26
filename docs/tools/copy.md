@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import CopyToolDemo from '../demos/copy-tool-demo.vue'
+</script>
+
 # copy 剪贴板
 
 输入框可自行编辑文本和 HTML，点击按钮复制后可粘贴验证。图片示例提供真实图片预览和粘贴区域。
@@ -10,10 +14,11 @@
 
 ```ts
 import copy from 'dzs-ui/tools/copy'
+import { withBase } from 'vitepress'
 
 await copy('复制的文本')
 await copy({ text: '<h2>hello world</h2>', type: 'html' })
-await copy({ text: '/demo/tool-image.svg', type: 'image' })
+await copy({ text: withBase('/demo/tool-image.svg'), type: 'image' })
 ```
 
 </template>

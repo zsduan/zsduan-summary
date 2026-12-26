@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ToolsDemo from '../demos/tools-demo.vue'
+</script>
+
 # deepClone 深拷贝
 
 复制对象及其嵌套数据，保留循环引用和共享引用的关系。

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import copy from '../../src/tools/copy'
+import { demoAsset } from './demo-assets'
 
 const text = ref('https://github.com/zsduan/zsduan-summary')
 const html = ref('<h2>hello world</h2><p>复制 HTML 后可粘贴到下方区域</p>')
 const pasteHtml = ref<HTMLElement | null>(null)
-const imageUrl = '/demo/tool-image.svg'
+const imageUrl = demoAsset('tool-image.svg')
 const status = ref('输入或修改内容，再点击对应复制按钮；也可以在两个区域中粘贴验证。')
 async function copyText() { status.value = await copy(text.value) ? '文本已复制，可以粘贴验证。' : '文本复制失败。' }
 async function copyHtml() { status.value = await copy({ text: html.value, type: 'html' }) ? 'HTML 已复制，可以粘贴到下方区域验证格式。' : 'HTML 复制失败，请使用 localhost/HTTPS 和支持 Clipboard API 的浏览器。' }

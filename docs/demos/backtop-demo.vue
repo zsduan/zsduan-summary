@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { DzsBacktop, DzsButton } from '../../src'
+import { DzsBacktop } from '../../src/components/dzs-backtop'
+import { DzsButton } from '../../src/components/dzs-button'
 withDefaults(defineProps<{ custom?: boolean }>(), { custom: false })
 const box = ref<HTMLElement | null>(null)
 function scrollDown() { if (box.value) { box.value.scrollTop = 400; box.value.dispatchEvent(new Event('scroll')) } }

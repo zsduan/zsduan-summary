@@ -9,12 +9,52 @@
   .v-note-wrapper { min-width: 0; height: 100%; z-index: 1; border-radius: var(--el-border-radius-base, 4px); }
   .v-note-wrapper .v-note-panel { min-height: 200px; }
   .v-note-wrapper .v-note-op { box-sizing: border-box; }
+  .v-note-wrapper .auto-textarea-input { background: transparent; }
   &.is-preview .v-note-wrapper { min-height: 0; }
   .hljs { padding: 12px; border-radius: 6px; overflow: auto; }
   &__fallback { padding: 12px; border: 1px solid var(--el-border-color, #dcdfe6); border-radius: 6px; }
   &__fallback p { margin: 0 0 8px; color: var(--el-text-color-secondary, #909399); }
   &__fallback textarea { box-sizing: border-box; width: 100%; min-height: 180px; border: 0; resize: vertical; font: inherit; background: transparent; color: inherit; }
   &__error { color: var(--el-color-danger, #f56c6c); font-size: 12px; }
+
+  &.is-dark {
+    color-scheme: dark;
+    color: #dce1e8;
+    .v-note-wrapper, .markdown-body, .v-note-panel, .v-note-edit, .v-note-show,
+    .v-note-navigation-wrapper, .v-note-help-content, .v-note-read-model,
+    .v-note-read-content, .add-image-link, .popup-dropdown {
+      background-color: #1f2329;
+      color: #dce1e8;
+      border-color: #444b57;
+    }
+    .v-note-wrapper .v-note-op, .v-note-wrapper .v-note-panel,
+    .v-note-wrapper .v-note-navigation-title { border-color: #444b57; }
+    .v-note-wrapper .auto-textarea-input, .v-note-wrapper .v-show-content,
+    .v-note-wrapper .v-show-content-html, .v-note-wrapper .dropdown-item,
+    .v-note-wrapper .op-icon, .v-note-wrapper .v-note-navigation-title,
+    .v-note-wrapper .v-note-navigation-close, .v-note-wrapper .add-image-link i { color: #dce1e8; }
+    .v-note-wrapper .auto-textarea-input::placeholder { color: #929bab; }
+    .v-note-wrapper .op-icon:hover, .v-note-wrapper .op-icon.selected,
+    .v-note-wrapper .dropdown-item:hover { background-color: #353c48; color: #fff; }
+    // The bundled toolbar uses scoped selectors with several classes.
+    .v-note-wrapper .popup-dropdown, .v-note-wrapper .add-image-link { background-color: #1f2329 !important; border-color: #444b57 !important; }
+    .v-note-wrapper .popup-dropdown .dropdown-item { color: #dce1e8 !important; }
+    .v-note-wrapper .popup-dropdown .dropdown-item:hover { background-color: #353c48 !important; color: #fff !important; }
+    .v-note-wrapper .op-icon-divider, .v-note-wrapper .input-wrapper { border-color: #444b57; }
+    .v-note-wrapper .input-wrapper input { background: #1f2329; color: #dce1e8; }
+    .markdown-body h1, .markdown-body h2, .markdown-body hr,
+    .markdown-body td, .markdown-body th { border-color: #444b57; }
+    .markdown-body table tr { background-color: #1f2329; border-color: #444b57; }
+    .markdown-body table tr:nth-child(2n), .markdown-body table th { background-color: #292f39; }
+    .markdown-body a, .v-note-navigation-content a { color: #79b8ff; }
+    .markdown-body blockquote { color: #aab3c2; border-color: #596475; }
+    .markdown-body pre, .markdown-body code, .markdown-body kbd { background-color: #2b313b; color: #dce1e8; }
+    .markdown-body pre code { background: transparent; color: inherit; }
+    .markdown-body img { background: transparent; }
+    .v-note-wrapper .scroll-style::-webkit-scrollbar-thumb { background-color: #596475; }
+    .v-note-wrapper .scroll-style::-webkit-scrollbar-track { background-color: #1f2329; }
+    .dzs-markdown__fallback { background: #1f2329; color: #dce1e8; border-color: #444b57; }
+  }
 }
 .dzs-markdown--dark { @include meta.load-css('../vendor/highlight-atom-one-dark.scss'); }
 .dzs-markdown--atom-one-dark { @include meta.load-css('../vendor/highlight-atom-one-dark.scss'); }

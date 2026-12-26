@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { DzsQrCode } from '../../src'
+import { DzsQrCode } from '../../src/components/dzs-qr-code'
 import { createCalendarPayload, createEmailPayload, createGeoPayload, createSmsPayload, createVCardPayload } from '../../src/components/dzs-qr-code'
 import type { DzsQrCodeOptions } from '../../src/components/dzs-qr-code'
 import type { DzsUploadImage } from '../../src/components/dzs-upload-img'

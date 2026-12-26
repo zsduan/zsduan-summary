@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import IpInputDemo from '../demos/ip-input-demo.vue'
+</script>
+
 # IpInput IP 地址输入
 
 四段式 IPv4 输入，兼容原 `value` / `update:value` / `input`，增加默认 v-model。修复清空变成 0、全局按键干扰、焦点切换和完整地址粘贴等问题。
@@ -41,14 +45,42 @@ const ip = ref('192.168.1.1')
 </template>
 </DemoBlock>
 
-## API
+## Props
 
-| 属性 | 说明 | 默认值 |
-| --- | --- | --- |
-| model-value / value | IPv4 字符串，默认模型优先 | `''` |
-| disabled / readonly | 禁用 / 只读 | false |
-| size | small / default / large | 跟随 Element Plus |
-| placeholder | 各段占位文字 | `''` |
-| aria-label | 输入组的可访问名称 | IPv4 地址 |
+| 属性 | 说明 | 类型 | 默认值 | 可选值 |
+| --- | --- | --- | --- | --- |
+| model-value | 默认 v-model；与旧版模型同时传入时优先 | `string` | `undefined` | — |
+| value | 兼容 v-model:value | `string` | `undefined` | — |
+| disabled | 禁用组件 | `boolean` | `false` | — |
+| readonly | 只读状态 | `boolean` | `false` | — |
+| size | 显示尺寸 | `'' \| 'small' \| 'default' \| 'large'` | `''` | `'' \| 'small' \| 'default' \| 'large'` |
+| placeholder | 输入占位文字 | `string` | `''` | — |
+| aria-label | 辅助访问名称 | `string` | `'IPv4 地址'` | — |
 
-用户修改时触发 `update:modelValue`、`update:value`、`input`、`change`，各一次。`invalid` 表示粘贴无效。实例方法：`focus(index = 0)`、`blur()`、`clear()`、`validate(): boolean`。`validate` 仅在四段完整合法时返回 true。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+
+未传模型时使用空字符串；未设置 size 时跟随全局 Element Plus 配置。`invalid` 仅表示粘贴了无效完整地址，不覆盖当前值。
+
+## Events
+
+| 事件 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| update:modelValue | 同步对应 v-model | `value: string` | `void` |
+| update:value | 同步对应 v-model | `value: string` | `void` |
+| input | 触发 input 时通知 | `value: string` | `void` |
+| change | 内容或状态变化 | `value: string` | `void` |
+| invalid | 粘贴了无效 IPv4 | `value: string` | `void` |
+
+## Slots
+
+无公开插槽。
+
+## 实例方法
+
+| 方法 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| `focus` | 聚焦 | `index?: number` | `void` |
+| `blur` | 移除焦点 | 无 | `void` |
+| `clear` | 清空输入 | 无 | `void` |
+| `validate` | 验证四段 IPv4 是否完整有效 | 无 | `boolean` |
+

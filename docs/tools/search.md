@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import SearchToolDemo from '../demos/search-tool-demo.vue'
+</script>
+
 # search 数组与树形模糊搜索
 
 `search` 是旧版 `fuzzySearch` 的新名称，支持指定字段搜索、对象全字段搜索、树形子节点递归和完全匹配。每个场景都会显示真实返回数组。

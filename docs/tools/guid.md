@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import GuidToolDemo from '../demos/guid-tool-demo.vue'
+</script>
+
 # guid 标识符
 
 `guid()` 按原工具的日期、时间和随机数算法生成带连字符的 GUID 字符串。实现不依赖 `window`、`crypto.randomUUID()` 等浏览器 API，可以在 Node.js 中调用。

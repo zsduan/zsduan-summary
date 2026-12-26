@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import CalendarToolDemo from '../demos/calendar-tool-demo.vue'
+</script>
+
 # getCalendar 日历与农历换算
 
 日历工具返回公历、农历、星期、生肖、节气和节日，也支持把农历日期换算成公历日期。页面示例使用组件库自己的样式，代码默认折叠。

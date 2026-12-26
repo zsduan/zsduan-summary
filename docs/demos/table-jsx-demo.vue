@@ -1,6 +1,7 @@
 <script setup lang="tsx">
 import { ref } from 'vue'
-import { DzsButton, DzsTable } from '../../src'
+import { DzsButton } from '../../src/components/dzs-button'
+import { DzsTable } from '../../src/components/dzs-table'
 import type { TableHeader } from '../../src'
 
 interface Row extends Record<string, unknown> { id: number; name: string; count: number }

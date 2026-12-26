@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ExcelToolDemo from '../demos/excel-tool-demo.vue'
+</script>
+
 # Excel 读取与导出
 
 读取 xls/xlsx 工作簿并转换为 JSON、HTML、CSV、公式和文本；支持本地 File、ArrayBuffer 文件流和网络 URL。页面默认生成一份示例工作簿，可以直接试每种读取方式。
@@ -9,12 +13,14 @@
 <template #source>
 
 ```ts
+import { withBase } from 'vitepress'
 import { readeExcel, readeXlsx, asyncReadeExcel, exportCsv, exportXls, exportXlsx } from 'dzs-ui/tools/excel'
 
 const byRef = await readeExcel({ file: fileRef.value })
 const byId = await readeExcel({ file: document.querySelector('#excel-file')!.files![0] })
 const byStream = await readeExcel({ file: await file.arrayBuffer() })
-const byUrl = await readeExcel({ file: '/demo/excel-sample.xlsx' })
+// 文档站资源跟随部署子路径；业务项目可替换为自己的文件 URL。
+const byUrl = await readeExcel({ file: withBase('/demo/excel-sample.xlsx') })
 const byPromise = await asyncReadeExcel({ file })
 const compatible = await readeXlsx({ file })
 

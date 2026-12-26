@@ -76,8 +76,9 @@ const manifest = Object.fromEntries(fields.filter(key => metadata[key] !== undef
 await mkdir(packageRoot, { recursive: true })
 await writeFile(resolve(packageRoot, 'package.json'), JSON.stringify(manifest, null, 2) + '\n')
 await copyFile('README.md', resolve(packageRoot, 'README.md'))
+await copyFile('README_ZH.md', resolve(packageRoot, 'README_ZH.md'))
 await copyFile('LICENSE', resolve(packageRoot, 'LICENSE'))
-console.log(`完整包目录：${packageRoot}（package.json + README.md + LICENSE + dist/）`)
+console.log(`完整包目录：${packageRoot}（package.json + README.md + README_ZH.md + LICENSE + dist/）`)
 
 // 清理迁移前的平铺产物；按日期存放的新构建不会覆盖其他日期的归档。
 for (const legacyPath of ['dist/dist', 'dist/docs', 'dist/playground', 'dist/package.json', 'dist/README.md']) {

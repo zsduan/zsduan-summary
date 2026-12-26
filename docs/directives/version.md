@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import DirectiveVersionDemo from '../demos/directive-version-demo.vue'
+</script>
+
 # 版本控制
 
 `v-version` 根据当前应用版本和元素声明的最低版本控制显示。低于所需版本时隐藏元素；`isDev: true` 时全部显示。默认隐藏 `dev` 和 `alpha` 后缀版本。

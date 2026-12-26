@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import DirectivesDemo from '../demos/directives-demo.vue'
+</script>
+
 # 防抖与节流
 
 `v-dzs-debounce` 在连续事件停止后执行一次；`v-dzs-throttle` 在时间间隔内只执行第一次。

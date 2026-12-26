@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import FormDemo from '../demos/form-demo.vue'
+import FormAdvancedDemo from '../demos/form-advanced-demo.vue'
+</script>
+
 # Form 动态表单
 
 迁移 summary 与 admin 两边的动态表单能力，以 admin 版为基础融合了复制粘贴、详情状态、横向搜索、响应式折叠和编辑器类型。表单配置仍使用原来的 `options.formProps` 与 `options.formItem` 结构。
@@ -297,28 +302,85 @@ form.value?.setFormData({ user: { profile: { age: 20 } } }, { merge: true, reset
 
 ## Props
 
-| 属性 | 说明 | 默认值 |
+| 属性 | 说明 | 类型 | 默认值 | 可选值 |
+| --- | --- | --- | --- | --- |
+| options | 组件配置，详见上方示例 | `DzsFormOptions` | `{}` | — |
+| model-value | 默认 v-model；与旧版模型同时传入时优先 | `DzsFormData` | `undefined` | — |
+| value | 兼容 v-model:value | `DzsFormData` | `undefined` | — |
+| botton-text | 兼容原版拼写的按钮文案 | `DzsFormButtonText` | `{}` | — |
+| button-text | 按钮文案，覆盖 botton-text | `DzsFormButtonText` | `{}` | — |
+| show-button | 显示默认按钮 | `boolean` | `true` | — |
+| show-footer | 显示底部区域 | `boolean` | `true` | — |
+| anti-shake-time | 提交防抖间隔，单位 ms | `number` | `1000` | — |
+| loading-option | 加载配置 | `DzsFormLoading` | `{}` | — |
+| gutter | 栅格间距，单位 px | `number` | `10` | — |
+| is-scroll | 允许内部滚动 | `boolean` | `true` | — |
+| height | 高度；数字按 px 处理 | `string \| number` | `'100%'` | — |
+| button-flex | 按钮水平位置 | `'left' \| 'center' \| 'right'` | `'right'` | `'left' \| 'center' \| 'right'` |
+| inline | 横向搜索模式 | `boolean` | `false` | — |
+| status | 状态；details 表示详情 | `DzsFormStatus` | `'add'` | `'add' \| 'edit' \| 'details' \| 'normal'` |
+| disabled | 禁用组件 | `boolean` | `undefined` | — |
+| copy-and-paste | 显示复制粘贴工具 | `boolean` | `true` | — |
+
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+
+未传模型时由字段 defaultValue 初始化；默认按钮文案为提交、取消、搜索、重置、关闭。disabled 未传时跟随 options.formProps.disabled。
+
+## Events
+
+| 事件 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| update:modelValue | 同步对应 v-model | `data: DzsFormData` | `void` |
+| update:value | 同步对应 v-model | `data: DzsFormData` | `void` |
+| onSubmit | 过滤 `isNull` 后的嵌套提交对象 | `data: DzsFormData` | `void` |
+| submit | 过滤 `isNull` 后的嵌套提交对象 | `data: DzsFormData` | `void` |
+| onSearch | inline 搜索提交对象 | `data: DzsFormData` | `void` |
+| search | inline 搜索提交对象 | `data: DzsFormData` | `void` |
+| onReset | 当前表单对象 | `data: DzsFormData` | `void` |
+| reset | 当前表单对象 | `data: DzsFormData` | `void` |
+| onCancel | 当前表单对象 | `data: DzsFormData` | `void` |
+| cancel | 当前表单对象 | `data: DzsFormData` | `void` |
+| copy | 触发 copy 时通知 | `data: DzsFormData` | `void` |
+| paste | 触发 paste 时通知 | `data: DzsFormData` | `void` |
+| change | 内容或状态变化 | `change: DzsFormChange` | `void` |
+| error | 发生错误 | `error: DzsFormFailure` | `void` |
+
+## Slots
+
+| 插槽 | 说明 | 作用域参数 | 内容返回 |
+| --- | --- | --- | --- |
+| `form-header` | 自定义 form-header 区域 | `{ model: DzsFormData, setValue: (path: string, value: unknown) => void }` | VNode 内容 |
+| `button` | 自定义 button 区域 | `{ model: DzsFormData, submit: DzsFormExpose["onSubmit"], reset: DzsFormExpose["onReset"] }` | VNode 内容 |
+| `default` | 默认内容 | `{ model: DzsFormData, setValue: (path: string, value: unknown) => void }` | VNode 内容 |
+| `footerBtn` | 自定义 footerBtn 区域 | `{ model: DzsFormData, submit: DzsFormExpose["onSubmit"], cancel: DzsFormExpose["onCancel"] }` | VNode 内容 |
+| `footer` | 自定义 footer 区域 | `{ model: DzsFormData, submit: DzsFormExpose["onSubmit"], cancel: DzsFormExpose["onCancel"] }` | VNode 内容 |
+| `${key}` | 自定义 ${key} 区域 | `{ item: FormItemConfig, model: DzsFormData, value: unknown, setValue: (value: unknown) => void }` | VNode 内容 |
+| `${key}Before` | 自定义 ${key}Before 区域 | `{ item: FormItemConfig, model: DzsFormData, value: unknown, setValue: (value: unknown) => void }` | VNode 内容 |
+| `${key}After` | 自定义 ${key}After 区域 | `{ item: FormItemConfig, model: DzsFormData, value: unknown, setValue: (value: unknown) => void }` | VNode 内容 |
+| `${key}Label` | 自定义 ${key}Label 区域 | `{ item: FormItemConfig, model: DzsFormData, value: unknown, setValue: (value: unknown) => void }` | VNode 内容 |
+
+## 实例方法
+
+| 方法 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| `getFormMethod` | 获取原生 Element Plus 表单实例 | 无 | `DzsFormNative` |
+| `getFormData` | 获取完整表单副本 | 无 | `T` |
+| `getSubmitData` | 获取过滤 isNull 后的提交数据 | 无 | `T` |
+| `getFieldValue` | 按多层路径获取字段 | `path: string` | `unknown` |
+| `setFieldValue` | 按多层路径写入字段 | `path: string, value: unknown` | `void` |
+| `setFormData` | 回填数据；merge 合并，resetBaseline 更新重置基线 | `data: DzsFormData, options?: { merge?: boolean; resetBaseline?: boolean }` | `void` |
+| `onSubmit` | 校验并提交；失败时 Promise 拒绝 | `event?: DzsFormSubmitEvent` | `Promise<T>` |
+| `onCancel` | 取消或关闭并返回表单数据 | `sendEvent?: boolean, options?: { success?: (data: T) => void }` | `Promise<T>` |
+| `onReset` | 恢复重置基线 | 无 | `Promise<DzsFormData>` |
+| `clearForm` | 清空表单，返回是否成功 | `callback?: () => void` | `Promise<boolean>` |
+| `openItem` | 展开搜索字段 | 无 | `void` |
+| `retractItem` | 收起搜索字段 | 无 | `void` |
+| `copyData` | 复制表单，返回是否成功 | 无 | `Promise<boolean>` |
+| `pasteData` | 粘贴表单，返回是否成功 | 无 | `Promise<boolean>` |
+
+### 实例状态
+
+| 名称 | 类型 | 说明 |
 | --- | --- | --- |
-| options | `formProps` 与 `formItem` 配置 | `{}` |
-| model-value / value | 表单数据，两个 v-model 名称都支持 | `{}` |
-| botton-text / button-text | 提交、取消、搜索、重置、关闭按钮文案 | 内置中文 |
-| show-button / show-footer | 是否显示按钮 / 按钮区域 | true / true |
-| inline | 横向搜索模式 | false |
-| status | add、edit、details、normal；details 只读 | add |
-| loading-option | loading、loadingText、spinner、background | `{}` |
-| anti-shake-time | 提交防抖毫秒数 | 1000 |
-| gutter / height / is-scroll / button-flex | 行间距、表单高度、滚动、按钮对齐 | 10 / 100% / true / right |
-| copy-and-paste | 显示复制粘贴工具 | true |
+| `formRef` | `Ref<FormInstance \| undefined>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
 
-## Events、Slots 与实例方法
-
-| 事件 | 参数 |
-| --- | --- |
-| update:modelValue / update:value | 完整嵌套表单对象 |
-| change | `{ key, value }`，key 保留原始多层路径 |
-| onSubmit / submit | 过滤 `isNull` 后的嵌套提交对象 |
-| onSearch / search | inline 搜索提交对象 |
-| onCancel / cancel / onReset / reset | 当前表单对象 |
-| error | 校验或提交错误 |
-
-支持 `form-header`、`default`、`footerBtn`、`footer`、`button`、以字段 key 命名的插槽，以及 `${key}Before`、`${key}After`、`${key}Label`。组件 ref 提供 `getFormMethod()`、`getFormData()`、`getSubmitData()`、`getFieldValue()`、`setFieldValue()`、`setFormData()`、`onSubmit()`、`onCancel()`、`onReset()`、`clearForm()`、`openItem()`、`retractItem()`、`copyData()`、`pasteData()`。

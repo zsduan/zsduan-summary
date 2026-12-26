@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ToolCatalogDemo from '../demos/tool-catalog-demo.vue'
+</script>
+
 # formatHtmlImages HTML 图片处理
 
 为 HTML 字符串中的图片添加自适应宽度和高度样式，也可以给相对图片地址添加 CDN 前缀。下方使用本地 SVG 静态资源展示原图和处理后效果。
@@ -9,11 +13,13 @@
 <template #source>
 
 ```ts
+import { withBase } from 'vitepress'
 import { formatHtmlImages } from 'dzs-ui/tools/format-html-images'
 
-const originalHtml = '<img src="/demo/tool-image.svg" width="1300" alt="示例图">'
+const imageUrl = withBase('/demo/tool-image.svg')
+const originalHtml = `<img src="${imageUrl}" width="1300" alt="示例图">`
 const result = formatHtmlImages({ html: originalHtml })
-// <img src="/demo/tool-image.svg" width="1300" alt="示例图" style="max-width:100%; height:auto">
+// <img src="部署子路径/demo/tool-image.svg" width="1300" alt="示例图" style="max-width:100%; height:auto">
 ```
 
 </template>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { DzsButton, DzsNoticeBar, DzsPullToRefresh } from '../../src'
+import { DzsButton } from '../../src/components/dzs-button'
+import { DzsNoticeBar } from '../../src/components/dzs-notice-bar'
+import { DzsPullToRefresh } from '../../src/components/dzs-pull-to-refresh'
 import type { DzsLoadMoreControls, DzsPullToRefreshExpose, DzsRefreshControls } from '../../src'
 const component = ref<DzsPullToRefreshExpose>()
 const rows = ref(Array.from({ length: 16 }, (_, index) => `列表内容 ${index + 1}`))

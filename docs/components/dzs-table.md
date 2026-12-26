@@ -10,6 +10,8 @@
 
 ```vue
 <script setup lang="ts">
+import TableDemo from '../demos/table-demo.vue'
+import TableJsxDemo from '../demos/table-jsx-demo.vue'
 import { ref } from 'vue'
 import { DzsTable } from 'dzs-ui/dzs-table'
 import type { TableHeader, DzsTableChange } from 'dzs-ui/dzs-table'
@@ -354,59 +356,88 @@ const columns: TableHeader[] = [
 
 ## Props
 
-| 属性 | 说明 | 默认值 |
-| --- | --- | --- |
-| table-header | `TableHeader[]`；支持 `label/key/width/isSlot/props/render/renderHeader/children/isShow` | `[]` |
-| list | 本页或本地完整数据，由业务决定 | `[]` |
-| operation | `edit/detail/delete`，兼容 `details/del` | `[]` |
-| operation-option / operation-width | 原生操作列配置 / 旧版独立列宽；配置中的 width 优先 | `{}` / 自适应估算 |
-| table-options | `el-table` 配置 | `{}` |
-| border / loading / height | 边框、加载状态、高度 | false / false / 随内容 |
-| show-checkbox / selection-option | 显示复选列 / 复选列原生配置 | false / `{}` |
-| show-operation | 显示操作列，至少配置操作或 button 插槽时出现 | true |
-| show-sider / show-siders | 显示侧栏 / 侧栏工具 | true / `['search','column','height']` |
-| force-search | 允许对超过 200 条的当前数据搜索 | false |
-| show-page / total / max-size | 显示分页、总数、初始每页条数 | true / 0 / 10 |
-| current-page / page-size | 可选 `v-model:current-page` / `v-model:page-size` | 1 / maxSize |
-| pagination-options | 原生分页配置，如 layout、pageSizes、background | `{}` |
-| footer-position | left / center / right | right |
+| 属性 | 说明 | 类型 | 默认值 | 可选值 |
+| --- | --- | --- | --- | --- |
+| table-header | 表头配置；支持多层字段与 render | `TableHeader[]` | `[]` | — |
+| list | 表格行数据 | `DzsTableRow[]` | `[]` | — |
+| operation | 行操作列表 | `DzsTableOperation[]` | `[]` | — |
+| operation-option | 操作列的 Element Plus 配置 | `Record<string, unknown>` | `{}` | — |
+| operation-width | 兼容旧版操作列宽度；优先使用 operation-option.width | `number \| string` | `undefined` | — |
+| table-options | 原生 el-table 配置 | `Record<string, unknown>` | `{}` | — |
+| selection-option | 复选列原生配置 | `Record<string, unknown>` | `{}` | — |
+| pagination-options | 原生分页配置 | `Record<string, unknown>` | `{}` | — |
+| show-checkbox | 显示复选列 | `boolean` | `false` | — |
+| show-operation | 显示操作列 | `boolean` | `true` | — |
+| show-page | 显示分页 | `boolean` | `true` | — |
+| show-sider | 显示侧栏 | `boolean` | `true` | — |
+| show-siders | 侧栏工具列表 | `DzsTableSider[]` | `['search', 'column', 'height']` | — |
+| force-search | 强制启用搜索 | `boolean` | `false` | — |
+| max-size | 最大文件大小：图片单位 MB；附件单位字节 | `number` | `10` | — |
+| total | 总记录数 | `number` | `0` | — |
+| current-page | 当前页，可使用 v-model:current-page | `number` | `undefined` | — |
+| page-size | 每页条数，可使用 v-model:page-size | `number` | `undefined` | — |
+| footer-position | 分页对齐方式 | `'left' \| 'center' \| 'right'` | `'right'` | `'left' \| 'center' \| 'right'` |
+| loading | 加载状态 | `boolean` | `false` | — |
+| height | 高度；数字按 px 处理 | `number \| string` | `undefined` | — |
+| border | 显示表格边框 | `boolean` | `false` | — |
+
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+
+current-page 未传时读取 paginationOptions，最终为 1；page-size 未传时读取 paginationOptions，最终为 max-size。operation-width 未传时自动估算。
 
 ## Events
 
-| 事件 | 参数 |
-| --- | --- |
-| change / onChange | `{ status, title, data, size }`，size 为旧 admin 兼容字段，与 data 相同 |
-| onPageChange | `{ status: 'size' \| 'page', title, data: number }` |
-| sizeChange / currentChange | 每页条数 / 页码 |
-| onEdit / onDetails / onDelete | 当前行 |
-| selectionChange | 当前选中行数组 |
-| onSiderChange | 当前可见列数组 |
-| siderSearch | 搜索结果数组 |
-| heightChange | `'' / mini / middle / max` |
-| onFormBoxWidthChange | 容器宽度，单位 px |
+| 事件 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| change | 内容或状态变化 | `change: DzsTableChange` | `void` |
+| onChange | `{ status, title, data, size }`，size 为旧 admin 兼容字段，与 data 相同 | `change: DzsTableChange` | `void` |
+| onPageChange | 触发 onPageChange 时通知 | `change: DzsTablePageChange` | `void` |
+| sizeChange | 每页条数变化 | `value: number` | `void` |
+| currentChange | 页码变化 | `value: number` | `void` |
+| update:currentPage | 同步对应 v-model | `value: number` | `void` |
+| update:pageSize | 同步对应 v-model | `value: number` | `void` |
+| selectionChange | 当前选中行数组 | `rows: DzsTableRow[]` | `void` |
+| siderSearch | 搜索结果数组 | `rows: DzsTableRow[]` | `void` |
+| onEdit | 当前行 | `row: DzsTableRow` | `void` |
+| onDetails | 当前行 | `row: DzsTableRow` | `void` |
+| onDelete | 当前行 | `row: DzsTableRow` | `void` |
+| onSiderChange | 当前可见列数组 | `columns: TableHeader[]` | `void` |
+| heightChange | `'' / mini / middle / max` | `density: DzsTableDensity` | `void` |
+| onFormBoxWidthChange | 容器宽度，单位 px | `width: number` | `void` |
 
-状态值沿用 `size/page/edit/details/delete`。模板推荐 kebab-case，例如 `@on-page-change`、`@selection-change`；原 camelCase 监听写法也可用。`tableOptions.onSelectionChange` 等原生回调也会保留。
+## Slots
 
-## Slots 与实例方法
+| 插槽 | 说明 | 作用域参数 | 内容返回 |
+| --- | --- | --- | --- |
+| `default` | 默认内容 | 无 | VNode 内容 |
+| `button` | 自定义 button 区域 | `DzsTableScope` | VNode 内容 |
+| `no-columns` | 自定义 no-columns 区域 | 无 | VNode 内容 |
+| `pagination-before` | 自定义 pagination-before 区域 | 无 | VNode 内容 |
+| `pagination-after` | 自定义 pagination-after 区域 | 无 | VNode 内容 |
+| `${key}` | 自定义 ${key} 区域 | `DzsTableScope` | VNode 内容 |
+| `${key}Header` | 自定义 ${key}Header 区域 | `{ column, $index }` | VNode 内容 |
+| `empty` | 自定义 empty 区域 | `无（原生透传）` | VNode 内容 |
+| `append` | 自定义 append 区域 | `无（原生透传）` | VNode 内容 |
 
-| 插槽 | 作用 |
-| --- | --- |
-| `${key}` / `${key}Header` | 单元格 / 列表头 |
-| button | 操作列追加按钮 |
-| default | 追加手写原生列 |
-| empty / append | 原生无数据 / 表格追加内容 |
-| no-columns | 没有可见列时的提示 |
-| pagination-before / pagination-after | 分页前后内容 |
+## 实例方法
 
-| ref 方法 | 作用 |
-| --- | --- |
-| getTableMethods() | 返回原生表格代理；同时兼容 `.doLayout()` 和 `.value?.doLayout()` 两种旧调用 |
-| setSelection(rows?, selected = true) | 设置行选中；省略 rows 清空 |
-| clearSelection() / getSelectionRows() | 清空 / 读取选中行 |
-| search(value, key?) | 搜索当前数据，返回结果 |
-| setVisibleColumns(keys) | 设置可见的顶层列 key |
-| setDensity(value) | 设置行高并保存本地偏好 |
-| getTableData() | 获取当前搜索结果的深拷贝 |
-| onEdit(row) / onDetails(row) / onDel(row) | 手动触发对应操作事件 |
+| 方法 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| `getTableMethods` | 获取原生表格实例 | 无 | `DzsTableNative` |
+| `setSelection` | 回显选中行 | `rows?: DzsTableRow[] \| null, selected?: boolean` | `Promise<void>` |
+| `clearSelection` | 清空选中 | 无 | `void` |
+| `getSelectionRows` | 获取选中行 | 无 | `DzsTableRow[]` |
+| `search` | 搜索并返回匹配行 | `value: string, key?: string` | `DzsTableRow[]` |
+| `setVisibleColumns` | 指定可见列 | `keys: string[]` | `void` |
+| `setDensity` | 设置行高密度 | `value: DzsTableDensity` | `void` |
+| `getTableData` | 获取当前表格数据 | 无 | `DzsTableRow[]` |
+| `onEdit` | 触发编辑 | `row: DzsTableRow` | `void` |
+| `onDetails` | 触发详情 | `row: DzsTableRow` | `void` |
+| `onDel` | 触发删除 | `row: DzsTableRow` | `void` |
 
-内部数据副本使用组件库 `tools/deep-clone`，不通过 JSON 复制，所以日期、格式化函数和 render 函数均可正常使用。
+### 实例状态
+
+| 名称 | 类型 | 说明 |
+| --- | --- | --- |
+| `tableRef` | `Ref<DzsTableInstance \| undefined>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
+

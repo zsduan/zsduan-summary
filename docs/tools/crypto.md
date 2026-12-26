@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import CryptoToolDemo from '../demos/crypto-tool-demo.vue'
+</script>
+
 # 加密、解密与 MD5
 
 包含字符串加密、对象加密、字符串解密、对象解密和 MD5 摘要五种常用方法。页面中的输入和结果会立即显示，可修改内容和密钥后重新运行。

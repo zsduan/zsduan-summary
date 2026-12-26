@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import GroupSortToolDemo from '../demos/group-sort-tool-demo.vue'
+</script>
+
 # groupSort 数组分组与排序
 
 可以选择要进行排序还是分组、使用哪个字段、排序方向，并即时查看结果。排序返回新数组，不修改原数据；分组结果以 Map 返回。

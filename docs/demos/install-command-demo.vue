@@ -21,6 +21,6 @@ const commands = computed(() => {
 
 <style scoped>
 .install-command-demo { margin: 16px 0; }
-.install-command-demo pre { margin: 0; padding: 16px; border-radius: 7px; background: var(--el-fill-color-light); color: var(--el-text-color-primary); overflow-x: auto; }
-.install-command-demo code { font: 13px/1.6 ui-monospace, Consolas, monospace; }
+.install-command-demo pre { margin: 0; padding: 16px; border-radius: 7px; background: var(--vp-code-block-bg); color: var(--vp-c-text-1); overflow-x: auto; }
+.install-command-demo code { color: inherit; font: 13px/1.6 ui-monospace, Consolas, monospace; }
 </style>

@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { DzsButton, DzsDialog, DzsForm, DzsHeaderButton, DzsTable } from '../../src'
+import { DzsButton } from '../../src/components/dzs-button'
+import { DzsDialog } from '../../src/components/dzs-dialog'
+import { DzsForm } from '../../src/components/dzs-form'
+import { DzsHeaderButton } from '../../src/components/dzs-header-button'
+import { DzsTable } from '../../src/components/dzs-table'
 import { deepClone } from '../../src/tools/deep-clone'
 import type { DzsFormData, DzsFormExpose, DzsFormOptions, DzsHeaderButtonAction, DzsHeaderButtonRule, DzsTableChange, DzsTableExpose, DzsTablePageChange, DzsTableRow, TableHeader } from '../../src'
 

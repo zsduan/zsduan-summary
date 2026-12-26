@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import ButtonDemo from '../demos/dzs-button-demo.vue'
+import ThemeDemo from '../demos/theme-demo.vue'
+</script>
+
 # Button 按钮
 
 使用原生 `<button>`，按参考组件的方式编写。保留常用属性和样式，增加 `loading`、`loading-text`，支持左右图标插槽。
@@ -170,48 +175,50 @@ async function submit() {
 
 ## Props
 
-| 属性 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| type | 按钮语义 | `default / primary / success / warning / danger / info / ''` | `default` |
-| size | 尺寸；兼容参考组件 | `large / default / medium / small / mini / ''` | `''` |
-| loading | 加载状态，阻止点击 | `boolean` | `false` |
-| loading-text | 加载时替换默认内容；空字符串保留原内容 | `string` | `''` |
-| disabled | 禁用状态 | `boolean` | `false` |
-| class-name | 额外类名，可与 `class` 同时使用 | `string` | `''` |
-| plain | 朴素按钮 | `boolean` | `false` |
-| round | 圆角按钮 | `boolean` | `false` |
-| circle | 圆形按钮；图标按钮请提供 aria-label | `boolean` | `false` |
-| text | 文字按钮 | `boolean` | `false` |
-| native-type | 原生按钮类型 | `button / submit / reset` | `button` |
-| icon | 左侧图标组件，也可以使用 icon-left 插槽 | `Component` | — |
+| 属性 | 说明 | 类型 | 默认值 | 可选值 |
+| --- | --- | --- | --- | --- |
+| type | 组件语义类型 | `DzsButtonType` | `'default'` | `'' \| 'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` |
+| size | 显示尺寸 | `DzsButtonSize` | `''` | `'' \| 'default' \| 'large' \| 'small' \| 'medium' \| 'mini'` |
+| loading | 加载状态 | `boolean` | `false` | — |
+| disabled | 禁用组件 | `boolean` | `false` | — |
+| loading-text | 加载时的替代文字 | `string` | `''` | — |
+| class-name | 附加类名 | `string` | `''` | — |
+| plain | 朴素风格 | `boolean` | `false` | — |
+| round | 圆角风格 | `boolean` | `false` | — |
+| circle | 圆形风格 | `boolean` | `false` | — |
+| text | 显示文字 | `boolean` | `false` | — |
+| native-type | 原生按钮类型 | `'button' \| 'submit' \| 'reset'` | `'button'` | `'button' \| 'submit' \| 'reset'` |
+| icon | 左侧图标 | `Component` | `undefined` | — |
 
-默认高度 32px，`large` 为 40px，`medium` 为 36px，`small` 为 32px（12px 字号），`mini` 为 28px。`size="default"` 与默认尺寸相同。
-
-`id`、`title`、`aria-label`、`data-*`、表单属性等通过 `$attrs` 直接传给原生按钮。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
-| 名称 | 说明 | 参数 |
-| --- | --- | --- |
-| click | 非禁用且非加载时触发 | `MouseEvent` |
-| 其他原生监听器 | focus、blur、keydown 等透传给原生 button | 对应原生事件 |
+| 事件 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| click | 非禁用且非加载时触发 | `value: MouseEvent` | `void` |
 
 ## Slots
 
-| 名称 | 说明 |
-| --- | --- |
-| default | 按钮内容；loading 且提供 loadingText 时被替换 |
-| icon-left | 左侧图标 |
-| icon-right | 右侧图标 |
-| icon | 兼容参考组件原来的左侧图标插槽；优先使用 icon-left |
+| 插槽 | 说明 | 作用域参数 | 内容返回 |
+| --- | --- | --- | --- |
+| `icon-left` | 自定义 icon-left 区域 | 无 | VNode 内容 |
+| `icon` | 自定义 icon 区域 | 无 | VNode 内容 |
+| `default` | 默认内容 | 无 | VNode 内容 |
+| `icon-right` | 自定义 icon-right 区域 | 无 | VNode 内容 |
 
-## Exposes
+## 实例方法
 
-| 名称 | 说明 | 类型 |
+| 方法 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| `focus` | 聚焦 | 无 | `void` |
+| `blur` | 移除焦点 | 无 | `void` |
+
+### 实例状态
+
+| 名称 | 类型 | 说明 |
 | --- | --- | --- |
-| focus | 聚焦按钮 | `() => void` |
-| blur | 移除焦点 | `() => void` |
-| buttonRef | 原生按钮元素 | `HTMLButtonElement \| undefined` |
+| `buttonRef` | `Ref<HTMLButtonElement \| undefined>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
 
 ## 与原生组件共用主题
 

@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import BackendFourDemo from '../demos/backend-four-demo.vue'
+</script>
+
 # 后台四件套
 
 把搜索表单、顶部操作按钮、数据表格和弹窗组合成一个用户管理页面。新增和编辑会更新当前页面的数据，详情复用表单的 `details` 状态；导入、导出、删除只提示点击结果。

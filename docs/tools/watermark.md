@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ToolCatalogDemo from '../demos/tool-catalog-demo.vue'
+</script>
+
 # watermark 页面水印
 
 在页面上平铺固定水印，可通过 `clearWatermark` 清除。示例使用较深文字、更高透明度和较疏的间距，便于看清水印覆盖效果。

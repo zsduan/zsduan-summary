@@ -1,10 +1,18 @@
 {
   "name": "dzs-ui",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.1.4",
   "description": "基于 Vue 3 的组件库与工具函数，支持 Element Plus 主题同步",
   "type": "module",
   "license": "MIT",
+  "author": "zsduan",
+  "homepage": "https://zongjie.anran233.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zsduan/zsduan-summary"
+  },
+  "bugs": { "url": "https://github.com/zsduan/zsduan-summary/issues" },
+  "keywords": ["dzs-ui", "vue", "vue3", "vue-component", "typescript", "element-plus", "ui", "component-library", "form", "table", "markdown", "tinymce", "utilities", "组件库", "工具函数", "动态表单", "后台管理"],
   "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=20.19.0"
@@ -149,7 +157,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README_ZH.md"
   ],
   "sideEffects": [
     "**/*.css",

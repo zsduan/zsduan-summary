@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ArticleItemDemo from '../demos/article-item-demo.vue'
+</script>
+
 # ArticleItem 文章卡片
 
 保留文章标题、简介、多图、视频封面、作者、时间、标签、收藏数及自定义插槽。模拟图片使用你提供的地址，图片失败时有独立图标和文字，不显示破图。
@@ -109,15 +113,39 @@ const article = ref<DzsArticleItemExpose>()
 </template>
 </DemoBlock>
 
-## API
+## Props
 
-| 属性 | 说明 | 默认值 |
-| --- | --- | --- |
-| item | title、desc、img、href、author、time、tag、star、isVideo | `{}` |
-| placement | 图片位置：top / bottom / left / right | bottom |
-| num | 普通模式最多显示图片数 | 6 |
-| scroll | 多图横向滚动 | false |
-| row | 简介行数，1–3 | 3 |
-| show-footer | 显示默认作者、时间、标签及收藏数 | true |
+| 属性 | 说明 | 类型 | 默认值 | 可选值 |
+| --- | --- | --- | --- | --- |
+| item | 文章数据，字段见上方示例 | `DzsArticleInfo` | `{}` | — |
+| placement | 文章图片位置 | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | `'top' \| 'bottom' \| 'left' \| 'right'` |
+| num | 最多展示图片数 | `number` | `6` | — |
+| scroll | 图片横向滚动 | `boolean` | `false` | — |
+| row | 简介最多行数 | `number` | `3` | — |
+| show-footer | 显示底部区域 | `boolean` | `true` | — |
 
-`tag` 默认最多显示两个。事件：`click(event, item)`、`image-error({ src, index, event })`、`image-load({ src, index, event })`。插槽：`header`、`image`（图片区追加内容）、`footer`、`image-error`。实例方法：`retryImages()`。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
+
+## Events
+
+| 事件 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| click | 触发 click 时通知 | `value: MouseEvent, item: DzsArticleInfo` | `void` |
+| image-error | 图片加载失败 | `value: DzsArticleImageEvent` | `void` |
+| image-load | 图片加载成功 | `value: DzsArticleImageEvent` | `void` |
+
+## Slots
+
+| 插槽 | 说明 | 作用域参数 | 内容返回 |
+| --- | --- | --- | --- |
+| `header` | 自定义 header 区域 | `{ item: DzsArticleInfo }` | VNode 内容 |
+| `image-error` | 自定义 image-error 区域 | `{ src: string, index: number, retry: () => void }` | VNode 内容 |
+| `image` | 自定义 image 区域 | `{ item: DzsArticleInfo }` | VNode 内容 |
+| `footer` | 自定义 footer 区域 | `{ item: DzsArticleInfo }` | VNode 内容 |
+
+## 实例方法
+
+| 方法 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| `retryImages` | 重试失败图片 | 无 | `void` |
+

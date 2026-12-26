@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import DialogDemo from '../demos/dialog-demo.vue'
+</script>
+
 # Dialog 弹窗
 
 基于 `el-dialog` 迁移，保留原接口、标题拖动、横向缩放和全屏切换。拖动复用 Element Plus，不再注册 Vue 2 全局指令。
@@ -82,32 +86,60 @@ const visible = ref(false)
 
 ## Props
 
-| 属性 | 说明 | 默认值 |
-| --- | --- | --- |
-| model-value / is-show | 默认模型 / 原组件模型 | false |
-| title | 标题 | 空字符串 |
-| width | 窗口宽度，数字为 px | 50% |
-| height | 内容区高度，设置后可滚动；全屏时适应剩余空间 | 自动 |
-| options | el-dialog 原生配置；未声明属性也透传 | {} |
-| fullscreen | 全屏状态，支持 v-model:fullscreen | false |
-| show-fullscreen | 显示全屏按钮，并启用双击标题切换 | true |
-| background-color / font-color | 当前弹窗标题背景 / 文字和关闭按钮颜色 | transparent / 主题文字色 |
-| draggable | 标题拖动，也可从 options.draggable 控制 | true |
-| resizable / min-width | 两侧调整宽度 / 最小宽度；窄屏自动适配 | true / 400 |
+| 属性 | 说明 | 类型 | 默认值 | 可选值 |
+| --- | --- | --- | --- | --- |
+| model-value | 默认 v-model；与旧版模型同时传入时优先 | `boolean` | `undefined` | — |
+| is-show | 兼容 v-model:is-show | `boolean` | `undefined` | — |
+| title | 标题 | `string` | `''` | — |
+| width | 宽度；数字按 px 处理 | `string \| number` | `'50%'` | — |
+| height | 高度；数字按 px 处理 | `string \| number` | `''` | — |
+| options | 组件配置，详见上方示例 | `DzsDialogOptions` | `{}` | `Partial<Omit<DialogProps, 'modelValue' \| 'fullscreen' \| 'width' \| 'title'>> & Record<string, unknown>` |
+| fullscreen | 全屏状态 | `boolean` | `false` | — |
+| show-fullscreen | 显示全屏按钮 | `boolean` | `true` | — |
+| background-color | 背景颜色 | `string` | `'transparent'` | — |
+| font-color | 标题文字与关闭按钮颜色 | `string` | `'var(--el-text-color-primary, #333)'` | — |
+| draggable | 是否拖拽；未设置时跟随原生配置 | `boolean` | `undefined` | — |
+| resizable | 允许从两侧调整宽度 | `boolean` | `true` | — |
+| min-width | 调整时最小宽度，单位 px | `number` | `400` | — |
 
-默认挂载到 body，避免被文档示例容器裁剪，可通过原生 `append-to-body` 属性或 `options.appendToBody` 覆盖。左右缩放保留原组件的居中调整方式，全屏期间不显示缩放边缘。
+`undefined` 表示未显式设置。模型未传时使用组件内部初始状态；模型别名的优先级见说明。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
 ## Events
 
-| 事件 | 参数 / 说明 |
-| --- | --- |
-| update:modelValue / update:isShow | 显示状态 |
-| open / opened / close / closed | 对应原生生命周期事件 |
-| update:fullscreen / fullscreen-change | 全屏状态 |
-| resize | 调整后的宽度，单位 px |
+| 事件 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| update:modelValue | 同步对应 v-model | `value: boolean` | `void` |
+| update:isShow | 同步对应 v-model | `value: boolean` | `void` |
+| update:fullscreen | 同步对应 v-model | `value: boolean` | `void` |
+| fullscreen-change | 全屏状态 | `value: boolean` | `void` |
+| open | 对应原生生命周期事件 | 无 | `void` |
+| opened | 对应原生生命周期事件 | 无 | `void` |
+| close | 关闭时触发 | 无 | `void` |
+| closed | 对应原生生命周期事件 | 无 | `void` |
+| resize | 调整后的宽度，单位 px | `width: number` | `void` |
 
-## Slots 与实例方法
+## Slots
 
-支持 `default`、原 `title`、`header`、`footer`，其余插槽透传至 `el-dialog`。
+| 插槽 | 说明 | 作用域参数 | 内容返回 |
+| --- | --- | --- | --- |
+| `header` | 自定义 header 区域 | `{ fullscreen: boolean, toggleFullscreen: () => void, ...原生 header 参数 }` | VNode 内容 |
+| `title` | 自定义 title 区域 | 无 | VNode 内容 |
+| `default` | 默认内容 | 无 | VNode 内容 |
+| `footer` | 自定义 footer 区域 | 无 | VNode 内容 |
 
-组件 ref 提供 `open()`、`close()`、`openFullscreen()`、`closeFullscreen()`、`toggleFullscreen()` 和 `isFullscreen`。关闭按钮、Esc、遮罩及实例 `close()` 均沿用原生 `beforeClose` 行为。
+## 实例方法
+
+| 方法 | 说明 | 参数（含类型） | 返回值 |
+| --- | --- | --- | --- |
+| `open` | 打开 | 无 | `void` |
+| `close` | 关闭 | 无 | `void` |
+| `openFullscreen` | 进入全屏 | 无 | `void` |
+| `closeFullscreen` | 退出全屏 | 无 | `void` |
+| `toggleFullscreen` | 切换全屏 | 无 | `void` |
+
+### 实例状态
+
+| 名称 | 类型 | 说明 |
+| --- | --- | --- |
+| `isFullscreen` | `Ref<boolean>` | 实例状态；通过组件 ref 读取，模板 ref 会自动解包 |
+

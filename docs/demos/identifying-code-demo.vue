@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
-import { DzsButton, DzsIdentifyingCodeCanvans } from '../../src'
+import { DzsButton } from '../../src/components/dzs-button'
+import { DzsIdentifyingCodeCanvans } from '../../src/components/dzs-identifying-code-canvans'
 import type { DzsIdentifyingCodeCanvansExpose } from '../../src'
 withDefaults(defineProps<{ custom?: boolean }>(), { custom: false })
 const code = ref('')

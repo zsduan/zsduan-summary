@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { DzsArticleItem, DzsButton } from '../../src'
+import { DzsArticleItem } from '../../src/components/dzs-article-item'
+import { DzsButton } from '../../src/components/dzs-button'
 import type { DzsArticleItemExpose, DzsArticleItemProps } from '../../src'
 const props = withDefaults(defineProps<{ variant?: 'basic' | 'placement' | 'scroll' | 'video' | 'error' | 'slots' }>(), { variant: 'basic' })
 const cover = 'https://anran233.com/img/file-1782977721431.png'

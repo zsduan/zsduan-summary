@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ToolCatalogDemo from '../demos/tool-catalog-demo.vue'
+</script>
+
 # BinarySearchTree 二叉搜索树
 
 二叉搜索树按值大小组织节点，支持插入、查找、删除，以及获取最小和最大节点。示例结果会在页面中直接显示。

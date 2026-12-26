@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import DirectiveLongpressDemo from '../demos/directive-longpress-demo.vue'
+</script>
+
 # 长按
 
 `v-longpress` 使用 Pointer Events 统一处理鼠标和触屏。按住达到指定时间后执行回调；松开、移出元素、指针取消或移动超过 10px 时取消。

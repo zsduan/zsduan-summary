@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import DirectiveExpandDemo from '../demos/directive-expand-demo.vue'
+</script>
+
 # 自动展开高度
 
 `v-dzs-auto-expand` 接收布尔值，收起时将高度、上下内边距、边框和外边距收至零；展开时按内容高度恢复。内容变化时会重新计算，组件卸载时恢复原始内联样式。

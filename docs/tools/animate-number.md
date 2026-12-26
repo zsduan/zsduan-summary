@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import AnimateNumberToolDemo from '../demos/animate-number-tool-demo.vue'
+</script>
+
 # animateNumber 数字滚动
 
 进入页面后自动从 0 滚动到示例数字。滚动完成后可反复点击按钮重播，组件卸载时会取消当前动画。

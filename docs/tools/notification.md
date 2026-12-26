@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import NotificationToolDemo from '../demos/notification-tool-demo.vue'
+</script>
+
 # sendNotification 页面通知
 
 页面通知使用 Element Plus 样式，支持普通、成功、警告和错误四种类型；同时可以调整通知位置和显示时长。下方四组示例都可以实际点击发送。

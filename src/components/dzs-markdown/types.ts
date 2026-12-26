@@ -16,6 +16,10 @@ export interface DzsMarkdownProps {
   fontSize?: string
   ishljs?: boolean
   isPreview?: boolean
+  /** 编辑、预览、工具栏与目录使用暗色配色。 */
+  dark?: boolean
+  /** 初始展开编辑器内的导航目录；默认关闭，优先于 options.navigation。 */
+  navigation?: boolean
   previewBackground?: string
   markdownOption?: Record<string, boolean>
   options?: Record<string, unknown>
