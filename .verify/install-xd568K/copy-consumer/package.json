@@ -1,0 +1,9 @@
+{
+  "name": "dzs-copy-consumer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "vue": "3.5.48",
+    "element-plus": "2.14.10"
+  }
+}
