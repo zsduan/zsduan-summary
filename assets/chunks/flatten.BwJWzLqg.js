@@ -1,0 +1,1 @@
+import{ag as b,c as h,f as m,aI as r}from"./base.BQGjisLo.js";var e=b?b.isConcatSpreadable:void 0;function x(n){return h(n)||m(n)||!!(e&&n&&n[e])}function g(n,a,i,s,f){var t=-1,l=n.length;for(i||(i=x),f||(f=[]);++t<l;){var o=n[t];a>0&&i(o)?a>1?g(o,a-1,i,s,f):r(f,o):s||(f[f.length]=o)}return f}function F(n){var a=n==null?0:n.length;return a?g(n,1):[]}export{g as b,F as f};
