@@ -1,0 +1,10 @@
+@use '../var.scss' as *;
+@use './dzs-button.scss';
+@use 'element-plus/theme-chalk/src/upload.scss';
+@use 'element-plus/theme-chalk/src/message.scss';
+.dzs-upload-file {
+  &__icon { display: block; font-size: 50px; line-height: 1.2; color: var(--el-text-color-placeholder); }
+  &.is-phone .el-upload, &.is-phone .el-upload-dragger { width: 100%; }
+  &.is-readonly .el-upload { display: none; }
+  &.is-readonly .el-upload-list__item-delete { display: none; }
+}

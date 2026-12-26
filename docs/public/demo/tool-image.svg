@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="680" viewBox="0 0 1300 680" role="img" aria-labelledby="title desc">
+  <title id="title">图片尺寸处理示例</title>
+  <desc id="desc">抽象的蓝绿色山丘、日落和小屋插画</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#70c6e8"/><stop offset="1" stop-color="#f3d8a4"/></linearGradient>
+    <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#5ab89b"/><stop offset="1" stop-color="#237769"/></linearGradient>
+  </defs>
+  <rect width="1300" height="680" fill="url(#sky)"/>
+  <circle cx="1020" cy="145" r="72" fill="#ffcf72"/>
+  <path d="M0 440 230 225l180 180 210-255 270 290 170-170 240 220v190H0z" fill="#87b9aa"/>
+  <path d="M0 510q180-115 360-10t350-20 330 15 260-50v235H0z" fill="url(#hill)"/>
+  <path d="M420 440h280v190H420z" fill="#f2b966"/><path d="m390 450 170-150 170 150z" fill="#c96f58"/>
+  <rect x="475" y="500" width="70" height="130" rx="4" fill="#496b70"/><rect x="590" y="490" width="70" height="65" rx="4" fill="#d9f3e8"/>
+  <path d="M0 620q220-55 430 10t440-5 430 15v40H0z" fill="#1e625b" opacity=".7"/>
+  <g fill="#f7eee0"><circle cx="180" cy="150" r="4"/><circle cx="270" cy="95" r="3"/><circle cx="820" cy="120" r="4"/><circle cx="920" cy="240" r="3"/></g>
+</svg>

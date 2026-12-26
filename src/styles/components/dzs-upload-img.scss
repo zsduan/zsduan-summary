@@ -1,0 +1,21 @@
+﻿@use '../var.scss' as *;
+@use 'element-plus/theme-chalk/src/upload.scss';
+@use 'element-plus/theme-chalk/src/dialog.scss';
+@use 'element-plus/theme-chalk/src/message.scss';
+.dzs-upload-img {
+  .el-upload-list--picture-card { display: inline-flex; flex-wrap: wrap; }
+  .el-upload--picture-card, .el-upload-list--picture-card .el-upload-list__item { width: var(--el-upload-picture-card-size, 80px); height: var(--el-upload-picture-card-height, 80px); }
+  .el-upload-list__item-thumbnail { object-fit: cover; }
+  &.is-full .el-upload--picture-card, &.is-readonly .el-upload--picture-card { display: none; }
+  &.is-readonly .el-upload-list__item-delete { display: none; }
+  &__plus { font-size: 28px; color: var(--el-text-color-secondary); }
+  &__preview {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 76vw);
+    max-height: min(72vh, 760px);
+    margin: auto;
+    object-fit: contain;
+  }
+}

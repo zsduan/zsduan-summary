@@ -1,0 +1,20 @@
+@use '../var.scss' as *;
+@use 'element-plus/theme-chalk/src/dialog.scss';
+
+.dzs-dialog {
+  &:not(.is-fullscreen) { max-width: calc(100vw - 32px); }
+  .el-dialog__header { background: var(--el-dialog-header-background, transparent); color: var(--el-dialog-header-color); }
+  .el-dialog__headerbtn .el-dialog__close { color: var(--el-dialog-header-color); }
+  &__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 24px; }
+  &__title { min-width: 0; font-size: var(--el-dialog-title-font-size, 18px); overflow-wrap: anywhere; }
+  &__fullscreen { display: inline-flex; flex-shrink: 0; padding: 2px; border: 0; background: transparent; color: inherit; cursor: pointer; }
+  &__fullscreen svg { width: 20px; height: 20px; }
+  &__fullscreen:focus-visible, &__resize:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 2px; }
+  &__content { min-width: 0; overflow: auto; }
+  &.is-fullscreen { display: flex; flex-direction: column; }
+  &.is-fullscreen .el-dialog__body { flex: 1; min-height: 0; overflow: auto; }
+  &.is-fullscreen .dzs-dialog__content { height: 100%; }
+  &__resize { position: absolute; top: 60px; bottom: 0; z-index: 1; width: 8px; cursor: ew-resize; touch-action: none; }
+  &__resize.is-left { left: 0; }
+  &__resize.is-right { right: 0; }
+}

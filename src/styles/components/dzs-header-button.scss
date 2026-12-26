@@ -1,0 +1,15 @@
+@use '../var.scss' as *;
+@use './dzs-button.scss';
+@use './dzs-upload-file.scss';
+@use 'element-plus/theme-chalk/src/popover.scss';
+@use 'element-plus/theme-chalk/src/dropdown.scss';
+@use 'element-plus/theme-chalk/src/message-box.scss';
+
+.dzs-header-button {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
+  &.left { justify-content: flex-start; }
+  &.center { justify-content: center; }
+  &.right { justify-content: flex-end; }
+  > .dzs-button + .dzs-button { margin-left: 0; }
+  .el-dropdown { vertical-align: middle; }
+}

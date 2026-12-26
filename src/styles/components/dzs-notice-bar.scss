@@ -1,0 +1,17 @@
+@use '../var.scss' as *;
+.dzs-notice-bar { display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; min-width: 0; padding: 10px; border-radius: 4px; background: var(--el-notice-bar-background); color: var(--el-notice-bar-color);
+  &__left, &__right { display: flex; flex: 0 0 24px; align-items: center; justify-content: center; min-width: 0; }
+  &__right { padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+  &__content { flex: 1; min-width: 0; overflow: hidden; }
+  &__track { min-width: 0; }
+  &__text { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  &__track.is-moving { width: max-content; min-width: 100%; animation: dzs-notice-scroll var(--el-notice-bar-duration, 5s) linear infinite; .dzs-notice-bar__text { overflow: visible; text-overflow: clip; } }
+  &.is-eline &__text { display: -webkit-box; -webkit-box-orient: vertical; white-space: normal; -webkit-line-clamp: 3; overflow: hidden; }
+  &__image { display: block; width: 20px; height: 20px; object-fit: cover; }
+  &__icon { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; font-weight: 600; }
+  &.is-success { --el-notice-bar-color: var(--el-color-success); --el-notice-bar-background: var(--el-color-success-light-9); }
+  &.is-warning { --el-notice-bar-color: var(--el-color-warning); --el-notice-bar-background: var(--el-color-warning-light-9); }
+  &.is-error { --el-notice-bar-color: var(--el-color-danger); --el-notice-bar-background: var(--el-color-danger-light-9); }
+}
+@keyframes dzs-notice-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .dzs-notice-bar__track.is-moving { animation: none; } }

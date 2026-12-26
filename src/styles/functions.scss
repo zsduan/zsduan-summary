@@ -1,0 +1,11 @@
+@use 'sass:color';
+@use 'sass:math';
+
+@function dzs-mix($primary, $target, $weight) {
+  $dzs-mixed: color.mix($target, $primary, $weight) !default;
+  @return rgb(
+    math.round(color.channel($dzs-mixed, 'red', $space: rgb)),
+    math.round(color.channel($dzs-mixed, 'green', $space: rgb)),
+    math.round(color.channel($dzs-mixed, 'blue', $space: rgb))
+  );
+}

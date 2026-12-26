@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": { "vue": ["./node_modules/@vue/runtime-dom-compat/dist/runtime-dom.d.ts"] }
+  },
+  "vueCompilerOptions": { "target": 3.3 }
+}

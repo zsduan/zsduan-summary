@@ -1,0 +1,14 @@
+@use '../var.scss' as *;
+
+.dzs-editor {
+  position: relative;
+  min-width: 0;
+  &__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 12px; color: var(--el-text-color-secondary, #909399); }
+  &__actions label { display: inline-flex; align-items: center; gap: 6px; }
+  &__actions input { accent-color: var(--el-color-primary, #409eff); }
+  &__actions button { padding: 5px 12px; border: 1px solid var(--el-color-primary, #409eff); border-radius: 4px; background: var(--el-color-primary, #409eff); color: #fff; cursor: pointer; }
+  &__actions button:disabled { opacity: .5; cursor: not-allowed; }
+  & > textarea { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid var(--el-border-color, #dcdfe6); border-radius: 6px; font: inherit; resize: vertical; }
+  &__error { margin: 8px 0; color: var(--el-color-danger, #f56c6c); font-size: 12px; overflow-wrap: anywhere; }
+  &__loading { color: var(--el-text-color-secondary, #909399); font-size: 12px; }
+}

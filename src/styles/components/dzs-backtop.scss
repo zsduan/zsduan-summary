@@ -1,0 +1,6 @@
+@use '../var.scss' as *;
+.dzs-backtop { display: inline-flex; align-items: center; justify-content: center; position: fixed; z-index: 10; box-sizing: border-box; width: 40px; height: 40px; padding: 8px; border: 0; border-radius: 50%; background: var(--el-bg-color, #fff); color: var(--el-color-primary, #409eff); box-shadow: var(--el-box-shadow-light, 0 0 6px #0002); cursor: pointer;
+  svg { width: 24px; height: 24px; }
+  &:hover { background: var(--el-color-primary-light-9, #ecf5ff); }
+  &:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 3px; }
+}

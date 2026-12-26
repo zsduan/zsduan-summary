@@ -1,0 +1,87 @@
+import { describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { createApp, defineComponent, h } from 'vue'
+import DzsUI, { DzsButton } from '../src'
+
+describe('dzs-button', () => {
+  it('使用原生按钮，保留参考属性，透传 attrs 且 click 只执行一次', async () => {
+    const click = vi.fn()
+    const wrapper = mount(DzsButton, {
+      props: { type: 'primary', size: 'medium', className: 'custom', onClick: click },
+      attrs: { 'data-test': 'button', 'aria-label': '保存', nativeType: 'submit', round: true },
+      slots: { default: '保存', 'icon-right': '<span>→</span>' },
+    })
+    expect(wrapper.element.tagName).toBe('BUTTON')
+    expect(wrapper.attributes('type')).toBe('submit')
+    expect(wrapper.attributes('aria-label')).toBe('保存')
+    expect(wrapper.classes()).toContain('isround')
+    expect(wrapper.classes()).toContain('dzs-button-primary')
+    expect(wrapper.classes()).toContain('dzs-button-medium')
+    expect(wrapper.classes()).not.toContain('el-button')
+    expect(wrapper.classes()).toContain('custom')
+    expect(wrapper.findAll('.dzs-button-icon-right')).toHaveLength(1)
+    await wrapper.setProps({ type: 'default', size: 'default' })
+    expect(wrapper.classes()).toContain('dzs-button-default')
+    await wrapper.trigger('click')
+    expect(click).toHaveBeenCalledTimes(1)
+    expect(wrapper.emitted('click')).toHaveLength(1)
+  })
+  it('loadingText 替换文案，加载与禁用状态阻止点击', async () => {
+    const fn = vi.fn()
+    const wrapper = mount(DzsButton, { props: { loading: true, loadingText: '提交中', onClick: fn }, slots: { default: '提交' } })
+    expect(wrapper.text()).toBe('提交中')
+    expect(wrapper.attributes('aria-busy')).toBe('true')
+    expect((wrapper.element as HTMLButtonElement).disabled).toBe(true)
+    expect(wrapper.find('.dzs-button-spinner').exists()).toBe(true)
+    await wrapper.trigger('click')
+    expect(fn).not.toHaveBeenCalled()
+    await wrapper.setProps({ loading: false, disabled: true })
+    expect(wrapper.text()).toBe('提交')
+    await wrapper.trigger('click')
+    expect(fn).not.toHaveBeenCalled()
+  })
+  it('支持没有默认插槽的 loadingText，未传加载文案时保留原内容', async () => {
+    const wrapper = mount(DzsButton, { props: { loading: true, loadingText: '保存中' } })
+    expect(wrapper.text()).toContain('保存中')
+    const original = mount(DzsButton, { props: { loading: true }, slots: { default: '提交' } })
+    expect(original.text()).toBe('提交')
+    await original.setProps({ loading: false })
+    expect(original.find('.dzs-button-spinner').exists()).toBe(false)
+    expect((original.element as HTMLButtonElement).disabled).toBe(false)
+  })
+  it('左右插槽按顺序渲染，加载时只替换左侧图标', async () => {
+    const wrapper = mount(DzsButton, { slots: { 'icon-left': '<b>左</b>', default: '按钮', 'icon-right': '<i>右</i>' } })
+    expect(wrapper.text()).toBe('左按钮右')
+    expect(wrapper.findAll('.dzs-button-icon-left')).toHaveLength(1)
+    expect(wrapper.findAll('.dzs-button-icon-right')).toHaveLength(1)
+    await wrapper.setProps({ loading: true, loadingText: '处理中' })
+    expect(wrapper.text()).toBe('处理中右')
+    expect(wrapper.find('.dzs-button-icon-left').exists()).toBe(false)
+    expect(wrapper.find('.dzs-button-spinner').exists()).toBe(true)
+  })
+  it('支持原有 icon 插槽、icon 组件属性和原生按钮实例方法', () => {
+    const icon = mount(DzsButton, { slots: { icon: '<i class="icon">+</i>', default: '新增' } })
+    expect(icon.find('.icon').exists()).toBe(true)
+    const component = defineComponent({ render: () => h('svg', { 'data-icon': 'plus' }) })
+    const custom = mount(DzsButton, { props: { icon: component } })
+    expect(custom.find('svg[data-icon="plus"]').exists()).toBe(true)
+    const focus = vi.fn()
+    const wrapper = mount(DzsButton, { attrs: { onFocus: focus }, attachTo: document.body })
+    expect(wrapper.attributes('type')).toBe('button')
+    expect(wrapper.vm.buttonRef).toBe(wrapper.element)
+    wrapper.vm.focus()
+    expect(document.activeElement).toBe(wrapper.element)
+    expect(focus).toHaveBeenCalledTimes(1)
+    wrapper.vm.blur()
+    expect(document.activeElement).not.toBe(wrapper.element)
+    wrapper.unmount()
+  })
+  it('支持完整安装和独立安装', () => {
+    const app = createApp({ render: () => h('div') })
+    app.use(DzsUI)
+    expect(app.component('DzsButton')).toBe(DzsButton)
+    const standalone = createApp({ render: () => h('div') })
+    standalone.use(DzsButton)
+    expect(standalone.component('DzsButton')).toBe(DzsButton)
+  })
+})

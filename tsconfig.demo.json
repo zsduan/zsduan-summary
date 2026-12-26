@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "dzs-ui": ["./src/index.ts"],
+      "dzs-ui/tools": ["./src/tools/index.ts"],
+      "dzs-ui/tools/deepClone": ["./src/tools/deep-clone.ts"],
+      "dzs-ui/tools/*": ["./src/tools/*"],
+      "dzs-ui/components/*": ["./src/components/*/index.ts"],
+      "dzs-ui/*": ["./src/components/*/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "playground/**/*.ts", "playground/**/*.vue", "docs/.vitepress/**/*.ts", "docs/.vitepress/**/*.vue", "docs/demos/**/*.vue", "scripts/**/*.ts", "tests/**/*.ts", "*.config.ts"]
+}

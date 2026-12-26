@@ -1,0 +1,21 @@
+@use './var.scss' as *;
+@use './functions.scss' as *;
+
+@mixin dzs-theme {
+  --el-color-primary: #{$dzs-color-primary};
+  --el-color-primary-light-3: #{$dzs-color-primary-light-3};
+  --el-color-primary-light-5: #{$dzs-color-primary-light-5};
+  --el-color-primary-light-7: #{$dzs-color-primary-light-7};
+  --el-color-primary-light-8: #{$dzs-color-primary-light-8};
+  --el-color-primary-light-9: #{$dzs-color-primary-light-9};
+  --el-color-primary-dark-2: #{$dzs-color-primary-dark-2};
+  @each $dzs-type, $dzs-color in (success: $dzs-color-success, warning: $dzs-color-warning, danger: $dzs-color-danger, info: $dzs-color-info) {
+    --el-color-#{$dzs-type}: #{$dzs-color};
+    @each $dzs-level in (3, 5, 7, 8, 9) {
+      --el-color-#{$dzs-type}-light-#{$dzs-level}: #{dzs-mix($dzs-color, #fff, $dzs-level * 10%)};
+    }
+    --el-color-#{$dzs-type}-dark-2: #{dzs-mix($dzs-color, #000, 20%)};
+  }
+  --el-border-radius-base: #{$dzs-border-radius-base};
+  --el-font-size-base: #{$dzs-font-size-base};
+}

@@ -1,0 +1,3 @@
+@use './mixins.scss' as *;
+
+:root { @include dzs-theme; }

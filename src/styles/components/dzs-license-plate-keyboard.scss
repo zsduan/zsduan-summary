@@ -1,0 +1,21 @@
+@use '../var.scss' as *;
+.dzs-license-plate-keyboard {
+  &__overlay { position: fixed; inset-inline: 0; bottom: 0; z-index: 1998; background: #0004; }
+  &__panel { position: fixed; inset-inline: 0; z-index: 1999; box-sizing: border-box; width: min(100%, 720px); margin-inline: auto; padding: 10px max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); border-radius: 12px 12px 0 0; background: #d5d9e2; box-shadow: 0 -4px 24px #0002; }
+  &__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin-bottom: 10px; padding-inline: 8px; color: var(--el-text-color-regular); font-size: 15px;
+    > div { display: flex; gap: 8px; }
+    button { padding: 7px 12px; border: 0; border-radius: 5px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+    button.is-done { color: #fff; background: var(--el-color-primary); }
+  }
+  &__grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(4px, 1.2vw, 8px); }
+  &__key { min-width: 0; height: clamp(38px, 7.5vw, 50px); padding: 0 2px; border: 0; border-radius: 5px; background: #fff; box-shadow: 0 2px 1px #0002; color: #30343b; font-size: clamp(14px, 3.5vw, 19px); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent;
+    &:active { transform: translateY(1px); background: #edf2f8; }
+    &.is-action { background: #aeb9c8; font-size: 13px; }
+    &.is-disabled { opacity: .42; }
+  }
+}
+.dzs-plate-slide-enter-active, .dzs-plate-slide-leave-active { transition: transform .2s ease; }
+.dzs-plate-slide-enter-from, .dzs-plate-slide-leave-to { transform: translateY(100%); }
+.dzs-plate-fade-enter-active, .dzs-plate-fade-leave-active { transition: opacity .2s; }
+.dzs-plate-fade-enter-from, .dzs-plate-fade-leave-to { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .dzs-plate-slide-enter-active, .dzs-plate-slide-leave-active, .dzs-plate-fade-enter-active, .dzs-plate-fade-leave-active { transition: none; } }

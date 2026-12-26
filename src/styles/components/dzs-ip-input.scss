@@ -1,0 +1,9 @@
+@use '../var.scss' as *;
+@use 'element-plus/theme-chalk/src/base.scss';
+@use 'element-plus/theme-chalk/src/input.scss';
+.dzs-ip-input { display: inline-flex; align-items: center; width: 280px; max-width: 100%; min-width: 0; vertical-align: middle;
+  .dzs-ip-input__segment { flex: 1; width: 0; min-width: 0; }
+  .el-input__wrapper { padding-inline: 8px; }
+  .el-input__inner { text-align: center; }
+  &__dot { flex: none; margin: 0 5px; color: var(--el-text-color-regular); }
+}

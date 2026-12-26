@@ -1,0 +1,156 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { ElForm, ElInput, ElMessageBox, ElSelect, ElSwitch } from 'element-plus'
+import { DzsForm } from '../src/components/dzs-form'
+import type { DzsFormData, DzsFormOptions, DzsFormProps } from '../src/components/dzs-form'
+import { cloneValue, getPath, normalizeData, setPath } from '../src/components/dzs-form/path'
+import { deepClone } from '../src/tools/deep-clone'
+import { saveClipboard, simpleHash } from '../src/components/dzs-form/tool'
+
+const wrappers: Array<{ unmount(): void }> = []
+afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()); document.body.innerHTML = ''; localStorage.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+function form(options: DzsFormOptions, value: DzsFormData = {}, props: Partial<DzsFormProps> = {}) {
+  const wrapper = mount(DzsForm, { props: { options, value, copyAndPaste: false, antiShakeTime: 0, ...props }, attachTo: document.body })
+  wrappers.push(wrapper)
+  return wrapper
+}
+
+describe('融合表单的嵌套字段', () => {
+  it('复用 tools 深拷贝；Date 复制，File/Blob 保持可用实例', () => {
+    expect(cloneValue).toBe(deepClone)
+    const file = new File(['hello'], 'a.txt', { type: 'text/plain' })
+    const source = { profile: { name: '张三' }, date: new Date('2026-12-01'), file }
+    const copied = cloneValue(source)
+    expect(copied.profile).not.toBe(source.profile)
+    expect(copied.date).not.toBe(source.date)
+    expect(copied.date.getTime()).toBe(source.date.getTime())
+    expect(copied.file).toBe(file)
+    expect(copied.file.size).toBe(5)
+  })
+  it('支持普通、点路径、数组下标和旧平铺对象，拒绝危险路径', () => {
+    const data = normalizeData({ 'user.profile.name': '张三', user: { id: 9 } })
+    setPath(data, 'contacts[0].phone', '13800000000')
+    expect(data).toEqual({ user: { profile: { name: '张三' }, id: 9 }, contacts: [{ phone: '13800000000' }] })
+    expect(getPath(data, 'contacts.0.phone')).toBe('13800000000')
+    expect(getPath(data, 'absent.path.name')).toBeUndefined()
+    expect(() => setPath(data, '__proto__.polluted', true)).toThrow()
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+  })
+  it('value 优先于默认值，空字符串、0、false、数组均保留，编辑不改原对象', async () => {
+    const source = { id: 7, user: { profile: { name: '', age: 0, enabled: false }, meta: '保留' }, tags: ['ts'] }
+    const wrapper = form({ formItem: [
+      { key: 'user.profile.name', type: 'input', defaultValue: '默认姓名' },
+      { key: 'user.profile.age', type: 'number', defaultValue: 99 },
+      { key: 'user.profile.enabled', type: 'switch', defaultValue: true },
+      { key: 'tags', type: 'select', props: { multiple: true }, defaultValue: ['vue'] },
+    ] }, source)
+    expect(wrapper.vm.getFieldValue('user.profile.name')).toBe('')
+    expect(wrapper.vm.getFieldValue('user.profile.age')).toBe(0)
+    expect(wrapper.vm.getFieldValue('user.profile.enabled')).toBe(false)
+    expect(wrapper.findComponent(ElSelect).props('modelValue')).toEqual(['ts'])
+    await wrapper.findComponent(ElInput).find('input').setValue('新姓名')
+    expect(wrapper.vm.getSubmitData()).toEqual({ ...source, user: { profile: { name: '新姓名', age: 0, enabled: false }, meta: '保留' } })
+    expect(source.user.profile.name).toBe('')
+    expect(wrapper.emitted('change')).toEqual([[{ key: 'user.profile.name', value: '新姓名' }]])
+    expect(wrapper.emitted('update:modelValue')).toHaveLength(1)
+    expect(wrapper.emitted('update:value')).toHaveLength(1)
+  })
+  it('重置恢复接口回填基线；空对象回填能清空，并保留默认值', async () => {
+    const wrapper = form({ formItem: [{ key: 'user.profile.name', type: 'input', defaultValue: '默认' }, { key: 'count', type: 'number', defaultValue: 0 }] })
+    wrapper.vm.setFormData({ id: 22, user: { profile: { name: '接口数据' } } })
+    wrapper.vm.setFieldValue('user.profile.name', '已修改')
+    await wrapper.vm.clearForm()
+    expect(wrapper.vm.getFieldValue('user.profile.name')).toBe('接口数据')
+    expect(wrapper.vm.getFieldValue('id')).toBe(22)
+    wrapper.vm.setFormData({ user: { profile: { name: '补丁' } } }, { merge: true, resetBaseline: false })
+    await wrapper.vm.onReset()
+    expect(wrapper.vm.getFieldValue('user.profile.name')).toBe('接口数据')
+    wrapper.vm.setFormData({})
+    expect(wrapper.vm.getFormData()).toEqual({ user: { profile: { name: '默认' } }, count: 0 })
+  })
+  it('默认 v-model 优先；外部新记录更新重置基线，原生方法兼容两种访问', async () => {
+    const wrapper = form({ formItem: [{ key: 'profile.name', type: 'input' }] }, { profile: { name: '旧模型' } }, { modelValue: { profile: { name: '默认模型' } } })
+    expect(wrapper.vm.getFieldValue('profile.name')).toBe('默认模型')
+    await wrapper.setProps({ modelValue: { profile: { name: '新记录' } } })
+    wrapper.vm.setFieldValue('profile.name', '编辑')
+    await wrapper.vm.clearForm()
+    expect(wrapper.vm.getFieldValue('profile.name')).toBe('新记录')
+    expect(typeof wrapper.vm.getFormMethod().value?.validate).toBe('function')
+    expect(typeof wrapper.vm.getFormMethod().validate).toBe('function')
+  })
+})
+
+describe('表单校验、融合功能与布局', () => {
+  it('嵌套校验失败不提交，修复后可立即提交；isNull 排除真实子路径', async () => {
+    const wrapper = form({ formItem: [
+      { key: 'id', isHidden: true, rules: [{ required: true }] },
+      { key: 'user.profile.name', type: 'input', rules: [{ required: true, message: '姓名必填' }] },
+      { key: 'helper.code', type: 'input', isNull: true },
+    ] }, { user: { profile: { name: '' }, metadata: '保留' }, helper: { code: '123', sibling: '保留' } }, { antiShakeTime: 1000 })
+    await expect(wrapper.vm.onSubmit()).rejects.toMatchObject({ code: -1, msg: '请完善表单信息' })
+    expect(wrapper.emitted('onSubmit')).toBeUndefined()
+    wrapper.vm.setFieldValue('user.profile.name', '新值')
+    const data = await wrapper.vm.onSubmit()
+    expect(getPath(data, 'user.profile.name')).toBe('新值')
+    expect(getPath(data, 'helper.code')).toBeUndefined()
+    expect(getPath(data, 'helper.sibling')).toBe('保留')
+    expect(wrapper.emitted('onSubmit')).toHaveLength(1)
+    await expect(wrapper.vm.onSubmit()).rejects.toMatchObject({ code: 429 })
+  })
+  it('隐藏的同 key 配置不会覆盖可见项校验，动态配置不丢编辑值', async () => {
+    const options: DzsFormOptions = { formItem: [
+      { key: 'content', type: 'input', rules: [{ required: true, message: '可见项必填' }] },
+      { key: 'content', type: 'textarea', isHidden: true },
+    ] }
+    const wrapper = form(options)
+    await expect(wrapper.vm.onSubmit()).rejects.toMatchObject({ code: -1 })
+    wrapper.vm.setFieldValue('content', '保留编辑内容')
+    await wrapper.setProps({ options: { formItem: [{ key: 'content', type: 'textarea', props: { rows: 5 } }, { key: 'newField', type: 'number', defaultValue: 0 }] } })
+    expect(wrapper.vm.getFieldValue('content')).toBe('保留编辑内容')
+    expect(wrapper.vm.getFieldValue('newField')).toBe(0)
+    await expect(wrapper.vm.onSubmit()).resolves.toMatchObject({ content: '保留编辑内容' })
+  })
+  it('details 显示选项标签与数字开关文案，零值不变空，不允许用户输入', () => {
+    const wrapper = form({ formItem: [
+      { key: 'gender', type: 'radio', children: [{ label: '选项零', value: 0 }] },
+      { key: 'enabled', type: 'switch', props: { activeValue: 1, inactiveValue: 0, activeText: '启用', inactiveText: '停用' } },
+      { key: 'tags', type: 'checkbox', children: [{ label: 'TypeScript', value: 'ts' }] },
+    ] }, { gender: 0, enabled: 0, tags: ['ts'] }, { status: 'details' })
+    expect(wrapper.text()).toContain('选项零')
+    expect(wrapper.text()).toContain('停用')
+    expect(wrapper.text()).toContain('TypeScript')
+    expect(wrapper.findComponent(ElSwitch).exists()).toBe(false)
+  })
+  it('搜索发出原 onSubmit/onSearch 一次；响应式变化不重置数据，卸载释放观察器', async () => {
+    let resize: ResizeObserverCallback | undefined
+    const disconnect = vi.fn()
+    vi.stubGlobal('ResizeObserver', class { constructor(callback: ResizeObserverCallback) { resize = callback } observe() {} disconnect = disconnect })
+    const wrapper = form({ formItem: [0, 1, 2, 3].map(index => ({ key: `query.field${index}`, label: `字段 ${index}`, type: 'input', span: 6 })) }, {}, { inline: true })
+    wrapper.vm.setFieldValue('query.field0', '不丢失')
+    await wrapper.vm.onSubmit('onSearch')
+    expect(wrapper.emitted('onSubmit')).toHaveLength(1)
+    expect(wrapper.emitted('onSearch')).toHaveLength(1)
+    resize?.([{ contentRect: { width: 500 } } as ResizeObserverEntry], {} as ResizeObserver)
+    await flushPromises()
+    expect(wrapper.findComponent(ElForm).props('labelPosition')).toBe('top')
+    expect(wrapper.vm.getFieldValue('query.field0')).toBe('不丢失')
+    wrapper.unmount(); wrappers.pop()
+    expect(disconnect).toHaveBeenCalled()
+  })
+  it('复制粘贴按路径处理，保留目标隐藏 ID，取消/损坏/异结构不覆盖', async () => {
+    const options: DzsFormOptions = { formItem: [{ key: 'id', isHidden: true }, { key: 'profile.name', type: 'input' }] }
+    const simple = simpleHash(JSON.stringify({ id: '', 'profile.name': '' }))
+    const confirm = vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm' as Awaited<ReturnType<typeof ElMessageBox.confirm>>)
+    saveClipboard({ simple, formData: { id: 111, profile: { name: '来源值' } } })
+    const wrapper = form(options, { id: 222, profile: { name: '目标值' }, metadata: '保留' })
+    await expect(wrapper.vm.pasteData()).resolves.toBe(true)
+    expect(wrapper.vm.getFormData()).toEqual({ id: 222, profile: { name: '来源值' }, metadata: '保留' })
+    confirm.mockRejectedValueOnce('cancel')
+    await expect(wrapper.vm.pasteData()).resolves.toBe(false)
+    localStorage.setItem('dzs-form-data-copy', '{broken')
+    await expect(wrapper.vm.pasteData()).resolves.toBe(false)
+    saveClipboard({ simple: 'different', formData: { profile: { name: '错误结构' } } })
+    await expect(wrapper.vm.pasteData()).resolves.toBe(false)
+    expect(wrapper.vm.getFieldValue('profile.name')).toBe('来源值')
+  })
+})

@@ -1,0 +1,22 @@
+@use '../var.scss' as *;
+@use '../vendor/mavon.scss';
+@use '../vendor/github-markdown.scss';
+@use 'sass:meta';
+
+.dzs-markdown {
+  position: relative;
+  min-width: 0;
+  .v-note-wrapper { min-width: 0; height: 100%; z-index: 1; border-radius: var(--el-border-radius-base, 4px); }
+  .v-note-wrapper .v-note-panel { min-height: 200px; }
+  .v-note-wrapper .v-note-op { box-sizing: border-box; }
+  &.is-preview .v-note-wrapper { min-height: 0; }
+  .hljs { padding: 12px; border-radius: 6px; overflow: auto; }
+  &__fallback { padding: 12px; border: 1px solid var(--el-border-color, #dcdfe6); border-radius: 6px; }
+  &__fallback p { margin: 0 0 8px; color: var(--el-text-color-secondary, #909399); }
+  &__fallback textarea { box-sizing: border-box; width: 100%; min-height: 180px; border: 0; resize: vertical; font: inherit; background: transparent; color: inherit; }
+  &__error { color: var(--el-color-danger, #f56c6c); font-size: 12px; }
+}
+.dzs-markdown--dark { @include meta.load-css('../vendor/highlight-atom-one-dark.scss'); }
+.dzs-markdown--atom-one-dark { @include meta.load-css('../vendor/highlight-atom-one-dark.scss'); }
+.dzs-markdown--github { @include meta.load-css('../vendor/highlight-github.scss'); }
+.dzs-markdown--atom-one-light { @include meta.load-css('../vendor/highlight-atom-one-light.scss'); }

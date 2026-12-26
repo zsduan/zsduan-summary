@@ -1,0 +1,17 @@
+@use './functions.scss' as *;
+
+$dzs-color-primary: #409eff !default;
+$dzs-color-success: #67c23a !default;
+$dzs-color-warning: #e6a23c !default;
+$dzs-color-danger: #f56c6c !default;
+$dzs-color-info: #909399 !default;
+$dzs-border-radius-base: 4px !default;
+$dzs-font-size-base: 14px !default;
+$dzs-spacing-sm: 8px !default;
+$dzs-spacing-md: 12px !default;
+$dzs-color-primary-light-3: dzs-mix($dzs-color-primary, #fff, 30%) !default;
+$dzs-color-primary-light-5: dzs-mix($dzs-color-primary, #fff, 50%) !default;
+$dzs-color-primary-light-7: dzs-mix($dzs-color-primary, #fff, 70%) !default;
+$dzs-color-primary-light-8: dzs-mix($dzs-color-primary, #fff, 80%) !default;
+$dzs-color-primary-light-9: dzs-mix($dzs-color-primary, #fff, 90%) !default;
+$dzs-color-primary-dark-2: dzs-mix($dzs-color-primary, #000, 20%) !default;

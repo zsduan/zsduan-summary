@@ -1,0 +1,62 @@
+﻿import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import App from '../playground/app.vue'
+import DzsUI from '../src'
+
+afterEach(() => { vi.useRealTimers(); document.documentElement.removeAttribute('style') })
+
+describe('组件调试实验室', () => {
+  it('所有组件集中在同一个组件分组', () => {
+    const wrapper = mount(App, { global: { plugins: [DzsUI] } })
+    const groups = wrapper.findAll('.sidebar .nav-group')
+    expect(groups).toHaveLength(3)
+    expect(groups[0].findAll('button')).toHaveLength(19)
+    expect(groups[0].text()).toContain('UploadFile')
+    wrapper.unmount()
+  })
+  it('实时属性、加载、代码展示和重置', async () => {
+    const wrapper = mount(App, { global: { plugins: [DzsUI] } })
+    const input = wrapper.find('.properties input')
+    await input.setValue('立即保存')
+    expect(wrapper.find('.preview-canvas button').text()).toContain('立即保存')
+    await wrapper.findAll('.properties select')[0].setValue('danger')
+    expect(wrapper.find('.preview-canvas button').classes()).toContain('dzs-button-danger')
+    await wrapper.findAll('.switch')[2].setValue(true)
+    expect(wrapper.find('.preview-canvas button').text()).toContain('创建中…')
+    await wrapper.find('.preview-toolbar button').trigger('click')
+    expect(wrapper.find('.code-panel').text()).toContain('loading-text="创建中…"')
+    await wrapper.find('.preview-card .card-heading button').trigger('click')
+    expect(wrapper.find('.preview-canvas button').text()).toContain('创建项目')
+    wrapper.unmount()
+  })
+  it('异步提交完成；自定义按钮和 Element Plus 共享主题', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(App, { global: { plugins: [DzsUI] } })
+    const submit = wrapper.findAll('.example-row')[2].find('button')
+    await submit.trigger('click')
+    expect(submit.text()).toContain('提交中…')
+    await vi.advanceTimersByTimeAsync(1400)
+    expect(submit.text()).toContain('体验异步提交')
+    await wrapper.findAll('.sidebar nav button').find(button => button.text().includes('主题与色彩'))!.trigger('click')
+    await wrapper.findAll('.theme-lab .swatches button')[2].trigger('click')
+    expect(document.documentElement.style.getPropertyValue('--el-color-primary')).toBe('#16a085')
+    expect(wrapper.findAll('.theme-comparison .el-button--primary')).toHaveLength(2)
+    expect(wrapper.findAll('.theme-comparison .dzs-button-primary')).toHaveLength(2)
+    expect(wrapper.findAll('.theme-comparison .dzs-button')).toHaveLength(2)
+    wrapper.unmount()
+  })
+  it('工具面板的防抖、节流与深拷贝可交互', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(App, { global: { plugins: [DzsUI] } })
+    await wrapper.findAll('.sidebar nav button').find(button => button.text().includes('工具函数'))!.trigger('click')
+    await wrapper.find('.tool-card input').setValue('hello')
+    expect(wrapper.find('.tool-output').text()).not.toContain('hello')
+    await vi.advanceTimersByTimeAsync(500)
+    expect(wrapper.find('.tool-output').text()).toContain('hello')
+    await wrapper.findAll('.tool-card')[2].find('button').trigger('click')
+    expect(wrapper.find('.clone-output').text()).toContain('循环引用：true')
+    vi.useRealTimers()
+    await flushPromises()
+    wrapper.unmount()
+  })
+})

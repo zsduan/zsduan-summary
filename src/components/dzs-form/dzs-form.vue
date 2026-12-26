@@ -1,0 +1,231 @@
+﻿<template>
+  <div ref="root" class="dzs-form dzs-form-box" :class="$attrs.class as string" :style="$attrs.style as Record<string, string>">
+    <form-clipboard v-if="copyAndPaste && !inline" :details="details" :disabled="formDisabled" @copy="copyData" @paste="pasteData" />
+    <el-form ref="formRef" v-loading="Boolean(loadingOption.loading)" v-bind="nativeFormProps()" :model="model" :rules="rules"
+      :label-position="labelPosition" :disabled="formDisabled" :element-loading-text="loadingOption.loadingText ?? loadingOption.text ?? '加载中…'"
+      :element-loading-background="loadingOption.background" :element-loading-spinner="loadingOption.spinner === 'el-icon-loading' ? undefined : loadingOption.spinner"
+      class="ruleForm" :class="{ 'phone-form': mobile, 'form-box-scroll': isScroll, noScroll: loadingOption.loading }"
+      :style="{ height: isScroll ? cssSize(height) : undefined, paddingInline: `${gutter / 2}px` }" @submit.prevent="handleSubmit(inline ? 'onSearch' : 'onSubmit')">
+      <slot name="form-header" :model="model" :set-value="setFieldValue" />
+      <el-row :gutter="gutter">
+        <el-col v-for="(item, index) in visibleItems" :key="(item.key || 'divider') + ':' + index" v-show="shown(index)" v-bind="item.colProps" :span="span(item)">
+          <el-divider v-if="item.type === 'divider'" v-bind="item.props"><span v-if="item.props?.tips">{{ item.props.tips }}</span><i v-if="item.props?.icon" :class="String(item.props.icon)" /></el-divider>
+          <slot v-else-if="item.isSlot" :name="item.key || ''" v-bind="slotScope(item)" />
+          <el-form-item v-else v-bind="item.formItemProps" :label="item.label" :prop="item.key" class="dzs-form-item">
+            <template v-if="item.key && $slots[item.key + 'Label']" #label><slot :name="item.key + 'Label'" v-bind="slotScope(item)" /></template>
+            <slot :name="(item.key || '') + 'Before'" v-bind="slotScope(item)" />
+            <slot v-if="item.props?.isSlot" :name="item.key || ''" v-bind="slotScope(item)" />
+            <form-control v-else :item="item" :value="item.key ? getFieldValue(item.key) : undefined" :model="model" :details="details" :disabled="formDisabled" :mobile="mobile" @change="item.key && setFieldValue(item.key, $event)" />
+            <slot :name="(item.key || '') + 'After'" v-bind="slotScope(item)" />
+          </el-form-item>
+        </el-col>
+        <el-col v-if="inline" :span="buttonSpan">
+          <el-form-item class="dzs-form__search-actions" :label-width="0">
+            <template v-if="labelPosition === 'top'" #label><span aria-hidden="true">&nbsp;</span></template>
+            <div class="dzs-form__actions form-sbumit-box form-sbumit-search-box">
+              <dzs-button v-if="showButton" type="primary" :loading="submitting" :disabled="Boolean(loadingOption.loading) || formDisabled" @click="handleSubmit('onSearch')">{{ text.searchText }}</dzs-button>
+              <dzs-button v-if="showButton" :disabled="Boolean(loadingOption.loading) || formDisabled" @click="onReset">{{ text.resetText }}</dzs-button>
+              <dzs-button v-if="canCollapse" text type="primary" @click="expanded = !expanded">{{ expanded ? '收起 ⌃' : '展开 ⌄' }}</dzs-button>
+              <slot name="button" :model="model" :submit="onSubmit" :reset="onReset" />
+            </div>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <slot :model="model" :set-value="setFieldValue" />
+    </el-form>
+    <div v-if="showFooter && !inline" class="dzs-form__actions form-sbumit-box" :class="buttonFlex">
+      <dzs-button v-if="showButton" :disabled="Boolean(loadingOption.loading)" @click="onCancel()">{{ details ? text.closeText : text.cancelText }}</dzs-button>
+      <slot name="footerBtn" :model="model" :submit="onSubmit" :cancel="onCancel" />
+      <dzs-button v-if="showButton && !details" type="primary" :loading="submitting" :disabled="Boolean(loadingOption.loading) || formDisabled" @click="handleSubmit()">{{ text.submitText }}</dzs-button>
+      <slot name="footer" :model="model" :submit="onSubmit" :cancel="onCancel" />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
+import { ElMessage, ElMessageBox, vLoading } from 'element-plus'
+import type { FormInstance, FormItemRule, FormRules } from 'element-plus'
+import { DzsButton } from '../dzs-button'
+import { cssSize } from '../shared/content'
+import FormControl from './dzs-item.vue'
+import FormClipboard from './dzs-form-data-copy-and-paste.vue'
+import { cloneValue, deletePath, getPath, isRecord, itemHidden, mergeData, sameValue, seedData, setPath } from './path'
+import { copyToClipboard, readClipboard, saveClipboard, simpleHash } from './tool'
+import type { DzsFormChange, DzsFormData, DzsFormExpose, DzsFormFailure, DzsFormNative, DzsFormProps, DzsFormSubmitEvent, FormItemConfig } from './types'
+
+defineOptions({ name: 'DzsForm', inheritAttrs: false })
+const props = withDefaults(defineProps<DzsFormProps>(), {
+  options: () => ({}), modelValue: undefined, value: undefined, bottonText: () => ({}), buttonText: () => ({}),
+  showButton: true, showFooter: true, antiShakeTime: 1000, loadingOption: () => ({}), gutter: 10,
+  isScroll: true, height: '100%', buttonFlex: 'right', inline: false, status: 'add', disabled: undefined, copyAndPaste: true,
+})
+const emit = defineEmits<{
+  (event: 'update:modelValue' | 'update:value' | 'onSubmit' | 'submit' | 'onSearch' | 'search' | 'onReset' | 'reset' | 'onCancel' | 'cancel' | 'copy' | 'paste', data: DzsFormData): void
+  (event: 'change', change: DzsFormChange): void
+  (event: 'error', error: DzsFormFailure): void
+}>()
+const attrs = useAttrs()
+const formRef = ref<FormInstance>()
+const root = ref<HTMLElement>()
+const items = computed(() => props.options.formItem || [])
+const model = ref<DzsFormData>(seedData(props.modelValue ?? props.value ?? {}, items.value))
+let baseline = cloneValue(model.value)
+const width = ref(0)
+const expanded = ref(false)
+const submitting = ref(false)
+let lastSubmit = 0
+let disposed = false
+let observer: ResizeObserver | undefined
+const mobile = computed(() => width.value > 0 && width.value <= 768)
+const details = computed(() => props.status === 'details')
+const formDisabled = computed(() => props.disabled ?? Boolean(props.options.formProps?.disabled))
+const text = computed(() => ({ submitText: '提交', cancelText: '取消', resetText: '重置', searchText: '搜索', closeText: '关闭', ...props.bottonText, ...props.buttonText }))
+const visibleItems = computed(() => items.value.filter(item => !itemHidden(item, model.value)))
+function span(item: FormItemConfig) { return mobile.value ? 24 : item.span ?? (props.inline ? 6 : 24) }
+const totalSpan = computed(() => visibleItems.value.reduce((sum, item) => sum + span(item), 0))
+const canCollapse = computed(() => props.inline && !mobile.value && totalSpan.value > 18)
+function shown(index: number) { return !canCollapse.value || expanded.value || index === 0 || visibleItems.value.slice(0, index + 1).reduce((sum, item) => sum + span(item), 0) <= 18 }
+const buttonSpan = computed(() => mobile.value ? 24 : Math.max(6, 24 - visibleItems.value.reduce((sum, item, index) => sum + (shown(index) ? span(item) : 0), 0) % 24))
+const labelPosition = computed(() => props.options.formProps?.['label-position'] ?? props.options.formProps?.labelPosition ?? (mobile.value ? 'top' : 'left'))
+const rules = computed<FormRules>(() => {
+  const globalRules = props.options.formProps?.rules || {}
+  const result: Record<string, FormItemRule[]> = { ...globalRules } as Record<string, FormItemRule[]>
+  for (const item of items.value) {
+    if (item.key && !visibleItems.value.some(visible => visible.key === item.key && !visible.isSlot)) delete result[item.key]
+  }
+  for (const item of visibleItems.value) {
+    if (!item.key || item.type === 'divider' || item.isSlot) continue
+    const own = item.rules ?? getPath(globalRules, item.key)
+    if (own) result[item.key] = (Array.isArray(own) ? own : [own]) as FormItemRule[]
+  }
+  return result
+})
+// 规则移除后清理旧错误，避免原生表单把失效的错误状态当作重置请求。
+watch(rules, (current, previous) => {
+  for (const key of new Set([...Object.keys(previous), ...Object.keys(current)])) {
+    if (!sameValue(previous[key], current[key])) formRef.value?.clearValidate(key)
+  }
+}, { flush: 'sync' })
+function nativeFormProps(): Record<string, unknown> {
+  const native: Record<string, unknown> = { labelWidth: '80px', ...props.options.formProps, ...attrs }
+  delete native.class; delete native.style
+  return native
+}
+function publish() {
+  const data = cloneValue(model.value)
+  emit('update:modelValue', data)
+  emit('update:value', data)
+}
+function getFieldValue(path: string) { return getPath(model.value, path) }
+function setFieldValue(path: string, value: unknown) {
+  if (sameValue(getPath(model.value, path), value)) return
+  const next = cloneValue(model.value)
+  setPath(next, path, value)
+  model.value = next
+  publish()
+  emit('change', { key: path, value: cloneValue(value) })
+}
+function slotScope(item: FormItemConfig) { return { item, model: model.value, value: item.key ? getFieldValue(item.key) : undefined, setValue: (value: unknown) => { if (item.key) setFieldValue(item.key, value) } } }
+function setFormData(data: DzsFormData, options: { merge?: boolean; resetBaseline?: boolean } = {}) {
+  model.value = seedData(options.merge ? mergeData(model.value, data) : data, items.value)
+  if (options.resetBaseline !== false) baseline = cloneValue(model.value)
+  publish()
+}
+function getFormData<T extends DzsFormData = DzsFormData>() { return cloneValue(model.value) as T }
+function getSubmitData<T extends DzsFormData = DzsFormData>() {
+  const data = getFormData()
+  for (const item of items.value) if (item.key && item.isNull) deletePath(data, item.key)
+  return data as T
+}
+function failure(message: string, code = -1, fields?: unknown): DzsFormFailure { return Object.assign(new Error(message), { code, msg: message, fields }) }
+async function onSubmit<T extends DzsFormData = DzsFormData>(event: DzsFormSubmitEvent = 'onSubmit'): Promise<T> {
+  if (submitting.value || props.loadingOption.loading || (lastSubmit > 0 && Date.now() - lastSubmit < props.antiShakeTime)) throw failure('请勿重复提交，请稍后再试', 429)
+  submitting.value = true
+  try {
+    await nextTick()
+    try { await formRef.value?.validate() } catch (fields) { expanded.value = true; throw failure('请完善表单信息', -1, fields) }
+    if (disposed) throw failure('表单已卸载', 499)
+    const data = getSubmitData<T>()
+    lastSubmit = Date.now()
+    emit('onSubmit', data)
+    emit('submit', data)
+    if (event === 'onSearch' || event === 'search') { emit('onSearch', data); emit('search', data) }
+    return data
+  } finally { submitting.value = false }
+}
+async function handleSubmit(event: DzsFormSubmitEvent = 'onSubmit') {
+  try { await onSubmit(event) } catch (cause) {
+    const error = cause instanceof Error ? cause as DzsFormFailure : failure('请完善表单信息', -1, cause)
+    ElMessage.error(error.message)
+    emit('error', error)
+  }
+}
+async function clearForm(callback?: () => void): Promise<boolean> {
+  model.value = seedData(baseline, items.value)
+  lastSubmit = 0
+  publish()
+  await nextTick()
+  formRef.value?.clearValidate()
+  callback?.()
+  return true
+}
+async function onCancel<T extends DzsFormData = DzsFormData>(sendEvent = true, options?: { success?: (data: T) => void }): Promise<T> {
+  if (!details.value) await clearForm()
+  const data = getFormData<T>()
+  if (sendEvent) { emit('onCancel', data); emit('cancel', data) }
+  options?.success?.(data)
+  return data
+}
+async function onReset() { await clearForm(); const data = getFormData(); emit('onReset', data); emit('reset', data); return data }
+const native = new Proxy({} as DzsFormNative, { get(_, key) { if (key === 'value') return formRef.value; const member = formRef.value?.[key as keyof FormInstance]; return typeof member === 'function' ? member.bind(formRef.value) : member } })
+const signature = computed(() => simpleHash(JSON.stringify(Object.fromEntries(items.value.filter(item => item.key && item.type !== 'divider').map(item => [item.key!, ''])))))
+async function copyData() {
+  try {
+    const snapshot: DzsFormData = {}
+    for (const item of visibleItems.value) if (item.key && !item.isNull && item.type !== 'divider') setPath(snapshot, item.key, getFieldValue(item.key))
+    const json = JSON.stringify(snapshot, (_, value: unknown) => (typeof Blob !== 'undefined' && value instanceof Blob) ? undefined : value)
+    const data = JSON.parse(json) as DzsFormData
+    saveClipboard({ simple: signature.value, formData: data })
+    const written = await copyToClipboard(json)
+    emit('copy', data)
+    ElMessage.success(written ? '表单数据已复制' : '已保存到本页，可使用“粘贴表单数据”')
+    return true
+  } catch (cause) { ElMessage.error(cause instanceof Error ? cause.message : '复制失败'); return false }
+}
+async function pasteData() {
+  if (details.value || formDisabled.value) return false
+  try {
+    const saved = readClipboard()
+    if (!saved) throw new Error('没有复制的内容')
+    if (saved.simple !== signature.value || !isRecord(saved.formData)) throw new Error('复制的内容和当前表单不一致')
+    try { await ElMessageBox.confirm('是否覆盖当前表单内容？', '提示', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' }) } catch { return false }
+    const next = getFormData()
+    for (const item of visibleItems.value) {
+      if (item.key && !item.isNull && item.type !== 'divider') {
+        const value = getPath(saved.formData, item.key)
+        if (value !== undefined) setPath(next, item.key, value)
+      }
+    }
+    model.value = next
+    publish()
+    emit('paste', getFormData())
+    await nextTick(); formRef.value?.clearValidate()
+    return true
+  } catch (cause) { ElMessage.error(cause instanceof Error ? cause.message : '粘贴失败'); return false }
+}
+watch(() => props.modelValue ?? props.value, value => {
+  if (value === undefined) return
+  const next = seedData(value, items.value)
+  if (!sameValue(model.value, next)) { model.value = next; baseline = cloneValue(next); lastSubmit = 0 }
+}, { deep: true })
+watch(items, value => { model.value = seedData(model.value, value); baseline = seedData(baseline, value) }, { deep: true })
+function measure() { const measured = root.value?.getBoundingClientRect().width; if (measured && measured > 0) width.value = measured }
+onMounted(() => {
+  measure()
+  if (typeof ResizeObserver !== 'undefined' && root.value) { observer = new ResizeObserver(entries => { const entry = entries[0]; if (entry?.contentRect.width) width.value = entry.contentRect.width }); observer.observe(root.value) }
+  else window.addEventListener('resize', measure)
+})
+onBeforeUnmount(() => { disposed = true; observer?.disconnect(); window.removeEventListener('resize', measure) })
+defineExpose<DzsFormExpose>({ formRef, getFormMethod: () => native, getFormData, getSubmitData, getFieldValue, setFieldValue, setFormData, onSubmit, onCancel, clearForm, onReset, openItem: () => { expanded.value = true }, retractItem: () => { expanded.value = false }, copyData, pasteData })
+</script>

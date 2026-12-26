@@ -1,76 +1,219 @@
 {
-  "name": "zsduan-summary",
-  "version": "0.1.0",
+  "name": "dzs-ui",
   "private": true,
-  "scripts": {
-    "dev": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "build:github": "vue-cli-service build --mode github",
-    "lint": "vue-cli-service lint"
+  "version": "0.1.2",
+  "description": "基于 Vue 3 的组件库与工具函数，支持 Element Plus 主题同步",
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=20.19.0"
   },
-  "dependencies": {
-    "@kangc/v-md-editor": "^1.7.12",
-    "@microsoft/signalr": "^5.0.0",
-    "@tinymce/tinymce-vue": "^3.2.8",
-    "@vue-office/docx": "^1.6.0",
-    "@vue-office/excel": "^1.6.0",
-    "@vue-office/pdf": "^1.6.0",
-    "axios": "^1.7.9",
-    "brace": "^0.11.1",
-    "codemirror": "^5.65.17",
-    "core-js": "^3.6.5",
-    "crypto-js": "^4.1.1",
-    "element-ui": "^2.15.14",
-    "mavon-editor": "^2.10.4",
-    "node-sass": "6.0.1",
-    "prismjs": "^1.29.0",
-    "qrcode": "^1.5.1",
-    "sass-loader": "10.2.0",
-    "spark-md5": "^3.0.2",
-    "tinymce": "^5.8.2",
-    "vue": "^2.6.11",
-    "vue-codemirror": "^4.0.6",
-    "vue-demi": "^0.14.10",
-    "vue-prism-editor": "^1.3.0",
-    "vue-router": "^3.2.0",
-    "vuex": "^3.4.0",
-    "xlsx": "^0.18.5"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-legacy": "^1.4.4",
-    "@vue/cli-plugin-babel": "~4.5.14",
-    "@vue/cli-plugin-eslint": "~4.5.14",
-    "@vue/cli-plugin-router": "~4.5.14",
-    "@vue/cli-plugin-vuex": "~4.5.14",
-    "@vue/cli-service": "~4.5.14",
-    "babel-eslint": "^10.1.0",
-    "eslint": "^6.7.2",
-    "eslint-plugin-vue": "^6.2.2",
-    "vue-template-compiler": "^2.6.11",
-    "vue2-ace-editor": "^0.0.15"
-  },
-  "eslintConfig": {
-    "root": true,
-    "env": {
-      "node": true
+  "main": "./dist/dist/index.cjs",
+  "module": "./dist/dist/index.mjs",
+  "types": "./dist/dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/dist/index.d.ts",
+      "import": "./dist/dist/index.mjs",
+      "require": "./dist/dist/index.cjs"
     },
-    "extends": [
-      "plugin:vue/essential",
-      "eslint:recommended"
-    ],
-    "parserOptions": {
-      "parser": "babel-eslint"
+    "./tools": {
+      "types": "./dist/dist/tools/index.d.ts",
+      "import": "./dist/dist/tools/index.mjs",
+      "require": "./dist/dist/tools/index.cjs"
     },
-    "rules": {
-      "vue/no-unused-components": "off"
+    "./tools/deepClone": {
+      "types": "./dist/dist/tools/deep-clone.d.ts",
+      "import": "./dist/dist/tools/deep-clone.mjs",
+      "require": "./dist/dist/tools/deep-clone.cjs"
+    },
+    "./tools/*": {
+      "types": "./dist/dist/tools/*.d.ts",
+      "import": "./dist/dist/tools/*.mjs",
+      "require": "./dist/dist/tools/*.cjs"
+    },
+    "./tools/request": {
+      "types": "./dist/dist/tools/request/index.d.ts",
+      "import": "./dist/dist/tools/request/index.mjs",
+      "require": "./dist/dist/tools/request/index.cjs"
+    },
+    "./directives": {
+      "types": "./dist/dist/directives/index.d.ts",
+      "import": "./dist/dist/directives/index.mjs",
+      "require": "./dist/dist/directives/index.cjs"
+    },
+    "./components/*": {
+      "types": "./dist/dist/components/*/index.d.ts",
+      "import": "./dist/dist/components/*/index.mjs",
+      "require": "./dist/dist/components/*/index.cjs"
+    },
+    "./dzs-button": {
+      "types": "./dist/dist/components/dzs-button/index.d.ts",
+      "import": "./dist/dist/components/dzs-button/index.mjs",
+      "require": "./dist/dist/components/dzs-button/index.cjs"
+    },
+    "./dzs-markdown": {
+      "types": "./dist/dist/components/dzs-markdown/index.d.ts",
+      "import": "./dist/dist/components/dzs-markdown/index.mjs",
+      "require": "./dist/dist/components/dzs-markdown/index.cjs"
+    },
+    "./dzs-editor": {
+      "types": "./dist/dist/components/dzs-editor/index.d.ts",
+      "import": "./dist/dist/components/dzs-editor/index.mjs",
+      "require": "./dist/dist/components/dzs-editor/index.cjs"
+    },
+    "./dzs-upload-img": {
+      "types": "./dist/dist/components/dzs-upload-img/index.d.ts",
+      "import": "./dist/dist/components/dzs-upload-img/index.mjs",
+      "require": "./dist/dist/components/dzs-upload-img/index.cjs"
+    },
+    "./dist/style.css": "./dist/dist/style.css",
+    "./dist/style.scss": "./dist/dist/style.scss",
+    "./theme-chalk/*.css": "./dist/dist/theme-chalk/*.css",
+    "./styles/*": "./dist/dist/styles/*",
+    "./theme": {
+      "sass": "./dist/dist/style.scss",
+      "default": "./dist/dist/style.css"
+    },
+    "./package.json": "./package.json",
+    "./dzs-upload-file": {
+      "types": "./dist/dist/components/dzs-upload-file/index.d.ts",
+      "import": "./dist/dist/components/dzs-upload-file/index.mjs",
+      "require": "./dist/dist/components/dzs-upload-file/index.cjs"
+    },
+    "./dzs-header-button": {
+      "types": "./dist/dist/components/dzs-header-button/index.d.ts",
+      "import": "./dist/dist/components/dzs-header-button/index.mjs",
+      "require": "./dist/dist/components/dzs-header-button/index.cjs"
+    },
+    "./dzs-dialog": {
+      "types": "./dist/dist/components/dzs-dialog/index.d.ts",
+      "import": "./dist/dist/components/dzs-dialog/index.mjs",
+      "require": "./dist/dist/components/dzs-dialog/index.cjs"
+    },
+    "./dzs-table": {
+      "types": "./dist/dist/components/dzs-table/index.d.ts",
+      "import": "./dist/dist/components/dzs-table/index.mjs",
+      "require": "./dist/dist/components/dzs-table/index.cjs"
+    },
+    "./dzs-article-item": {
+      "types": "./dist/dist/components/dzs-article-item/index.d.ts",
+      "import": "./dist/dist/components/dzs-article-item/index.mjs",
+      "require": "./dist/dist/components/dzs-article-item/index.cjs"
+    },
+    "./dzs-backtop": {
+      "types": "./dist/dist/components/dzs-backtop/index.d.ts",
+      "import": "./dist/dist/components/dzs-backtop/index.mjs",
+      "require": "./dist/dist/components/dzs-backtop/index.cjs"
+    },
+    "./dzs-identifying-code-canvans": {
+      "types": "./dist/dist/components/dzs-identifying-code-canvans/index.d.ts",
+      "import": "./dist/dist/components/dzs-identifying-code-canvans/index.mjs",
+      "require": "./dist/dist/components/dzs-identifying-code-canvans/index.cjs"
+    },
+    "./dzs-ip-input": {
+      "types": "./dist/dist/components/dzs-ip-input/index.d.ts",
+      "import": "./dist/dist/components/dzs-ip-input/index.mjs",
+      "require": "./dist/dist/components/dzs-ip-input/index.cjs"
+    },
+    "./dzs-notice-bar": {
+      "types": "./dist/dist/components/dzs-notice-bar/index.d.ts",
+      "import": "./dist/dist/components/dzs-notice-bar/index.mjs",
+      "require": "./dist/dist/components/dzs-notice-bar/index.cjs"
+    },
+    "./dzs-pull-to-refresh": {
+      "types": "./dist/dist/components/dzs-pull-to-refresh/index.d.ts",
+      "import": "./dist/dist/components/dzs-pull-to-refresh/index.mjs",
+      "require": "./dist/dist/components/dzs-pull-to-refresh/index.cjs"
+    },
+    "./dzs-license-plate-keyboard": {
+      "types": "./dist/dist/components/dzs-license-plate-keyboard/index.d.ts",
+      "import": "./dist/dist/components/dzs-license-plate-keyboard/index.mjs",
+      "require": "./dist/dist/components/dzs-license-plate-keyboard/index.cjs"
+    },
+    "./dzs-qr-code": {
+      "types": "./dist/dist/components/dzs-qr-code/index.d.ts",
+      "import": "./dist/dist/components/dzs-qr-code/index.mjs",
+      "require": "./dist/dist/components/dzs-qr-code/index.cjs"
+    },
+    "./dzs-slide-verification": {
+      "types": "./dist/dist/components/dzs-slide-verification/index.d.ts",
+      "import": "./dist/dist/components/dzs-slide-verification/index.mjs",
+      "require": "./dist/dist/components/dzs-slide-verification/index.cjs"
+    },
+    "./dzs-form": {
+      "types": "./dist/dist/components/dzs-form/index.d.ts",
+      "import": "./dist/dist/components/dzs-form/index.mjs",
+      "require": "./dist/dist/components/dzs-form/index.cjs"
     }
   },
-  "browserslist": [
-    "> 1%",
-    "last 2 versions",
-    "not dead"
+  "files": [
+    "dist"
   ],
-  "volta": {
-    "node": "16.20.2"
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "dev": "vite --config vite.playground.config.ts --host 127.0.0.1",
+    "build": "pnpm build:lib",
+    "build:lib": "vue-tsc --noEmit -p tsconfig.lib.json && tsx scripts/clean-lib.ts && vite build && tsx scripts/build-styles.ts",
+    "typecheck": "vue-tsc --noEmit && vue-tsc --noEmit -p tsconfig.demo.json",
+    "test": "vitest run",
+    "verify": "pnpm typecheck && pnpm test && pnpm build:lib && pnpm verify:package && pnpm build:play && pnpm build:doc && pnpm verify:install && pnpm verify:vue33",
+    "verify:package": "tsx scripts/verify-package.ts",
+    "verify:install": "tsx scripts/verify-install.ts",
+    "verify:vue33": "tsx scripts/verify-vue33.ts",
+    "build:play": "vite build --config vite.playground.config.ts",
+    "dev:doc": "vitepress dev docs --host 127.0.0.1",
+    "build:doc": "tsx scripts/build-docs.ts",
+    "preview:doc": "vitepress preview docs --host 127.0.0.1",
+    "pack:check": "tsx scripts/pack-check.ts"
+  },
+  "peerDependencies": {
+    "element-plus": "^2.5.0",
+    "vue": "^3.3.0"
+  },
+  "devDependencies": {
+    "@types/crypto-js": "^4.2.2",
+    "@types/node": "^22.10.0",
+    "@types/qrcode": "^1.5.6",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "@vitejs/plugin-vue-jsx": "^4.2.0",
+    "@vue/compiler-sfc-compat": "npm:@vue/compiler-sfc@3.3.0",
+    "@vue/runtime-dom-compat": "npm:@vue/runtime-dom@3.3.0",
+    "@vue/test-utils": "^2.4.6",
+    "element-plus": "^2.9.0",
+    "element-plus-compat": "npm:element-plus@2.5.6",
+    "esbuild": "0.21.5",
+    "happy-dom": "^15.11.7",
+    "highlight.js": "11.11.1",
+    "mavon-editor": "3.0.2",
+    "sass": "^1.83.0",
+    "tinymce": "7.3.0",
+    "tsx": "^4.19.2",
+    "typescript": "~5.6.3",
+    "unplugin-vue-components": "^0.27.5",
+    "vite": "^5.4.21",
+    "vite-plugin-dts": "^3.9.1",
+    "vite-plugin-static-copy": "^1.0.6",
+    "vitepress": "^1.6.4",
+    "vitest": "^2.1.9",
+    "vue": "^3.5.13",
+    "vue-tsc": "~2.2.0",
+    "xlsx": "^0.18.5"
+  },
+  "dependencies": {
+    "@microsoft/signalr": "^11.0.0",
+    "crypto-js": "^4.2.0",
+    "mammoth": "1.8.0",
+    "pptx-preview": "1.0.7",
+    "qrcode": "^1.5.4",
+    "spark-md5": "^3.0.2"
   }
 }
