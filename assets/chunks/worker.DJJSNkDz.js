@@ -1,0 +1,1 @@
+async function w(o,s,i,t,a){if(typeof Worker>"u"||!(s??o>=5*1024*1024))return a(t);let r,e;try{const{default:c}=await i(),n=r=new c;e=await new Promise((f,l)=>{n.onmessage=u=>f(u.data),n.onmessageerror=n.onerror=l,n.postMessage(t)})}catch{return a(t)}finally{r==null||r.terminate()}if("error"in e)throw new Error(e.error);return e.result}export{w as r};
