@@ -1,1 +1,0 @@
-import { generateTheme } from 'dzs-ui/tools/color'; console.log(generateTheme('#409eff'))

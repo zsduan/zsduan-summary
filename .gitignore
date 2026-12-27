@@ -1,7 +1,5 @@
 node_modules/
 dist/
-.artifacts/
-.verify/
 docs/.vitepress/cache/
 docs/.vitepress/.temp/
 docs/.vitepress/dist/
