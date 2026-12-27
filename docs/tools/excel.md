@@ -47,6 +47,8 @@ ref 和 id 是获取浏览器 File 的方式，不是独立解析器；取得 Fi
 | 参数 | 说明 | 默认值 |
 | --- | --- | --- |
 | file | `File`、`Blob`、`ArrayBuffer` 或 URL 字符串 | 必填 |
+| formats | 按需读取的格式数组，支持 `data`、`jsonData`、`html`、`csv`（兼容 `cvs`）、`formulae`、`TextUtf16` | 全部 |
+| worker | 是否在 Web Worker 解析，环境不支持时回退到主线程 | 文件达到 5 MiB 时自动启用 |
 | tableConfig | HTML 表格样式配置，可设置 border、padding | 默认边框和内边距 |
 | success | 读取成功回调，参数为 ExcelResult | — |
 | fail | 读取失败回调，参数为 Error | — |
@@ -60,11 +62,13 @@ ref 和 id 是获取浏览器 File 的方式，不是独立解析器；取得 Fi
 | xlsxname | `string` | 工作簿文件名 |
 | sheet_name | `string[]` | 工作表名称列表 |
 | data | `Record<string, unknown[]>` | 每个工作表的 JSON 行数据 |
-| jsonData | `Record<string, unknown[][]>` | 表格单元格及合并信息；当前普通单元格读取结果为空数组 |
+| jsonData | `Record<string, unknown[][]>` | 包含表头的二维单元格数组，空值为 null |
 | html | `Record<string, string>` | 每个工作表转换得到的 HTML 表格 |
 | cvs | `Record<string, string>` | 每个工作表的 CSV 字符串 |
 | formulae | `Record<string, string[]>` | 每个工作表的公式表达式列表 |
 | TextUtf16 | `Record<string, string>` | 每个工作表的文本格式 |
+
+只需要业务行时可用 `await readExcel({ file, formats: ['data'] })`。未选择的结果字段保留空对象。CSV 字符串仍通过 `result.cvs` 读取。导出请至少读取 `data` 或 `jsonData`。
 
 ## 导出方法
 
@@ -78,5 +82,5 @@ ref 和 id 是获取浏览器 File 的方式，不是独立解析器；取得 Fi
 ## 导入
 
 ```ts
-import { readExcel, readExcel, exportCsv, exportXls, exportXlsx } from 'dzs-ui/tools/excel'
+import { readExcel, exportCsv, exportXls, exportXlsx } from 'dzs-ui/tools/excel'
 ```

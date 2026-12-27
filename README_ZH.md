@@ -130,10 +130,8 @@ pnpm add -D sass
 
 ```sh
 pnpm install
-pnpm dev          # playground
 pnpm dev:doc      # 文档站
 pnpm build        # 组件库
-pnpm build:play   # playground
 pnpm build:doc    # 两套文档站
 ```
 
@@ -143,8 +141,7 @@ pnpm build:doc    # 两套文档站
 dist/YYYYMMDD/
 ├─ dzs-ui/       # npm 包：package.json、README.md、README_ZH.md、LICENSE、dist/
 ├─ docs/         # 根域名部署版
-├─ docs-github/  # GitHub Pages 项目子路径版
-└─ playground/   # 本地组件调试页
+└─ docs-github/  # GitHub Pages 项目子路径版
 ```
 
 ## 发布到 npm

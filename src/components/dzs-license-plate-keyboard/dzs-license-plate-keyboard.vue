@@ -70,7 +70,10 @@ function validatePlateNumber(value = plateNumber.value) {
 }
 function show() { measureOverlay(); internalVisible.value = true; emit('update:visible', true); emit('show'); void nextTick(() => { measureOverlay(); root.value?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus() }) }
 function hide() { if (!internalVisible.value) return; internalVisible.value = false; emit('update:visible', false); emit('hide'); emit('complete', plateNumber.value) }
-function toggle() { internalVisible.value ? hide() : show() }
+function toggle() {
+  if (internalVisible.value) hide()
+  else show()
+}
 function measureOverlay() {
   const target = typeof props.overlayTarget === 'string' ? document.querySelector<HTMLElement>(props.overlayTarget) : props.overlayTarget ? toRaw(props.overlayTarget) : null
   overlayTop.value = target ? `${Math.max(0, Math.min(window.innerHeight, target.getBoundingClientRect().bottom))}px` : '100vh'

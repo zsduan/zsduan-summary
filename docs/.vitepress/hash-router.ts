@@ -23,8 +23,7 @@ export function transformHashModule(source: string, id: string, portable = false
 // 只在 URL 解析时使用虚拟根目录，文件与任意部署子目录共用同一套路由。
 function dzsReadLocation() {
   const origin = location.origin === 'null' ? 'https://dzs-docs.local' : location.origin;
-  const path = location.pathname.endsWith('/') ? location.pathname : location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1);
-  return origin + path + (location.hash.startsWith('#/') ? location.hash.slice(2) : '');
+  return origin + (location.hash.startsWith('#/') ? location.hash.slice(1) : '/');
 }
 function dzsHashUrl(href) {
   if (href == null) return href;

@@ -8,6 +8,7 @@ import { fetchRequest } from '../src/tools/request/fetch'
 import { asyncFormatTime, chainFormatTime, formatTime, setTime } from '../src/tools/format-time'
 import { sendNotification } from '../src/tools/notification'
 import * as XLSX from 'xlsx'
+import { fileSliceMerge } from '../src/tools/file-slice'
 import { exportExcel, readExcel } from '../src/tools/excel'
 
 afterEach(() => vi.restoreAllMocks())
@@ -93,6 +94,32 @@ describe('migrated browser tools', () => {
     expect(byFile.sheet_name).toEqual(['People'])
     expect(byFile.data.People[0]).toEqual({ name: 'Zhang', age: 48 })
     expect(byBuffer.data.People).toEqual(byFile.data.People)
+    expect(byFile.jsonData.People).toEqual([['name', 'age'], ['Zhang', 48]])
+    const selected = await readExcel({ file: bytes, formats: ['data', 'csv'] })
+    expect(selected.data).toEqual(byFile.data)
+    expect(selected.cvs.People).toContain('Zhang')
+    expect(selected.html).toEqual({})
+    expect(selected.jsonData).toEqual({})
+    expect(selected.formulae).toEqual({})
+    expect(selected.TextUtf16).toEqual({})
     expect(exportExcel).toBeTypeOf('function')
+  })
+
+  it('增量计算文件及分片摘要，合并保持内容，失败回调仅触发一次', async () => {
+    const file = new File(['abc'], 'a.txt')
+    const readFull = vi.spyOn(file, 'arrayBuffer')
+    const result = await fileSliceMerge({ file, chunkSize: 2, md5: true })
+    if (!('list' in result)) throw new Error('未切片')
+    expect(readFull).not.toHaveBeenCalled()
+    expect(result.md5).toBe('900150983cd24fb0d6963f7d28e17f72')
+    expect(result.list.map(item => item.md5)).toEqual(['187ef4436122d1cc2f40dc2b92f0eba0', '4a8a08f09d37b73795649038408b5f33'])
+    const chunks = result.list.map(item => new File([item.file], item.filename)).reverse()
+    const merged = await fileSliceMerge({ file: chunks, type: 'merge' })
+    expect(await merged.file.text()).toBe('abc')
+    const fail = vi.fn()
+    await expect(fileSliceMerge({ file: [], type: 'merge', fail })).rejects.toThrow()
+    expect(fail).toHaveBeenCalledOnce()
+    await expect(fileSliceMerge({ file, chunkSize: NaN, fail })).rejects.toThrow('chunkSize')
+    expect(fail).toHaveBeenCalledTimes(2)
   })
 })

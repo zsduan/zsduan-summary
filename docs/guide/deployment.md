@@ -5,7 +5,6 @@
 ```sh
 pnpm build:lib  # 组件库
 pnpm build:doc  # 根域名与 GitHub Pages 两套文档
-# 可选：pnpm build:play
 ```
 
 产物按构建当天日期归档：
@@ -15,7 +14,6 @@ dist/YYYYMMDD/
   dzs-ui/       # npm 发布包，含 dist、package.json、README 和 LICENSE
   docs/         # 根域名文档，base /，普通页面路由
   docs-github/  # GitHub Pages，base /zsduan-summary/，hash 路由
-  playground/   # 仅运行 build:play 时生成
 ```
 
 ## 根域名与 Nginx

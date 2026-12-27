@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { cp, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { gunzipSync } from 'node:zlib'
-import { buildDate, buildRoot, docsDir, packageRoot, playgroundDir } from './build-paths'
+import { buildDate, buildRoot, docsDir, packageRoot, githubDocsDir } from './build-paths'
+import { withConsumer } from './consumer-fixture'
 
 const root = resolve('.')
 assert.equal(packageRoot, resolve(buildRoot, 'dzs-ui'))
@@ -13,8 +14,8 @@ assert.ok(existsSync(resolve(packageRoot, 'package.json')))
 assert.ok(existsSync(resolve(packageRoot, 'README.md')))
 assert.ok(existsSync(resolve(packageRoot, 'dist', 'index.mjs')))
 assert.ok(existsSync(resolve(docsDir, 'index.html')))
-assert.ok(existsSync(resolve(playgroundDir, 'index.html')))
-assert.deepEqual((await readdir(buildRoot)).sort(), ['docs', 'dzs-ui', 'playground'], '日期目录必须只包含包、文档站和调试页')
+assert.ok(existsSync(resolve(githubDocsDir, 'index.html')))
+assert.deepEqual((await readdir(buildRoot)).sort(), ['docs', 'docs-github', 'dzs-ui'], '日期目录必须只包含组件库和两套文档')
 const metadata = JSON.parse(await readFile(resolve(packageRoot, 'package.json'), 'utf8')) as { version: string }
 const pnpm = process.env.npm_execpath
 assert.ok(pnpm, '请通过 pnpm verify:install 运行')
@@ -37,18 +38,21 @@ for (let offset = 0; offset + 512 <= tar.length;) {
   offset += 512 + Math.ceil(size / 512) * 512
 }
 assert.ok(packedFiles.some(file => file.includes('dist/styles/var.scss')))
-assert.ok(packedFiles.every(file => /^package\/(?:dist\/(?!docs\/|playground\/)|README\.md$|package\.json$)/.test(file)), '发布包混入了非库文件')
-console.log(`✓ tarball 文件白名单：${packedFiles.length} 个文件，不含文档站 / 调试站 / 测试 / 配置`)
+for (const file of ['README.md', 'README_ZH.md', 'LICENSE', 'package.json']) {
+  assert.ok(packedFiles.includes('package/' + file), `发布包缺少 ${file}`)
+}
+assert.ok(packedFiles.every(file => /^package\/(?:dist\/(?!docs(?:-github)?\/)|README(?:_ZH)?\.md$|LICENSE$|package\.json$)/.test(file)), '发布包混入了非库文件')
+console.log(`✓ 发布包文件白名单通过，共 ${packedFiles.length} 个文件`)
 
 const versions = Object.fromEntries(await Promise.all(['vue', 'element-plus', 'sass'].map(async name => [
   name, (JSON.parse(await readFile(resolve('node_modules', name, 'package.json'), 'utf8')) as { version: string }).version,
 ])))
-await mkdir('.verify', { recursive: true })
-const installRoot = await mkdtemp(resolve('.verify', 'install-'))
 for (const mode of ['css', 'scss', 'copy'] as const) {
+  await withConsumer(mode, fixture => verifyConsumer(fixture, mode))
+}
+
+async function verifyConsumer(fixture: string, mode: 'css' | 'scss' | 'copy') {
   const style = mode === 'scss' ? 'scss' : 'css'
-  const fixture = resolve(installRoot, `${mode}-consumer`)
-  await mkdir(fixture, { recursive: true })
   await writeFile(resolve(fixture, 'package.json'), JSON.stringify({
     name: `dzs-${mode}-consumer`, private: true, type: 'module',
     dependencies: {
@@ -57,7 +61,7 @@ for (const mode of ['css', 'scss', 'copy'] as const) {
     },
     ...(style === 'scss' ? { devDependencies: { sass: versions.sass } } : {}),
   }, null, 2))
-  runPnpm(['install', '--ignore-workspace', '--offline', '--ignore-scripts'], fixture)
+  runPnpm(['install', '--ignore-workspace', '--prefer-offline', '--ignore-scripts'], fixture)
   if (mode === 'copy') await cp(packageRoot, resolve(fixture, 'node_modules/dzs-ui'), { recursive: true })
   const runtime = spawnSync(process.execPath, ['--input-type=commonjs', '-e', `
     const assert = require('node:assert/strict');
@@ -65,6 +69,11 @@ for (const mode of ['css', 'scss', 'copy'] as const) {
     for (const entry of ['dzs-ui/dzs-button', 'dzs-ui/tools', 'dzs-ui/tools/debounce', 'dzs-ui/tools/deep-clone']) assert.ok(require(entry));
   `], { cwd: fixture, encoding: 'utf8' })
   assert.equal(runtime.status, 0, runtime.stdout + runtime.stderr)
+  if (mode === 'css') {
+    const editor = spawnSync(process.execPath, [resolve('node_modules/tsx/dist/cli.mjs'), resolve('scripts/verify-editor.ts'), fixture], { encoding: 'utf8' })
+    assert.equal(editor.status, 0, editor.stdout + editor.stderr)
+    console.log(editor.stdout.trim())
+  }
   await writeFile(resolve(fixture, 'main.ts'), `import { createApp, h } from 'vue'
 import DzsUI from 'dzs-ui'
 import { DzsButton } from 'dzs-ui/dzs-button'

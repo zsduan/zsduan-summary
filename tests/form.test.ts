@@ -5,10 +5,10 @@ import { DzsForm } from '../src/components/dzs-form'
 import type { DzsFormData, DzsFormOptions, DzsFormProps } from '../src/components/dzs-form'
 import { cloneValue, getPath, normalizeData, setPath } from '../src/components/dzs-form/path'
 import { deepClone } from '../src/tools/deep-clone'
-import { saveClipboard, simpleHash } from '../src/components/dzs-form/tool'
+import { clearClipboard, readClipboard, saveClipboard, simpleHash } from '../src/components/dzs-form/tool'
 
 const wrappers: Array<{ unmount(): void }> = []
-afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()); document.body.innerHTML = ''; localStorage.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()); document.body.innerHTML = ''; clearClipboard(); localStorage.clear(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 function form(options: DzsFormOptions, value: DzsFormData = {}, props: Partial<DzsFormProps> = {}) {
   const wrapper = mount(DzsForm, { props: { options, modelValue: value, copyAndPaste: false, antiShakeTime: 0, ...props }, attachTo: document.body })
   wrappers.push(wrapper)
@@ -53,7 +53,24 @@ describe('融合表单的嵌套字段', () => {
     expect(source.user.profile.name).toBe('')
     expect(wrapper.emitted('change')).toEqual([[{ key: 'user.profile.name', value: '新姓名' }]])
     expect(wrapper.emitted('update:modelValue')).toHaveLength(1)
-    expect(wrapper.emitted('update:modelValue')).toHaveLength(1)
+  })
+  it('编辑只替换变更路径，保留未改分支，连续更新不丢值且不污染重置基线', async () => {
+    const source = { users: [{ name: 'A' }, { name: 'B' }], extra: { rows: [1, 2] } }
+    const wrapper = form({ formItem: [{ key: 'users[0].name' }, { key: 'users.1.name' }] }, source)
+    wrapper.vm.setFieldValue('users[0].name', 'C')
+    const first = wrapper.emitted<[typeof source]>('update:modelValue')![0][0]
+    expect(first.users).not.toBe(source.users)
+    expect(first.users[0]).not.toBe(source.users[0])
+    expect(first.users[1]).toBe(source.users[1])
+    expect(first.extra).toBe(source.extra)
+    wrapper.vm.setFieldValue('users.1.name', 'D')
+    const second = wrapper.emitted<[typeof source]>('update:modelValue')![1][0]
+    expect(first.users[1].name).toBe('B')
+    expect(second.users).toEqual([{ name: 'C' }, { name: 'D' }])
+    await wrapper.setProps({ modelValue: second })
+    await wrapper.vm.onReset()
+    expect(wrapper.vm.getFormData()).toEqual(source)
+    expect(source.users[0].name).toBe('A')
   })
   it('重置恢复接口回填基线；空对象回填能清空，并保留默认值', async () => {
     const wrapper = form({ formItem: [{ key: 'user.profile.name', type: 'input', defaultValue: '默认' }, { key: 'count', type: 'number', defaultValue: 0 }] })
@@ -75,7 +92,6 @@ describe('融合表单的嵌套字段', () => {
     wrapper.vm.setFieldValue('profile.name', '编辑')
     await wrapper.vm.clearForm()
     expect(wrapper.vm.getFieldValue('profile.name')).toBe('新记录')
-    expect(typeof wrapper.vm.getFormMethod()?.validate).toBe('function')
     expect(typeof wrapper.vm.getFormMethod()?.validate).toBe('function')
   })
 })
@@ -137,19 +153,83 @@ describe('表单校验、融合功能与布局', () => {
     wrapper.unmount(); wrappers.pop()
     expect(disconnect).toHaveBeenCalled()
   })
+  it('仅在内存复制，嵌套密码和禁用字段不会通过父对象泄露或被粘贴覆盖', async () => {
+    const wrapper = form({ formItem: [
+      { key: 'user', isSlot: true }, { key: 'user.name' },
+      { key: 'user.password', props: { type: 'password' } },
+      { key: 'user.token', copyable: false }, { key: 'other', props: { showPassword: true } },
+    ] }, { user: { name: 'Alice', password: 'private', token: 'token' }, other: 'sensitive' })
+    expect(await wrapper.vm.copyData()).toBe(true)
+    expect(localStorage.length).toBe(0)
+    expect(readClipboard()?.formData).toEqual({ user: { name: 'Alice' } })
+    expect(wrapper.emitted('copy')?.[0][0]).toEqual({ user: { name: 'Alice' } })
+    wrapper.vm.setFieldValue('user.password', 'new')
+    vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm' as Awaited<ReturnType<typeof ElMessageBox.confirm>>)
+    expect(await wrapper.vm.pasteData()).toBe(true)
+    expect(wrapper.vm.getFieldValue('user.password')).toBe('new')
+    wrapper.vm.clearClipboard()
+    expect(readClipboard()).toBeUndefined()
+  })
+  it('密码类型使用密码框，详情脱敏，持久化与系统剪贴板同样过滤', async () => {
+    const writeText = vi.fn()
+    vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(writeText)
+    const wrapper = form({ formItem: [{ key: 'pwd', type: 'password' }, { key: 'email' }] },
+      { email: 'sample', pwd: 'sensitive' }, { copyToSystemClipboard: true, clipboardStorage: 'local' })
+    expect(wrapper.find('input[type="password"]').exists()).toBe(true)
+    await wrapper.vm.copyData()
+    expect(readClipboard('local')?.formData).toEqual({ email: 'sample' })
+    expect(writeText).toHaveBeenCalledWith('{"email":"sample"}')
+    await wrapper.setProps({ status: 'details' })
+    expect(wrapper.text()).not.toContain('sensitive')
+  })
+  it('同一字段切换为普通输入框时仍遵守密码和禁止复制配置', async () => {
+    const wrapper = form({ formItem: [
+      { key: 'items', isSlot: true },
+      { key: 'items[0].pwd', type: 'password', isHidden: true },
+      { key: 'items.0.pwd', type: 'input' },
+      { key: 'token', copyable: false, isHidden: true }, { key: 'token' },
+      { key: 'code', props: { autocomplete: 'section-account CURRENT-PASSWORD' } },
+      { key: 'name' },
+    ] }, { items: [{ pwd: 'private', label: '保留' }], token: 'secret', code: 'secret', name: 'Alice' })
+    await wrapper.vm.copyData()
+    expect(readClipboard()?.formData).toEqual({ items: [{ label: '保留' }], name: 'Alice' })
+  })
+  it('粘贴确认期间被清除的副本不能继续覆盖表单', async () => {
+    const wrapper = form({ formItem: [{ key: 'name' }] }, { name: '旧值' })
+    await wrapper.vm.copyData()
+    wrapper.vm.setFieldValue('name', '新值')
+    vi.spyOn(ElMessageBox, 'confirm').mockImplementation(async () => {
+      wrapper.vm.clearClipboard()
+      return 'confirm' as Awaited<ReturnType<typeof ElMessageBox.confirm>>
+    })
+    expect(await wrapper.vm.pasteData()).toBe(false)
+    expect(wrapper.vm.getFieldValue('name')).toBe('新值')
+    expect(wrapper.emitted('paste')).toBeUndefined()
+  })
+  it('显式本地缓存定时过期，旧版本副本被清除', async () => {
+    vi.useFakeTimers()
+    localStorage.setItem('dzs-ui:form-clipboard:v1', 'old')
+    const wrapper = form({ formItem: [{ key: 'name' }] }, { name: 'Bob' }, { clipboardStorage: 'local', clipboardTtl: 100 })
+    expect(localStorage.length).toBe(0)
+    await wrapper.vm.copyData()
+    expect(readClipboard('local')?.formData).toEqual({ name: 'Bob' })
+    vi.advanceTimersByTime(101)
+    expect(readClipboard('local')).toBeUndefined()
+    expect(localStorage.length).toBe(0)
+  })
   it('复制粘贴按路径处理，保留目标隐藏 ID，取消/损坏/异结构不覆盖', async () => {
     const options: DzsFormOptions = { formItem: [{ key: 'id', isHidden: true }, { key: 'profile.name', type: 'input' }] }
     const simple = simpleHash(JSON.stringify({ id: '', 'profile.name': '' }))
     const confirm = vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm' as Awaited<ReturnType<typeof ElMessageBox.confirm>>)
-    saveClipboard({ simple, formData: { id: 111, profile: { name: '来源值' } } })
-    const wrapper = form(options, { id: 222, profile: { name: '目标值' }, metadata: '保留' })
+    saveClipboard({ simple, formData: { id: 111, profile: { name: '来源值' } } }, 'local')
+    const wrapper = form(options, { id: 222, profile: { name: '目标值' }, metadata: '保留' }, { clipboardStorage: 'local' })
     await expect(wrapper.vm.pasteData()).resolves.toBe(true)
     expect(wrapper.vm.getFormData()).toEqual({ id: 222, profile: { name: '来源值' }, metadata: '保留' })
     confirm.mockRejectedValueOnce('cancel')
     await expect(wrapper.vm.pasteData()).resolves.toBe(false)
-    localStorage.setItem('dzs-ui:form-clipboard:v1', '{broken')
+    localStorage.setItem('dzs-ui:form-clipboard:v2', '{broken')
     await expect(wrapper.vm.pasteData()).resolves.toBe(false)
-    saveClipboard({ simple: 'different', formData: { profile: { name: '错误结构' } } })
+    saveClipboard({ simple: 'different', formData: { profile: { name: '错误结构' } } }, 'local')
     await expect(wrapper.vm.pasteData()).resolves.toBe(false)
     expect(wrapper.vm.getFieldValue('profile.name')).toBe('来源值')
   })

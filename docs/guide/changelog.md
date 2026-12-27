@@ -1,5 +1,31 @@
 # 更新日志
 
+## 0.1.6
+
+### 新增
+
+- 表单新增 `password` 控件，支持 `copyable`、`clipboardStorage`、`clipboardTtl`、`copyToSystemClipboard` 配置和 `clearClipboard` 方法。
+- 上传组件新增 `select` 事件和 `multiple` 配置，手动上传选择文件时触发 `select`，仅上传成功时触发 `upload-success`；自定义上传同样遵循 `auto-upload`。
+- 表单中的编辑器、Markdown、图片上传和文件上传控件支持按需加载，表格新增 `lightweight` 轻量模式。
+- Excel 读取支持 `formats` 和 `worker` 配置，文件切片摘要支持 `worker`，并补充对应的类型导出。
+
+### 修复
+
+- 修复安全 WebSocket 地址转换、请求解析与重试、HEAD/204/205 响应处理和业务回调异常分类。
+- 修复 GitHub Pages 首页路由、TinyMCE 插件注册、表格分页、多级列显隐、批量选择和自定义禁选规则。
+- 修复多选文件索引重复、自动上传校验重复提示，以及直接复制组件库时缺失 SignalR 类型的问题。
+
+### 优化
+
+- 表单复制默认只存于内存，密码控件默认排除；可按需启用本地存储、系统剪贴板和副本有效期。
+- 表单编辑复用未修改的数据分支，同一字段有多套配置时优先遵守禁止复制设置；粘贴确认期间副本失效会取消操作。
+- 请求工具支持 SSR/Node.js 的 `baseURL`，重试等待可被 `signal` 立即取消；Excel 和文件摘要在大文件场景下可使用 Worker 并回退到主线程。
+- 文档导航改为从组件清单生成，文档构建增加两套站点的资源哈希、部署前缀和页面链接校验。
+
+### 移除
+
+- 移除 Playground，组件示例统一通过 `pnpm dev:doc` 运行。
+
 ## 0.1.5
 
 ### 新增

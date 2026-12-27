@@ -29,13 +29,14 @@ const file = await fetchRequest('/api/export', { responseType: 'blob' })
 | 参数 | 说明 | 默认值 / 可选值 |
 | --- | --- | --- |
 | url | 相对地址或完整 URL | 必填 |
+| baseURL | 解析相对地址的基础 URL。Node.js 和 SSR 中请传此参数或直接使用绝对 URL | 浏览器当前地址 |
 | method | HTTP 方法 | `GET`、`HEAD`、`POST`、`PUT`、`PATCH`、`DELETE` 等；默认 `GET` |
 | headers | 请求头 | — |
 | params | URL 查询参数 | — |
 | data | 请求数据；GET/HEAD 普通对象会加入查询参数 | — |
 | responseType | 响应解析方式 | `auto`、`json`、`text`、`blob`、`arrayBuffer`、`response`；默认 `auto` |
 | timeout | 超时时间，毫秒；0 表示不设超时 | 0 |
-| retry | 最大重试次数或重试配置 | 0 |
+| retry | 最大重试次数或重试配置。默认不重试响应解析错误，等待期间可用 signal 立即取消 | 0 |
 | signal | 取消请求的 AbortSignal | — |
 | validateStatus | 自定义 HTTP 状态成功判断 | 默认使用 Response.ok |
 | success | 请求成功且响应解析完成后调用：`(response: T) => void` | — |
@@ -52,11 +53,11 @@ const file = await fetchRequest('/api/export', { responseType: 'blob' })
 | request.patch | `Promise<T>` | PATCH 请求的响应数据 |
 | request.delete | `Promise<T>` | DELETE 请求的响应数据 |
 | request.all(tasks, concurrency?) | `Promise<T[]>` | 所有任务的成功结果，顺序与输入任务一致；空任务返回空数组，任一失败则拒绝 |
-| createRequestUrl(input, params?, data?) | `string` | 将地址与查询参数合并后的绝对 URL；普通对象 data 中的基本值也参与拼接 |
+| createRequestUrl(input, params?, data?, baseURL?) | `string` | 将地址与查询参数合并后的绝对 URL；普通对象 data 中的基本值也参与拼接 |
 
 ### 响应数据类型
 
-`T` 应与服务端实际数据及 responseType 相符，类型参数本身不会校验或转换响应结构。
+`T` 应与服务端实际数据及 responseType 相符，类型参数本身不会校验或转换响应结构。成功的 HEAD 请求、204、205 以及通过 `validateStatus` 接受的 304 响应均返回 `undefined`。需要读取响应头时使用 `responseType: 'response'` 获取原始响应。
 
 | responseType | 成功结果的数据类型（await 后） | 中文含义 |
 | --- | --- | --- |
@@ -104,7 +105,7 @@ try {
 | error.status | `number \| undefined` | HTTP 状态码；网络错误、取消或超时可能没有状态码 |
 | error.data | `unknown` | 服务端错误响应数据 |
 | error.url | `string \| undefined` | 失败的请求地址 |
-| error.code | `string \| undefined` | 如 HTTP_ERROR、NETWORK_ERROR、REQUEST_TIMEOUT、REQUEST_ABORTED |
+| error.code | `string \| undefined` | HTTP_ERROR、PARSE_ERROR、NETWORK_ERROR、REQUEST_TIMEOUT、REQUEST_ABORTED、REQUEST_ERROR（配置或状态校验回调异常） |
 | error.cause | `unknown` | 底层原始错误；未提供时为 `undefined` |
 
 默认只判断 HTTP 请求是否成功；响应 JSON 中的业务状态码由调用方处理。success 在解析成功后调用一次，fail 在最终失败后调用一次。配置 fail 不会吞掉 Promise 拒绝，使用 await 时仍需 catch。
@@ -133,7 +134,7 @@ socket.close()
 
 | 参数 | 说明 | 默认值 / 可选值 |
 | --- | --- | --- |
-| url | WebSocket 地址 | 必填；`ws:` 或 `wss:` |
+| url | 保留 ws 和 wss，http 和 https 分别转换为 ws 和 wss | 必填 |
 | protocols | WebSocket 子协议 | 字符串或字符串数组 |
 | query | URL 查询参数 | — |
 | reconnect | 断线重连 | `false`、`true` 或 `{ enabled, delay, maxDelay, maxAttempts }`；默认 false |
@@ -181,7 +182,7 @@ events.close()
 | params | URL 查询参数 | — |
 | withCredentials | 是否携带凭据 | `true`、`false`；默认 true |
 | parse | 消息解析方式 | `text`、`json`；默认 `text` |
-| events | 需要监听的自定义事件名称数组 | 空数组 |
+| events | 需要监听的自定义事件名称数组，同名事件只绑定一次 | 空数组 |
 | onOpen / onMessage / onError | 连接和消息回调 | — |
 | onParseError | JSON 解析失败回调 | — |
 

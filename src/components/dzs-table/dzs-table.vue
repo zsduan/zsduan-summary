@@ -3,7 +3,7 @@
     <div class="dzs-table__body list-wrop">
       <div class="dzs-table__main">
         <el-table v-if="visibleHeaders.length" ref="tableRef" v-loading="loading" v-bind="nativeTableProps()" :data="tableData" class="dzs-table__native" @selection-change="selectionChanged">
-          <el-table-column v-if="showCheckbox" type="selection" :width="55" :selectable="selectable" v-bind="selectionOption" />
+          <el-table-column v-if="showCheckbox" type="selection" :width="55" v-bind="selectionOption" :selectable="selectable" />
           <table-column v-for="(column, index) in visibleHeaders" :key="columnId(column, index)" :item="column" :slots="slots" />
           <slot />
           <el-table-column v-if="showOperation && (operation.length || slots.button)" v-bind="actionColumn">
@@ -21,7 +21,7 @@
       <table-sider v-if="showSider && tableHeader.length" :columns="tableHeader" :hidden="hiddenColumns" :show-siders="showSiders" :search-key="searchKey" :query="query" :density="density"
         @search="search($event)" @search-key="search(query, $event)" @column="toggleColumn" @density="setDensity" />
     </div>
-    <div v-if="showPage && total > maxSize" class="dzs-table__footer table-footer" :class="footerPosition">
+    <div v-if="showPage && total > Math.min(maxSize, size)" class="dzs-table__footer table-footer" :class="footerPosition">
       <slot name="pagination-before" />
       <el-pagination v-bind="pageOptions" :current-page="page" :page-size="size" :total="total" @update:current-page="changePage" @update:page-size="changeSize" />
       <slot name="pagination-after" />
@@ -36,7 +36,7 @@ import { cssSize } from '../shared/content'
 import { deepClone } from '../../tools/deep-clone'
 import TableColumn from './dzs-table-column.vue'
 import TableSider from './dzs-table-sider.vue'
-import { cellValue, columnId, filterColumns, filterRows, flattenRows, leafColumns } from './helpers'
+import { cellValue, columnId, filterColumns, filterRows, exceedsSearchLimit, hiddenBySelection, leafColumns, walkRows } from './helpers'
 import type { DzsTableChange, DzsTableDensity, DzsTableExpose, DzsTableInstance, DzsTableOperation, DzsTablePageChange, DzsTableProps, DzsTableRow, DzsTableStatus, TableHeader } from './types'
 
 defineOptions({ name: 'DzsTable', inheritAttrs: false })
@@ -59,29 +59,34 @@ const attrs = useAttrs()
 const slots = useSlots()
 const root = ref<HTMLElement>()
 const tableRef = ref<DzsTableInstance>()
-const source = shallowRef<DzsTableRow[]>([])
+const clonedRows = shallowRef<DzsTableRow[]>([])
+const source = computed(() => props.lightweight ? props.list : clonedRows.value)
 const hiddenColumns = ref(new Set<string>())
 const density = ref<DzsTableDensity>('')
 const query = ref('')
 const searchKey = ref('')
 const width = ref(0)
-const page = ref(props.currentPage ?? Number(props.paginationOptions.currentPage ?? props.paginationOptions['current-page'] ?? 1))
-const size = ref(props.pageSize ?? Number(props.paginationOptions.pageSize ?? props.paginationOptions['page-size'] ?? props.maxSize))
+const configuredPage = computed(() => props.currentPage ?? Number(props.paginationOptions.currentPage ?? props.paginationOptions['current-page'] ?? 1))
+const configuredSize = computed(() => props.pageSize ?? Number(props.paginationOptions.pageSize ?? props.paginationOptions['page-size'] ?? props.maxSize))
+const page = ref(configuredPage.value)
+const size = ref(configuredSize.value)
 let observer: ResizeObserver | undefined
 let configuredVisibility = new Map<string, boolean | undefined>()
-watch(() => props.list, rows => { source.value = deepClone(rows) }, { deep: true, immediate: true })
-watch(() => props.currentPage, value => { if (value !== undefined) page.value = value })
-watch(() => props.pageSize ?? props.maxSize, value => { size.value = value })
+watch(() => props.lightweight ? null : props.list, rows => {
+  clonedRows.value = rows ? deepClone(rows) : []
+}, { deep: true, immediate: true })
+watch(configuredPage, value => { page.value = value })
+watch(configuredSize, value => { size.value = value })
 watch(() => props.tableHeader, columns => {
   const next = new Set<string>()
   const visibility = new Map<string, boolean | undefined>()
-  function collect(items: TableHeader[]) {
+  function collect(items: TableHeader[], parent = '') {
     items.forEach((column, index) => {
-      const key = columnId(column, index)
+      const key = columnId(column, index, parent)
       const unchanged = configuredVisibility.has(key) && configuredVisibility.get(key) === column.isShow
       if (unchanged ? hiddenColumns.value.has(key) : column.isShow === false) next.add(key)
       visibility.set(key, column.isShow)
-      if (column.children) collect(column.children)
+      if (column.children) collect(column.children, key + '/')
     })
   }
   collect(columns)
@@ -97,7 +102,7 @@ const treeChildren = computed(() => {
 })
 const tableData = computed(() => filterRows(source.value, searchKey.value, query.value, treeChildren.value))
 const actionColumn = computed(() => ({ label: '操作', width: Math.max(140, props.operation.length * 56 + (slots.button ? 80 : 20)), ...props.operationOption }))
-const pageOptions = computed(() => ({ background: false, layout: width.value > 0 && width.value <= 768 ? 'sizes, total, prev, next' : 'total, sizes, prev, pager, next, jumper', pageSizes: [props.maxSize, props.maxSize * 2, props.maxSize * 4], ...props.paginationOptions }))
+const pageOptions = computed(() => ({ background: false, layout: width.value > 0 && width.value <= 768 ? 'sizes, total, prev, next' : 'total, sizes, prev, pager, next, jumper', pageSizes: [...new Set([size.value, props.maxSize, props.maxSize * 2, props.maxSize * 4])].sort((a, b) => a - b), ...props.paginationOptions }))
 function nativeTableProps(): Record<string, unknown> {
   const result: Record<string, unknown> = { stripe: true, border: props.border, ...props.tableOptions, ...attrs }
   delete result.class; delete result.style
@@ -121,25 +126,43 @@ function onDetails(row: DzsTableRow) { change('details', '详情', row); emit('o
 function onDel(row: DzsTableRow) { change('delete', '删除', row); emit('onDelete', row) }
 function runAction(action: DzsTableOperation, row: DzsTableRow) { if (action === 'edit') onEdit(row); else if (action === 'detail') onDetails(row); else onDel(row) }
 function actionText(action: DzsTableOperation) { return action === 'edit' ? '编辑' : action === 'detail' ? '详情' : '删除' }
-function selectable(row: DzsTableRow) { return row.selectable !== false }
+function selectable(row: DzsTableRow, index: number) {
+  const check = props.selectionOption.selectable
+  return typeof check === 'function' ? Boolean(check(row, index)) : row.selectable !== false
+}
 function selectionChanged(rows: DzsTableRow[]) { emit('selectionChange', rows) }
 function clearSelection() { tableRef.value?.clearSelection() }
 function getSelectionRows(): DzsTableRow[] { return tableRef.value?.getSelectionRows() ?? [] }
 async function setSelection(rows?: DzsTableRow[] | null, selected = true) {
   await nextTick()
   if (!rows) { clearSelection(); return }
-  const data = flattenRows(source.value, treeChildren.value)
-  const original = flattenRows(props.list, treeChildren.value)
   const rowKey = attrs.rowKey ?? attrs['row-key'] ?? props.tableOptions.rowKey ?? props.tableOptions['row-key']
-  const identity = (row: DzsTableRow) => typeof rowKey === 'function' ? rowKey(row) as unknown : cellValue(row, String(rowKey))
+  const identity = (row: DzsTableRow) => {
+    if (!rowKey) return toRaw(row)
+    const key = typeof rowKey === 'function' ? rowKey(row) : cellValue(row, String(rowKey))
+    return key ?? toRaw(row)
+  }
+  const index = new Map<unknown, { row: DzsTableRow; position: number }>()
+  const originals = !props.lightweight && !rowKey ? walkRows(props.list, treeChildren.value) : undefined
+  let position = 0
+  for (const row of walkRows(source.value, treeChildren.value)) {
+    const key = identity(row)
+    const entry = { row, position: position++ }
+    if (!index.has(key)) index.set(key, entry)
+    const original = originals?.next().value
+    if (original) index.set(toRaw(original), entry)
+  }
   for (const row of rows) {
-    const originalIndex = original.findIndex(item => toRaw(item) === toRaw(row))
-    const match = rowKey ? data.find(item => identity(item) === identity(row)) : data.find(item => toRaw(item) === toRaw(row)) ?? data[originalIndex]
-    if (match && (!selected || selectable(match))) tableRef.value?.toggleRowSelection(match, selected)
+    const key = identity(row)
+    const match = index.get(key)
+    if (match && (!selected || selectable(match.row, match.position))) {
+      tableRef.value?.toggleRowSelection(match.row, selected)
+    }
+    index.delete(key)
   }
 }
 function search(value: string, key = searchKey.value): DzsTableRow[] {
-  if (value.trim() && flattenRows(source.value, treeChildren.value).length > 200 && !props.forceSearch) {
+  if (value.trim() && !props.forceSearch && exceedsSearchLimit(source.value, treeChildren.value)) {
     ElMessage.warning('当前数据超过 200 条，已关闭侧栏搜索；需要时可设置 force-search。')
     return tableData.value
   }
@@ -149,13 +172,19 @@ function search(value: string, key = searchKey.value): DzsTableRow[] {
 }
 function toggleColumn(key: string, visible: boolean) {
   const next = new Set(hiddenColumns.value)
-  if (visible) next.delete(key); else next.add(key)
+  if (visible) {
+    next.delete(key)
+    const column = props.tableHeader.find((item, i) => columnId(item, i) === key)
+    if (column?.children && !filterColumns(column.children, next, key + '/').length) {
+      for (const id of hiddenBySelection(column.children, new Set(), key + '/')) next.delete(id)
+    }
+  } else next.add(key)
   hiddenColumns.value = next
   emit('onSiderChange', visibleHeaders.value)
   void nextTick(() => tableRef.value?.doLayout())
 }
 function setVisibleColumns(keys: string[]) {
-  hiddenColumns.value = new Set(props.tableHeader.flatMap((column, index) => keys.includes(columnId(column, index)) ? [] : [columnId(column, index)]))
+  hiddenColumns.value = hiddenBySelection(props.tableHeader, new Set(keys))
   emit('onSiderChange', visibleHeaders.value)
   void nextTick(() => tableRef.value?.doLayout())
 }

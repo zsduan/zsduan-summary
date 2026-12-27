@@ -32,6 +32,25 @@ export function setPath(data: DzsFormData, path: string, value: unknown) {
   }
   current[parts[parts.length - 1]] = cloneValue(value)
 }
+// 只复制编辑路径上的容器。父组件尚未回传上一次修改时，也要保留本地已经变化的分支。
+export function snapshotChange(model: DzsFormData, previous: DzsFormData, path: string): DzsFormData {
+  const parts = pathParts(path)
+  function visit(value: unknown, old: unknown, depth: number): unknown {
+    if (depth === parts.length ||
+        !((isRecord(value) && isRecord(old)) || (Array.isArray(value) && Array.isArray(old)))) {
+      return cloneValue(value)
+    }
+    const copy = (Array.isArray(value) ? value.slice() : { ...value }) as DzsFormData
+    for (const key of Object.keys(copy)) {
+      const before = (old as DzsFormData)[key]
+      const current = copy[key]
+      if (key === parts[depth]) copy[key] = visit(current, before, depth + 1)
+      else copy[key] = sameValue(current, before) ? before : cloneValue(current)
+    }
+    return copy
+  }
+  return visit(model, previous, 0) as DzsFormData
+}
 export function deletePath(data: DzsFormData, path: string) {
   const parts = pathParts(path)
   let current: unknown = data
@@ -75,6 +94,7 @@ export function seedData(source: DzsFormData, items: FormItemConfig[]): DzsFormD
 export function sameValue(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true
   if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime()
+  if (Array.isArray(a) && Array.isArray(b) && a.length !== b.length) return false
   if ((Array.isArray(a) && Array.isArray(b)) || (isRecord(a) && isRecord(b))) {
     const left = Object.keys(a), right = Object.keys(b)
     return left.length === right.length && left.every(key => Object.prototype.hasOwnProperty.call(b, key) && sameValue((a as DzsFormData)[key], (b as DzsFormData)[key]))

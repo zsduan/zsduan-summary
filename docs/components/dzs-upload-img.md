@@ -82,8 +82,8 @@ const upload: ImageUploadHandler = (file, success, error) => {
 | model-value | 默认 v-model | `DzsUploadValue` | `undefined` | — |
 | action | 上传地址 | `string` | `'#'` | — |
 | limit | 最多文件数 | `number` | `1` | — |
-| max-size | 最大文件大小：图片单位 MB；附件单位字节 | `number` | `3` | — |
-| auto-upload | 自动上传；自定义上传时由回调接管 | `boolean` | `true` | — |
+| max-size | 单个文件大小上限，单位 MB | `number` | `3` | — |
+| auto-upload | 关闭后须调用 submit()，自定义上传也遵循此设置 | `boolean` | `true` | — |
 | disabled | 禁用组件 | `boolean` | `false` | — |
 | status | 状态；details 表示详情 | `string` | `'add'` | — |
 | upload-fun | 自定义上传函数 (file, success, error) | `UploadHandler` | `undefined` | — |
@@ -91,10 +91,9 @@ const upload: ImageUploadHandler = (file, success, error) => {
 | data | 额外上传表单数据 | `Record<string, string \| number \| boolean \| Blob>` | `{}` | — |
 | name | 上传文件字段名 | `string` | `'file'` | — |
 | with-credentials | 上传时携带凭据 | `boolean` | `false` | — |
-| multiple | 允许多选 | `boolean` | `undefined` | — |
+| multiple | 允许多选，未传时随 limit > 1 开启 | `boolean` | `undefined` | — |
 | img-width | 缩略图宽度 | `string \| number` | `'80px'` | — |
 | img-height | 缩略图高度 | `string \| number` | `'80px'` | — |
-| max-size | 最大文件大小：图片单位 MB；附件单位字节 | `number` | `3` | — |
 | img-type | 允许的图片 MIME 或扩展名，逗号分隔 | `string` | `'image/jpeg,image/png,image/gif'` | — |
 
 `undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
@@ -105,7 +104,8 @@ const upload: ImageUploadHandler = (file, success, error) => {
 | --- | --- | --- | --- |
 | update:modelValue | 同步对应 v-model | `files: DzsUploadImage[]` | `void` |
 | change | 内容或状态变化 | `files: DzsUploadImage[]` | `void` |
-| upload-success | 当前图片对象、服务端响应（本地模式无响应） | `file: DzsUploadImage, response?: unknown` | `void` |
+| select | 通过校验并选中文件时触发 | `file: DzsUploadImage` | `void` |
+| upload-success | 上传成功后触发一次，单纯选择文件不会触发 | `file: DzsUploadImage, response?: unknown` | `void` |
 | upload-remove | 剩余数组、被删除的图片对象 | `files: DzsUploadImage[], removed: DzsUploadImage` | `void` |
 | preview | 正在预览的图片对象 | `file: DzsUploadImage` | `void` |
 | exceed | 本次选择的 File 数组、当前图片数组 | `selected: File[], files: DzsUploadImage[]` | `void` |

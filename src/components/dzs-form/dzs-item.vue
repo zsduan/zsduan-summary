@@ -21,6 +21,7 @@
 import { computed } from 'vue'
 import { controls, optionControls } from './controls'
 import { sameValue } from './path'
+import { isPasswordField } from './tool'
 import type { DzsFormData, FormItemConfig } from './types'
 
 defineOptions({ name: 'DzsFormControl' })
@@ -38,7 +39,7 @@ const controlProps = computed(() => {
   delete native.tips; delete native.isSlot
   const selection = ['select', 'date', 'time', 'timeSelect', 'uploadImg', 'uploadFile'].includes(type.value)
   const result: Record<string, unknown> = { placeholder: `${selection ? '请选择' : '请输入'}${props.item.label || ''}`, ...native, disabled: props.disabled || Boolean(native.disabled) }
-  if (type.value === 'textarea') result.type = 'textarea'
+  if (type.value === 'textarea' || type.value === 'password') result.type = type.value
   if (type.value === 'uploadImg' || type.value === 'uploadFile') { result.status = props.details ? 'details' : native.status || 'add'; result.isPhone = props.mobile }
   if (type.value === 'editor') {
     result.showSave = false
@@ -56,6 +57,7 @@ function optionLabel(value: unknown): string {
   return String(option?.label ?? value ?? '—')
 }
 const detailText = computed(() => {
+  if (isPasswordField(props.item)) return props.value ? '••••••' : '—'
   if (props.item.formatter) return props.item.formatter(props.value, props.model, props.item)
   const value = props.value
   if (value == null || value === '') return '—'

@@ -1,18 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { mount } from '@vue/test-utils'
 import type { Editor, RawEditorOptions } from 'tinymce'
 import { DzsEditor } from '../src/components/dzs-editor'
 
-const runtime = vi.hoisted(() => ({ init: vi.fn() }))
-vi.mock('../src/components/dzs-editor/runtime', async importOriginal => ({
-  ...await importOriginal<typeof import('../src/components/dzs-editor/runtime')>(),
-  loadTinyMCE: async () => ({ init: runtime.init }),
-}))
+import * as engine from '../src/components/dzs-editor/runtime'
 
+const runtime = { init: vi.fn() }
 const wrappers: Array<{ unmount(): void }> = []
 afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()); vi.clearAllMocks() })
 
 function setupEngine() {
+  vi.spyOn(engine, 'loadTinyMCE').mockResolvedValue(runtime as unknown as Awaited<ReturnType<typeof engine.loadTinyMCE>>)
   const editors: Array<{ content: string; remove: ReturnType<typeof vi.fn> }> = []
   runtime.init.mockImplementation(async (settings: RawEditorOptions) => {
     const handlers = new Map<string, () => void>()
@@ -39,7 +37,7 @@ describe('富文本暗色模式', () => {
     const light = mount(DzsEditor)
     const dark = mount(DzsEditor, { props: { dark: true } })
     wrappers.push(light, dark)
-    await flushPromises()
+    await vi.dynamicImportSettled()
     const [lightSettings, darkSettings] = runtime.init.mock.calls.map(([settings]) => settings as RawEditorOptions)
     expect(lightSettings.theme).toBeUndefined()
     expect(darkSettings.theme).toBe('dzs-silver-dark')
@@ -54,14 +52,14 @@ describe('富文本暗色模式', () => {
     const editors = setupEngine()
     const wrapper = mount(DzsEditor, { props: { modelValue: '<p>初始内容</p>', autoSave: false } })
     wrappers.push(wrapper)
-    await flushPromises()
+    await vi.dynamicImportSettled()
     editors[0].content = '<p>尚未保存的新内容</p>'
     await wrapper.setProps({ dark: true })
-    await flushPromises()
+    await vi.dynamicImportSettled()
     expect(editors[0].remove).toHaveBeenCalledOnce()
     expect(editors[1].content).toBe('<p>尚未保存的新内容</p>')
     await wrapper.setProps({ dark: false })
-    await flushPromises()
+    await vi.dynamicImportSettled()
     expect(editors[2].content).toBe('<p>尚未保存的新内容</p>')
     expect(wrapper.emitted('save')).toBeUndefined()
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
@@ -73,7 +71,7 @@ describe('富文本暗色模式', () => {
       skin: 'external', theme: 'external', content_css: '/external.css', content_style: 'p{line-height:2}',
     } } })
     wrappers.push(wrapper)
-    await flushPromises()
+    await vi.dynamicImportSettled()
     const settings = runtime.init.mock.calls[0][0] as RawEditorOptions
     expect(settings.theme).toBe('dzs-silver-dark')
     expect(settings.skin).toBe(false)

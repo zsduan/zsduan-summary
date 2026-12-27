@@ -1,7 +1,13 @@
 import * as XLSX from 'xlsx'
+import { parseWorkbook } from './internal/excel-reader'
+import { runTask } from './internal/worker'
+
+export type ExcelReadFormat = 'data' | 'jsonData' | 'html' | 'csv' | 'cvs' | 'formulae' | 'TextUtf16'
 
 export interface ExcelReadOptions {
   file: File | Blob | ArrayBuffer | string
+  formats?: readonly ExcelReadFormat[]
+  worker?: boolean
   tableConfig?: Record<string, string>
   success?: (result: ExcelResult) => void
   fail?: (error: Error) => void
@@ -20,48 +26,51 @@ export interface ExcelResult {
 }
 export type ExcelExportFormat = 'csv' | 'xls' | 'xlsx'
 
-async function readBytes(file: ExcelReadOptions['file']): Promise<{ bytes: ArrayBuffer; name: string }> {
-  if (typeof file === 'string') {
-    const response = await fetch(file)
-    if (!response.ok) throw new Error(`读取文件失败（${response.status}）`)
-    return { bytes: await response.arrayBuffer(), name: file.split('/').pop() || 'file.xlsx' }
-  }
-  if (file instanceof ArrayBuffer) return { bytes: file, name: 'file.xlsx' }
-  return { bytes: await file.arrayBuffer(), name: file instanceof File ? file.name : 'file.xlsx' }
-}
-
-/** 读取 xls/xlsx，返回各工作表 JSON、HTML、CSV 和公式。 */
+/** 未提供 formats 时保留全部格式；指定格式后，其他字段保留空对象。 */
 export async function readExcel(options: ExcelReadOptions): Promise<ExcelResult> {
+  let result: ExcelResult
   try {
-    const source = await readBytes(options.file)
-    const workbook = XLSX.read(source.bytes, { type: 'array' })
-    const result: ExcelResult = { code: 200, msg: 'success', xlsxname: source.name, sheet_name: workbook.SheetNames, data: {}, jsonData: {}, html: {}, cvs: {}, formulae: {}, TextUtf16: {} }
-    for (const name of workbook.SheetNames) {
-      const sheet = workbook.Sheets[name]
-      result.data[name] = XLSX.utils.sheet_to_json(sheet)
-      result.cvs[name] = XLSX.utils.sheet_to_csv(sheet)
-      result.formulae[name] = XLSX.utils.sheet_to_formulae(sheet)
-      result.TextUtf16[name] = XLSX.utils.sheet_to_txt(sheet)
-      const style = options.tableConfig ?? {}
-      result.html[name] = `${XLSX.utils.sheet_to_html(sheet)}<style>table{border-collapse:collapse}td{border:${style.border ?? '1px solid #ccc'};padding:${style.padding ?? '5px'}}</style>`
-      result.jsonData[name] = []
+    let source = options.file
+    let name = 'file.xlsx'
+    if (typeof source === 'string') {
+      const response = await fetch(source)
+      if (!response.ok) throw new Error(`读取文件失败（${response.status}）`)
+      name = source.split(/[?#]/)[0].split('/').pop() || name
+      source = await response.blob()
+    } else if (typeof File !== 'undefined' && source instanceof File) {
+      name = source.name
     }
-    options.success?.(result)
-    return result
+    const size = source instanceof ArrayBuffer ? source.byteLength : source.size
+    const { formats, tableConfig } = options
+    result = await runTask(
+      size,
+      options.worker,
+      () => import('./internal/excel.worker?worker&inline'),
+      { source, name, formats, tableConfig },
+      parseWorkbook,
+    )
   } catch (error) {
     const reason = error instanceof Error ? error : new Error(String(error))
     options.fail?.(reason)
     throw reason
   }
+  options.success?.(result)
+  return result
 }
 
-
 /** 将读取结果中的工作表数据导出为 CSV、XLS 或 XLSX 并触发浏览器下载。 */
-export function exportExcel(result: ExcelResult, format: ExcelExportFormat = 'xlsx', fileName = result.xlsxname.replace(/\.[^.]+$/, '') || 'export') : void {
+export function exportExcel(
+  result: ExcelResult,
+  format: ExcelExportFormat = 'xlsx',
+  fileName = result.xlsxname.replace(/\.[^.]+$/, '') || 'export',
+): void {
   const workbook = XLSX.utils.book_new()
   const names = result.sheet_name.length ? result.sheet_name : Object.keys(result.data)
   for (const name of names) {
-    const sheet = XLSX.utils.json_to_sheet(result.data[name] ?? [])
+    const rows = result.data[name]
+    const matrix = result.jsonData[name]
+    if (!rows && !matrix) throw new Error('导出需要读取 data 或 jsonData 格式')
+    const sheet = rows ? XLSX.utils.json_to_sheet(rows) : XLSX.utils.aoa_to_sheet(matrix)
     XLSX.utils.book_append_sheet(workbook, sheet, name.slice(0, 31) || 'Sheet1')
   }
   const bookType = format === 'csv' ? 'csv' : format

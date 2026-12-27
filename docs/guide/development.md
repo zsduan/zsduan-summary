@@ -10,11 +10,16 @@
 git clone https://github.com/zsduan/zsduan-summary.git
 cd zsduan-summary
 pnpm install
-pnpm dev       # playground，http://127.0.0.1:5173
 pnpm dev:doc   # 文档站，http://127.0.0.1:5174
 ```
 
 开发环境直接引用 src 源码，修改组件后，相关文档示例会同步更新。
+
+## 新增组件与校验
+
+在 `scripts/components.ts` 登记组件目录和文档标题，添加组件入口、同名 SCSS 与 Markdown 文档后运行 `pnpm generate`。它会同步导出、全局类型、安装列表、样式和包子路径，文档导航直接读取同一份清单。
+
+运行 `pnpm check:generated` 检查清单同步情况，`pnpm lint` 检查代码，`pnpm format` 批量格式化源码。提交前运行 `pnpm verify`，覆盖类型、测试、组件库与文档构建、安装包和 Vue 3.3 兼容性。
 
 ## 本地整体复制验证
 

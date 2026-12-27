@@ -1,7 +1,7 @@
 {
   "name": "dzs-ui",
   "private": true,
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "基于 Vue 3 的组件库与工具函数，支持 Element Plus 主题同步",
   "type": "module",
   "license": "MIT",
@@ -71,6 +71,15 @@
       "import": "./dist/dist/components/*/index.mjs",
       "require": "./dist/dist/components/*/index.cjs"
     },
+    "./dist/style.css": "./dist/dist/style.css",
+    "./dist/style.scss": "./dist/dist/style.scss",
+    "./theme-chalk/*.css": "./dist/dist/theme-chalk/*.css",
+    "./styles/*": "./dist/dist/styles/*",
+    "./theme": {
+      "sass": "./dist/dist/style.scss",
+      "default": "./dist/dist/style.css"
+    },
+    "./package.json": "./package.json",
     "./dzs-button": {
       "types": "./dist/dist/components/dzs-button/index.d.ts",
       "import": "./dist/dist/components/dzs-button/index.mjs",
@@ -91,15 +100,6 @@
       "import": "./dist/dist/components/dzs-upload-img/index.mjs",
       "require": "./dist/dist/components/dzs-upload-img/index.cjs"
     },
-    "./dist/style.css": "./dist/dist/style.css",
-    "./dist/style.scss": "./dist/dist/style.scss",
-    "./theme-chalk/*.css": "./dist/dist/theme-chalk/*.css",
-    "./styles/*": "./dist/dist/styles/*",
-    "./theme": {
-      "sass": "./dist/dist/style.scss",
-      "default": "./dist/dist/style.css"
-    },
-    "./package.json": "./package.json",
     "./dzs-upload-file": {
       "types": "./dist/dist/components/dzs-upload-file/index.d.ts",
       "import": "./dist/dist/components/dzs-upload-file/index.mjs",
@@ -114,6 +114,11 @@
       "types": "./dist/dist/components/dzs-dialog/index.d.ts",
       "import": "./dist/dist/components/dzs-dialog/index.mjs",
       "require": "./dist/dist/components/dzs-dialog/index.cjs"
+    },
+    "./dzs-form": {
+      "types": "./dist/dist/components/dzs-form/index.d.ts",
+      "import": "./dist/dist/components/dzs-form/index.mjs",
+      "require": "./dist/dist/components/dzs-form/index.cjs"
     },
     "./dzs-table": {
       "types": "./dist/dist/components/dzs-table/index.d.ts",
@@ -164,46 +169,48 @@
       "types": "./dist/dist/components/dzs-slide-verification/index.d.ts",
       "import": "./dist/dist/components/dzs-slide-verification/index.mjs",
       "require": "./dist/dist/components/dzs-slide-verification/index.cjs"
-    },
-    "./dzs-form": {
-      "types": "./dist/dist/components/dzs-form/index.d.ts",
-      "import": "./dist/dist/components/dzs-form/index.mjs",
-      "require": "./dist/dist/components/dzs-form/index.cjs"
     }
   },
   "files": [
     "dist",
-    "README_ZH.md"
+    "README_ZH.md",
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": [
     "**/*.css",
-    "**/*.scss"
+    "**/*.scss",
+    "**/vendor/tinymce/**/*.mjs",
+    "**/vendor/tinymce/**/*.cjs"
   ],
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "dev": "vite --config vite.playground.config.ts --host 127.0.0.1",
     "build": "pnpm build:lib",
-    "build:lib": "vue-tsc --noEmit -p tsconfig.lib.json && tsx scripts/clean-lib.ts && vite build && tsx scripts/build-styles.ts",
+    "build:lib": "tsx scripts/build-types.ts && vite build && tsx scripts/build-styles.ts",
     "typecheck": "vue-tsc --noEmit && vue-tsc --noEmit -p tsconfig.demo.json",
     "test": "vitest run",
-    "verify": "pnpm typecheck && pnpm test && pnpm build:lib && pnpm verify:package && pnpm build:play && pnpm build:doc && pnpm verify:install && pnpm verify:vue33",
-    "verify:package": "tsx scripts/verify-package.ts",
+    "verify": "pnpm check:generated && pnpm lint && pnpm typecheck && pnpm test && pnpm build:lib && pnpm verify:package && pnpm build:doc && pnpm verify:install && pnpm verify:vue33",
+    "verify:package": "tsx scripts/verify-package.ts && tsx scripts/verify-workers.ts",
     "verify:install": "tsx scripts/verify-install.ts",
     "verify:vue33": "tsx scripts/verify-vue33.ts",
-    "build:play": "vite build --config vite.playground.config.ts",
     "dev:doc": "vitepress dev docs --host 127.0.0.1",
     "build:doc": "tsx scripts/build-docs.ts",
     "preview:doc": "vitepress preview docs --host 127.0.0.1",
-    "pack:check": "tsx scripts/pack-check.ts"
+    "pack:check": "tsx scripts/pack-check.ts",
+    "generate": "tsx scripts/generate.ts",
+    "check:generated": "tsx scripts/generate.ts --check",
+    "lint": "eslint src scripts tests docs/demos docs/.vitepress --max-warnings 0",
+    "format": "prettier --write \"src/**/*.{ts,vue}\" \"scripts/*.ts\" \"tests/*.ts\" \"docs/demos/*.{ts,vue}\""
   },
   "peerDependencies": {
     "element-plus": "^2.5.0",
     "vue": "^3.3.0"
   },
   "devDependencies": {
+    "@microsoft/signalr": "^11.0.0",
     "@types/crypto-js": "^4.2.2",
     "@types/node": "^22.10.0",
     "@types/qrcode": "^1.5.6",
@@ -212,32 +219,32 @@
     "@vue/compiler-sfc-compat": "npm:@vue/compiler-sfc@3.3.0",
     "@vue/runtime-dom-compat": "npm:@vue/runtime-dom@3.3.0",
     "@vue/test-utils": "^2.4.6",
+    "crypto-js": "^4.2.0",
     "element-plus": "^2.9.0",
     "element-plus-compat": "npm:element-plus@2.5.6",
     "esbuild": "0.21.5",
+    "eslint": "9.39.1",
+    "eslint-plugin-vue": "10.6.2",
     "happy-dom": "^15.11.7",
     "highlight.js": "11.11.1",
+    "mammoth": "1.8.0",
     "mavon-editor": "3.0.2",
+    "prettier": "3.7.4",
+    "qrcode": "^1.5.4",
     "sass": "^1.83.0",
+    "spark-md5": "^3.0.2",
     "tinymce": "7.3.0",
     "tsx": "^4.19.2",
     "typescript": "~5.6.3",
+    "typescript-eslint": "8.48.1",
     "unplugin-vue-components": "^0.27.5",
     "vite": "^5.4.21",
-    "vite-plugin-dts": "^3.9.1",
     "vite-plugin-static-copy": "^1.0.6",
     "vitepress": "^1.6.4",
     "vitest": "^2.1.9",
     "vue": "^3.5.13",
+    "vue-eslint-parser": "10.2.0",
     "vue-tsc": "~2.2.0",
     "xlsx": "^0.18.5"
-  },
-  "dependencies": {
-    "@microsoft/signalr": "^11.0.0",
-    "crypto-js": "^4.2.0",
-    "mammoth": "1.8.0",
-    "pptx-preview": "1.0.7",
-    "qrcode": "^1.5.4",
-    "spark-md5": "^3.0.2"
   }
 }

@@ -26,6 +26,8 @@ export interface TableHeader<T extends DzsTableRow = DzsTableRow> {
 export interface DzsTableProps {
   tableHeader?: TableHeader[]
   list?: DzsTableRow[]
+  /** 直接使用传入的行，数据变化时请替换 list 引用。 */
+  lightweight?: boolean
   operation?: DzsTableOperation[]
   operationOption?: Record<string, unknown>
   tableOptions?: Record<string, unknown>

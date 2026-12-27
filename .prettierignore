@@ -1,0 +1,12 @@
+node_modules
+dist
+.verify
+.artifacts
+src/styles/vendor
+src/components/dzs-editor/zh-cn.ts
+src/components/index.ts
+src/install-components.ts
+src/types/global.ts
+src/styles/components.scss
+docs/.vitepress/cache
+docs/.vitepress/.temp

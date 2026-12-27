@@ -38,7 +38,8 @@ const merged = await fileSliceMerge({
 | file | `File`、`FileList` 或 `Blob[]` | 必填 |
 | type | 操作类型 | `slice`、`merge`；默认 `slice` |
 | md5 | 是否计算整体和分片 MD5 | `true`、`false`；默认 false |
-| chunkSize | 每片大小，单位字节 | 5 MiB |
+| worker | 在 Web Worker 计算摘要，不支持时回退到主线程 | 文件达到 5 MiB 时自动启用 |
+| chunkSize | 每片大小，单位字节，须为正整数 | 5 MiB |
 | fileName | 合并后的文件名 | 从第一个分片名推断 |
 | sort | 合并前按文件名末尾的分片序号排序 | `true`、`false`；默认 true |
 | success / fail | 成功或失败回调 | — |
@@ -50,7 +51,7 @@ const merged = await fileSliceMerge({
 | `slice` | `Promise<SliceResult>` | 成功时兑现为下方切片结果对象，success 接收同一对象 |
 | `merge` | `Promise<MergeResult>` | 成功时兑现为下方合并结果对象，success 接收同一对象 |
 
-两种操作均为异步操作，需要 `await` 取得结果；实际函数签名为 `Promise<SliceResult \| MergeResult>`，失败时 Promise 拒绝。
+两种操作均为异步操作，需要 `await` 取得结果；实际函数签名为 `Promise<SliceResult \| MergeResult>`，失败时先调用一次 `fail(error)`，再以同一个错误拒绝 Promise。启用 MD5 时在读取每个分片的同时累积整体摘要，避免再次读取完整文件。
 
 ### 切片返回字段
 

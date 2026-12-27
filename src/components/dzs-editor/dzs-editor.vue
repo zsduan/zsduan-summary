@@ -17,7 +17,6 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Editor, RawEditorOptions } from 'tinymce'
 import { cssSize } from '../shared/content'
-import { builtinPlugins, defaultToolbar, darkEditorContentStyle, editorContentStyle, imageDataUrl, loadTinyMCE } from './runtime'
 import type { DzsEditorExpose, DzsEditorProps } from './types'
 
 defineOptions({ name: 'DzsEditor' })
@@ -98,6 +97,8 @@ async function initEditor() {
   if (instance) content.value = instance.getContent()
   instance?.remove(); instance = undefined
   try {
+    const { builtinPlugins, defaultToolbar, darkEditorContentStyle, editorContentStyle, imageDataUrl, loadTinyMCE } = await import('./runtime')
+    if (!mounted || current !== generation) return
     const engine = await loadTinyMCE()
     if (!mounted || current !== generation || !target.value) return
     const options = props.options

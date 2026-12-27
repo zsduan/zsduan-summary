@@ -29,7 +29,6 @@ describe('迁移表格', () => {
     expect(wrapper.emitted('change')?.[0][0]).toMatchObject({ status: 'details', data: { id: 1 } })
     expect(wrapper.emitted('change')).toHaveLength(1)
     expect(typeof wrapper.vm.getTableMethods()?.doLayout).toBe('function')
-    expect(typeof wrapper.vm.getTableMethods()?.doLayout).toBe('function')
   })
   it('render 保留闭包并响应列表更新；支持插槽和自定义表头', async () => {
     const clicked = vi.fn()
@@ -59,6 +58,19 @@ describe('迁移表格', () => {
     await wrapper.vm.setSelection()
     expect(wrapper.vm.getSelectionRows()).toHaveLength(0)
   })
+  it('批量选择使用复选列的 selectable 和当前行索引，允许取消禁选行', async () => {
+    const rows = [{ id: 1, name: 'a' }, { id: 2, name: 'b' }]
+    const wrapper = table({
+      list: rows, showCheckbox: true, tableOptions: { rowKey: 'id' },
+      selectionOption: { selectable: (_row: DzsTableRow, index: number) => index === 1 },
+    })
+    await flushPromises()
+    await wrapper.vm.setSelection([rows[1], rows[0], rows[1]])
+    expect(wrapper.vm.getSelectionRows()).toEqual([rows[1]])
+    await wrapper.setProps({ selectionOption: { selectable: () => false } })
+    await wrapper.vm.setSelection(rows, false)
+    expect(wrapper.vm.getSelectionRows()).toEqual([])
+  })
   it('搜索使用最新数据、字面匹配且不改变原列表；清空始终恢复全部数据', async () => {
     const rows = [{ id: 1, profile: { city: 'Hangzhou [A]' }, amount: 0 }, { id: 2, profile: { city: '上海' }, amount: 2 }]
     const wrapper = table({ tableHeader: [{ key: 'profile.city', label: '城市' }], list: rows })
@@ -82,6 +94,36 @@ describe('迁移表格', () => {
     await flushPromises()
     expect(wrapper.find('thead').text()).toContain('用户信息')
     expect(wrapper.find('tbody').text()).toContain('张三')
+  })
+  it('选择单个子列保留祖先，选择父列恢复整组', async () => {
+    const wrapper = table({ tableHeader: [{ key: 'group', label: '组', children: [
+      { label: '子组', children: [{ key: 'name', label: '姓名' }, { key: 'id', label: '编号' }] },
+    ] }] })
+    wrapper.vm.setVisibleColumns(['name'])
+    await flushPromises()
+    expect(wrapper.get('thead').text()).toContain('子组')
+    expect(wrapper.get('thead').text()).toContain('姓名')
+    expect(wrapper.get('thead').text()).not.toContain('编号')
+    wrapper.vm.setVisibleColumns(['group'])
+    await flushPromises()
+    expect(wrapper.get('thead').text()).toContain('编号')
+  })
+  it('实际每页五条时八条记录也可分页，支持动态配置', async () => {
+    const wrapper = table({ total: 8, pageSize: 5 })
+    expect(wrapper.getComponent(ElPagination).props('pageSize')).toBe(5)
+    await wrapper.setProps({ pageSize: undefined, paginationOptions: { pageSize: 4 } })
+    expect(wrapper.getComponent(ElPagination).props('pageSize')).toBe(4)
+    await wrapper.setProps({ total: 4 })
+    expect(wrapper.findComponent(ElPagination).exists()).toBe(false)
+  })
+  it('轻量模式复用行，可切回默认副本模式和按原行选择', async () => {
+    const rows = [{ name: 'a' }, { name: 'b' }]
+    const wrapper = table({ lightweight: true, list: rows, showCheckbox: true })
+    expect(wrapper.vm.search('')[0]).toBe(rows[0])
+    await wrapper.setProps({ lightweight: false })
+    expect(wrapper.vm.search('')[0]).not.toBe(rows[0])
+    await wrapper.vm.setSelection([rows[1], rows[1]])
+    expect(wrapper.vm.getSelectionRows()).toEqual([rows[1]])
   })
   it('分页仅发出一次回调，保留 admin 与旧版事件，不自动截取数据', async () => {
     const wrapper = table({ total: 99 })

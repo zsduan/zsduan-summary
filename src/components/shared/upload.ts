@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { ElMessage, genFileId } from 'element-plus'
 import type { UploadFile, UploadInstance, UploadProps, UploadRawFile } from 'element-plus'
 
@@ -31,6 +31,7 @@ export interface UploadCommonProps {
 }
 export interface UploadEvents {
   (event: 'update:modelValue' | 'change', files: DzsUploadItem[]): void
+  (event: 'select', file: DzsUploadItem): void
   (event: 'upload-success', file: DzsUploadItem, response?: unknown): void
   (event: 'upload-remove', files: DzsUploadItem[], removed: DzsUploadItem): void
   (event: 'error', error: Error, file?: DzsUploadItem): void
@@ -44,6 +45,7 @@ export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'u
   const readonly = computed(() => props.disabled || props.status === 'details')
   const autoUpload = computed(() => props.autoUpload && !props.uploadFun)
   const ownedUrls = new Set<string>()
+  const rejectedUploads = new WeakSet<UploadRawFile>()
   let alive = true
   function publish() {
     const result = fileList.value.map(file => ({ ...file }))
@@ -57,7 +59,10 @@ export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'u
   }
   function beforeUpload(raw: UploadRawFile) {
     const error = validate(raw)
-    if (error) report(error)
+    if (error) {
+      rejectedUploads.add(raw)
+      report(error, fileList.value.find(item => item.uid === raw.uid))
+    }
     return !error
   }
   function normalize(value: DzsUploadValue | undefined): DzsUploadItem[] {
@@ -109,16 +114,29 @@ export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'u
     if (file.status !== 'ready' || !file.raw) return
     fileList.value = list as DzsUploadItem[]
     const error = validate(file.raw)
-    if (error) { void uploadRef.value?.handleRemove(file); report(error, file); return }
+    if (error) {
+      const raw = file.raw
+      // Element Plus 各版本触发 onChange 和 beforeUpload 的先后不同。
+      // 自动上传被 beforeUpload 拒绝后，原生组件已负责移除文件。
+      const rejectSelection = () => {
+        if (!alive || rejectedUploads.delete(raw)) return
+        void uploadRef.value?.handleRemove(file)
+        report(error, file)
+      }
+      if (autoUpload.value) void nextTick(rejectSelection)
+      else rejectSelection()
+      return
+    }
     if (!file.url) { file.url = URL.createObjectURL(file.raw); ownedUrls.add(file.url) }
-    Object.assign(file, { fromItem: kind, file: file.raw, data: file.raw, fileIndex: list.length - 1 })
-    if (props.uploadFun) {
+    const fileIndex = list.findIndex(item => item.uid === file.uid)
+    Object.assign(file, { fromItem: kind, file: file.raw, data: file.raw, fileIndex })
+    emit('select', { ...file })
+    if (props.uploadFun && props.autoUpload) {
       file.status = 'uploading'
       publish()
       customUpload(file as DzsUploadItem)
     } else {
       publish()
-      if (!props.autoUpload) emit('upload-success', file as DzsUploadItem)
     }
   }
   const handleRemove: UploadProps['onRemove'] = (file, list) => {

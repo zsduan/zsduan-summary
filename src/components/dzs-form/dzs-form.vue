@@ -43,15 +43,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, useAttrs, watch } from 'vue'
 import { ElMessage, ElMessageBox, vLoading } from 'element-plus'
 import type { FormInstance, FormItemRule, FormRules } from 'element-plus'
 import { DzsButton } from '../dzs-button'
 import { cssSize } from '../shared/content'
 import FormControl from './dzs-item.vue'
 import FormClipboard from './dzs-form-data-copy-and-paste.vue'
-import { cloneValue, deletePath, getPath, isRecord, itemHidden, mergeData, sameValue, seedData, setPath } from './path'
-import { copyToClipboard, readClipboard, saveClipboard, simpleHash } from './tool'
+import { cloneValue, deletePath, getPath, isRecord, itemHidden, mergeData, pathParts, sameValue, seedData, setPath, snapshotChange } from './path'
+import { clearClipboard, copyToClipboard, isCopyable, readClipboard, removeLegacyClipboard, saveClipboard, simpleHash } from './tool'
 import type { DzsFormChange, DzsFormData, DzsFormExpose, DzsFormFailure, DzsFormProps, DzsFormSubmitEvent, FormItemConfig } from './types'
 
 defineOptions({ name: 'DzsForm', inheritAttrs: false })
@@ -112,17 +112,17 @@ function nativeFormProps(): Record<string, unknown> {
   delete native.class; delete native.style
   return native
 }
-function publish() {
-  const data = cloneValue(model.value)
+function publish(path?: string) {
+  const data = path && props.modelValue
+    ? snapshotChange(toRaw(model.value), toRaw(props.modelValue), path)
+    : cloneValue(model.value)
   emit('update:modelValue', data)
 }
 function getFieldValue(path: string) { return getPath(model.value, path) }
 function setFieldValue(path: string, value: unknown) {
   if (sameValue(getPath(model.value, path), value)) return
-  const next = cloneValue(model.value)
-  setPath(next, path, value)
-  model.value = next
-  publish()
+  setPath(model.value, path, value)
+  publish(path)
   emit('change', { key: path, value: cloneValue(value) })
 }
 function slotScope(item: FormItemConfig) { return { item, model: model.value, value: item.key ? getFieldValue(item.key) : undefined, setValue: (value: unknown) => { if (item.key) setFieldValue(item.key, value) } } }
@@ -177,15 +177,34 @@ async function onCancel<T extends DzsFormData = DzsFormData>(sendEvent = true, o
 }
 async function onReset() { await clearForm(); const data = getFormData(); emit('reset', data); return data }
 const signature = computed(() => simpleHash(JSON.stringify(Object.fromEntries(items.value.filter(item => item.key && item.type !== 'divider').map(item => [item.key!, ''])))))
+// 父对象和子字段可以同时配置，复制和粘贴都必须保护被排除的子路径。
+const clipboardFields = computed(() => {
+  const allowed = new Set<string>()
+  const blocked = new Set<string>()
+  const visible = new Set(visibleItems.value)
+  const hidden = new Set<string>()
+  for (const item of items.value) {
+    if (!item.key || item.type === 'divider') continue
+    const key = pathParts(item.key).join('.')
+    if (!isCopyable(item)) blocked.add(key)
+    else if (visible.has(item)) allowed.add(key)
+    else hidden.add(key)
+  }
+  for (const key of hidden) if (!allowed.has(key)) blocked.add(key)
+  for (const key of blocked) allowed.delete(key)
+  return { allowed, blocked }
+})
 async function copyData() {
   try {
     const snapshot: DzsFormData = {}
-    for (const item of visibleItems.value) if (item.key && !item.isNull && item.type !== 'divider') setPath(snapshot, item.key, getFieldValue(item.key))
+    const { allowed, blocked } = clipboardFields.value
+    for (const key of allowed) setPath(snapshot, key, getFieldValue(key))
+    for (const key of blocked) deletePath(snapshot, key)
     const json = JSON.stringify(snapshot, (_, value: unknown) => (typeof Blob !== 'undefined' && value instanceof Blob) ? undefined : value)
     const data = JSON.parse(json) as DzsFormData
-    saveClipboard({ simple: signature.value, formData: data })
-    const written = await copyToClipboard(json)
-    emit('copy', data)
+    saveClipboard({ simple: signature.value, formData: data }, props.clipboardStorage, props.clipboardTtl)
+    const written = props.copyToSystemClipboard && await copyToClipboard(json)
+    emit('copy', cloneValue(data))
     ElMessage.success(written ? '表单数据已复制' : '已保存到本页，可使用“粘贴表单数据”')
     return true
   } catch (cause) { ElMessage.error(cause instanceof Error ? cause.message : '复制失败'); return false }
@@ -193,16 +212,24 @@ async function copyData() {
 async function pasteData() {
   if (details.value || formDisabled.value) return false
   try {
-    const saved = readClipboard()
+    const saved = readClipboard(props.clipboardStorage)
     if (!saved) throw new Error('没有复制的内容')
     if (saved.simple !== signature.value || !isRecord(saved.formData)) throw new Error('复制的内容和当前表单不一致')
     try { await ElMessageBox.confirm('是否覆盖当前表单内容？', '提示', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' }) } catch { return false }
+    if (disposed || details.value || formDisabled.value) return false
+    if (saved.simple !== signature.value || !sameValue(saved, readClipboard(props.clipboardStorage))) {
+      throw new Error('复制的内容已失效或发生变化，请重新粘贴')
+    }
     const next = getFormData()
-    for (const item of visibleItems.value) {
-      if (item.key && !item.isNull && item.type !== 'divider') {
-        const value = getPath(saved.formData, item.key)
-        if (value !== undefined) setPath(next, item.key, value)
-      }
+    const { allowed, blocked } = clipboardFields.value
+    for (const key of allowed) {
+      const value = getPath(saved.formData, key)
+      if (value !== undefined) setPath(next, key, value)
+    }
+    for (const key of blocked) {
+      const previous = getFieldValue(key)
+      if (previous === undefined) deletePath(next, key)
+      else setPath(next, key, previous)
     }
     model.value = next
     publish()
@@ -212,17 +239,18 @@ async function pasteData() {
   } catch (cause) { ElMessage.error(cause instanceof Error ? cause.message : '粘贴失败'); return false }
 }
 watch(() => props.modelValue, value => {
-  if (value === undefined) return
+  if (value === undefined || sameValue(value, model.value)) return
   const next = seedData(value, items.value)
   if (!sameValue(model.value, next)) { model.value = next; baseline = cloneValue(next); lastSubmit = 0 }
 }, { deep: true })
 watch(items, value => { model.value = seedData(model.value, value); baseline = seedData(baseline, value) }, { deep: true })
 function measure() { const measured = root.value?.getBoundingClientRect().width; if (measured && measured > 0) width.value = measured }
 onMounted(() => {
+  removeLegacyClipboard()
   measure()
   if (typeof ResizeObserver !== 'undefined' && root.value) { observer = new ResizeObserver(entries => { const entry = entries[0]; if (entry?.contentRect.width) width.value = entry.contentRect.width }); observer.observe(root.value) }
   else window.addEventListener('resize', measure)
 })
 onBeforeUnmount(() => { disposed = true; observer?.disconnect(); window.removeEventListener('resize', measure) })
-defineExpose<DzsFormExpose>({ formRef, getFormMethod: () => formRef.value, getFormData, getSubmitData, getFieldValue, setFieldValue, setFormData, onSubmit, onCancel, clearForm, onReset, openItem: () => { expanded.value = true }, retractItem: () => { expanded.value = false }, copyData, pasteData })
+defineExpose<DzsFormExpose>({ formRef, getFormMethod: () => formRef.value, getFormData, getSubmitData, getFieldValue, setFieldValue, setFormData, onSubmit, onCancel, clearForm, onReset, openItem: () => { expanded.value = true }, retractItem: () => { expanded.value = false }, copyData, pasteData, clearClipboard })
 </script>

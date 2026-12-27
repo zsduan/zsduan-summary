@@ -32,20 +32,20 @@ async function showResult(method: string, result: ExcelResult) {
 }
 async function readByRef() {
   if (!selectedFile.value) return output.value = '请先选择本地 Excel 文件'
-  await showResult('readExcel：通过 Vue ref 获取 File', await readExcel({ file: selectedFile.value }))
+  await showResult('readExcel：通过 Vue ref 获取 File', await readExcel({ file: selectedFile.value, formats: ['data', 'html'] }))
 }
 async function readById() {
   const file = document.querySelector<HTMLInputElement>('#excel-tool-file')?.files?.[0]
   if (!file) return output.value = '请先选择本地 Excel 文件'
-  await showResult('readExcel：通过 DOM id 获取 File', await readExcel({ file }))
+  await showResult('readExcel：通过 DOM id 获取 File', await readExcel({ file, formats: ['data', 'html'] }))
 }
 async function readStream() {
   if (!selectedFile.value) return output.value = '请先选择本地 Excel 文件'
   const streamBuffer = await selectedFile.value.arrayBuffer()
-  await showResult('readExcel：通过 File.arrayBuffer 文件流读取', await readExcel({ file: streamBuffer }))
+  await showResult('readExcel：通过 File.arrayBuffer 文件流读取', await readExcel({ file: streamBuffer, formats: ['data', 'html'] }))
 }
 async function readUrl() {
-  try { await showResult('readExcel：通过网络 URL 读取', await readExcel({ file: sampleUrl })) }
+  try { await showResult('readExcel：通过网络 URL 读取', await readExcel({ file: sampleUrl, formats: ['data', 'html'] })) }
   catch (error) { output.value = error instanceof Error ? error.message : String(error) }
 }
 function download(format: 'csv' | 'xls' | 'xlsx') {
@@ -66,7 +66,7 @@ onMounted(async () => {
   transfer.items.add(selectedFile.value)
   if (fileInput.value) fileInput.value.files = transfer.files
   output.value = '已准备 dzs-ui-示例.xlsx；可直接点击各方式读取，也可选择自己的 Excel 文件。'
-  await showResult('默认示例工作簿已自动读取', await readExcel({ file: selectedFile.value }))
+  await showResult('默认示例工作簿已自动读取', await readExcel({ file: selectedFile.value, formats: ['data', 'html'] }))
 })
 </script>
 

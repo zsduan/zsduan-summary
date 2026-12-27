@@ -92,7 +92,7 @@ function pump() {
   if (!chunk) return
   const message = chunk.message || ''
   if (charIndex < message.length) {
-    const character = Array.from(message.slice(charIndex))[0]
+    const character = String.fromCodePoint(message.codePointAt(charIndex)!)
     charIndex += character.length
     updateContent(content.value + character)
   } else {

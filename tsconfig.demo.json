@@ -10,5 +10,5 @@
       "dzs-ui/*": ["./src/components/*/index.ts"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "playground/**/*.ts", "playground/**/*.vue", "docs/.vitepress/**/*.ts", "docs/.vitepress/**/*.vue", "docs/demos/**/*.vue", "scripts/**/*.ts", "tests/**/*.ts", "*.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.vue", "docs/.vitepress/**/*.ts", "docs/.vitepress/**/*.vue", "docs/demos/**/*.vue", "scripts/**/*.ts", "tests/**/*.ts", "*.config.ts"]
 }

@@ -244,7 +244,7 @@ const options: DzsFormOptions = { formItem: [
 </template>
 </DemoBlock>
 
-复用已迁移的 `dzs-upload-img/file/editor/markdown`。点击加载按钮再挂载编辑器，避免文档中多个实例同时启动。示例不发送上传请求；实际业务可照原配置传 `uploadUrl/action/uploadFun`。同 key 的不同编辑器通过显隐切换时共享当前内容，校验只使用可见项，不会被隐藏配置覆盖。
+复用已迁移的 `dzs-upload-img/file/editor/markdown`。点击加载按钮再挂载编辑器，避免文档中多个实例同时启动。示例不发送上传请求；实际业务可照原配置传 `action 或 uploadFun`。同 key 的不同编辑器通过显隐切换时共享当前内容，校验只使用可见项，不会被隐藏配置覆盖。
 
 ## 同结构表单复制粘贴
 
@@ -266,7 +266,11 @@ await targetForm.value?.pasteData() // 会弹出覆盖确认框
 </template>
 </DemoBlock>
 
-复制仅包含配置内可见且未标记 `isNull` 的字段。粘贴会保留目标表单的隐藏 ID、未配置元数据；普通对象、数组和日期值可复制。本地 File/Blob 原始内容不写入 JSON，只能复制可序列化的 URL/元数据。文件协议或系统剪贴板不可用时，仍可使用本页保存的副本。复制内容使用当前版本的存储格式。
+复制只包含可见且允许复制的字段。密码输入框（`type: 'password'`、`props.type: 'password'`、`showPassword` 以及标记为 `current-password` 或 `new-password` 的输入框）默认不参与复制或粘贴。验证码、令牌等敏感字段请显式设置 `copyable: false`，仍可正常提交。设置 `isNull: true` 同时排除复制和提交。
+
+同一路径配置了多个控件时，任一控件禁止复制都会保护该字段，包括隐藏控件和数组下标的不同写法。粘贴保留目标表单的隐藏 ID 和受保护字段。确认期间副本已过期、被清除或改变时，本次粘贴取消。File 和 Blob 原始内容不会写入 JSON。
+
+默认只在当前页面内存中保留一份副本，刷新后丢失，15 分钟过期。需要跨刷新粘贴时显式设置 `clipboard-storage="local"`，内容会以明文保存在同源 localStorage，关闭页面后过期数据会在下次读取时清除。需要复制 JSON 到系统剪贴板时单独开启 `copy-to-system-clipboard`。清除缓存和过期机制均不影响系统剪贴板。
 
 ## 接口回填、原生方法与重置基线
 
@@ -281,8 +285,7 @@ form.value?.setFieldValue('user.profile.name', '修改后的姓名')
 await form.value?.clearForm() // 恢复本次接口回填值
 const data = await form.value?.onSubmit()
 
-// 两边原来的原生方法访问方式均可用：
-form.value?.getFormMethod().clearValidate()
+// 挂载后可通过原生表单实例清除校验提示。
 form.value?.getFormMethod()?.clearValidate()
 
 // 局部补丁；不把补丁设为新的重置基线：
@@ -296,7 +299,7 @@ form.value?.setFormData({ user: { profile: { age: 20 } } }, { merge: true, reset
 
 ## 支持的配置类型
 
-`input`、`textarea`、`number`、`select`、`date`、`time`、`timeSelect`、`switch`、`checkbox`、`radio`、`color`、`uploadImg`、`uploadFile`、`editor`、`markdown`、`divider`。
+`input`、`password`、`textarea`、`number`、`select`、`date`、`time`、`timeSelect`、`switch`、`checkbox`、`radio`、`color`、`uploadImg`、`uploadFile`、`editor`、`markdown`、`divider`。
 
 `props` 会透传到对应 Element Plus 或 dzs-ui 控件；`children` 用于 select、radio、checkbox；`rules` 直接使用 Element Plus 表单规则。`isHidden` 可以是布尔值，也可以是根据当前 model 返回布尔值的函数；`isNull` 让字段继续显示和编辑，但从提交、复制数据中移除。
 
@@ -319,6 +322,9 @@ form.value?.setFormData({ user: { profile: { age: 20 } } }, { merge: true, reset
 | status | 状态；details 表示详情 | `DzsFormStatus` | `'add'` | `'add' \| 'edit' \| 'details' \| 'normal'` |
 | disabled | 禁用组件 | `boolean` | `undefined` | — |
 | copy-and-paste | 显示复制粘贴工具 | `boolean` | `true` | — |
+| clipboard-storage | 表单副本保存位置 | `string` | `'memory'` | `'memory'` 或 `'local'` |
+| clipboard-ttl | 副本有效期，单位毫秒 | `number` | `900000` | 0 至 2147483647 |
+| copy-to-system-clipboard | 同时写入系统剪贴板 | `boolean` | `false` | — |
 
 `undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
@@ -333,8 +339,8 @@ form.value?.setFormData({ user: { profile: { age: 20 } } }, { merge: true, reset
 | search | inline 搜索提交对象 | `data: DzsFormData` | `void` |
 | reset | 当前表单对象 | `data: DzsFormData` | `void` |
 | cancel | 当前表单对象 | `data: DzsFormData` | `void` |
-| copy | 触发 copy 时通知 | `data: DzsFormData` | `void` |
-| paste | 触发 paste 时通知 | `data: DzsFormData` | `void` |
+| copy | 仅返回过滤后的可复制字段 | `data: DzsFormData` | `void` |
+| paste | 返回粘贴完成后的表单数据 | `data: DzsFormData` | `void` |
 | change | 内容或状态变化 | `change: DzsFormChange` | `void` |
 | error | 发生错误 | `error: DzsFormFailure` | `void` |
 
@@ -368,6 +374,7 @@ form.value?.setFormData({ user: { profile: { age: 20 } } }, { merge: true, reset
 | `clearForm` | 清空表单，返回是否成功 | `callback?: () => void` | `Promise<boolean>` |
 | `openItem` | 展开搜索字段 | 无 | `void` |
 | `retractItem` | 收起搜索字段 | 无 | `void` |
+| `clearClipboard` | 立即清除当前页面的表单副本及本地缓存 | 无 | `void` |
 | `copyData` | 复制表单，返回是否成功 | 无 | `Promise<boolean>` |
 | `pasteData` | 粘贴表单，返回是否成功 | 无 | `Promise<boolean>` |
 

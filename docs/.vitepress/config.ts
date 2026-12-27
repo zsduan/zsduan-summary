@@ -3,6 +3,7 @@ import Components from 'unplugin-vue-components/vite'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import { hashRouter } from './hash-router'
+import { components } from '../../scripts/components'
 import { buildDate } from '../../scripts/build-paths'
 import { resolve } from 'node:path'
 
@@ -18,7 +19,7 @@ export default defineConfig({
   buildConcurrency: 1,
   lastUpdated: false,
   vite: {
-    plugins: [vueJsx(), ...(process.env.DZS_DOCS_HASH === 'true' ? [hashRouter({ portable: true })] : []), Components({
+    plugins: [vueJsx(), ...(process.env.DZS_DOCS_HASH === 'true' ? [hashRouter({ portable: process.env.DZS_DOCS_PORTABLE === 'true' })] : []), Components({
       dts: false,
       resolvers: [ElementPlusResolver({ importStyle: 'css' }), name => {
         if (!name.startsWith('Dzs')) return
@@ -41,26 +42,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: 'https://github.com/zsduan/zsduan-summary', ariaLabel: '组件开源地址' }],
     nav: [
       { text: '快速开始', link: '/guide/installation' },
-      { text: '组件', items: [
-        { text: 'Button 按钮', link: '/components/dzs-button' },
-        { text: 'Markdown 编辑器', link: '/components/dzs-markdown' },
-        { text: 'Editor 富文本', link: '/components/dzs-editor' },
-        { text: 'UploadImg 图片上传', link: '/components/dzs-upload-img' },
-        { text: 'UploadFile 文件上传', link: '/components/dzs-upload-file' },
-        { text: 'HeaderButton 顶部操作栏', link: '/components/dzs-header-button' },
-        { text: 'Dialog 弹窗', link: '/components/dzs-dialog' },
-        { text: 'Form 动态表单', link: '/components/dzs-form' },
-        { text: 'Table 表格', link: '/components/dzs-table' },
-        { text: 'ArticleItem 文章卡片', link: '/components/dzs-article-item' },
-        { text: 'Backtop 返回顶部', link: '/components/dzs-backtop' },
-        { text: 'IdentifyingCode 图形验证码', link: '/components/dzs-identifying-code-canvans' },
-        { text: 'IpInput IP 地址输入', link: '/components/dzs-ip-input' },
-        { text: 'NoticeBar 通知栏', link: '/components/dzs-notice-bar' },
-        { text: 'PullToRefresh 下拉刷新', link: '/components/dzs-pull-to-refresh' },
-        { text: 'LicensePlateKeyboard 车牌键盘', link: '/components/dzs-license-plate-keyboard' },
-        { text: 'QrCode 二维码', link: '/components/dzs-qr-code' },
-        { text: 'SlideVerification 滑动验证', link: '/components/dzs-slide-verification' },
-      ] },
+      { text: '组件', items: components.map(({ text, link }) => ({ text, link })) },
       { text: '主题', link: '/guide/theme' },
       { text: '组合展示', items: [{ text: '后台四件套', link: '/combinations/backend-four' }] },
       { text: 'Vue 指令', link: '/directives/' },
@@ -75,26 +57,7 @@ export default defineConfig({
     ],
     sidebar: [
       { text: '开始使用', items: [{ text: '安装与引入', link: '/guide/installation' }, { text: '主题与色彩', link: '/guide/theme' }, { text: '本地开发', link: '/guide/development' }, { text: '构建与部署', link: '/guide/deployment' }, { text: '更新日志', link: '/guide/changelog' }] },
-      { text: '组件', items: [
-        { text: 'Button 按钮', link: '/components/dzs-button' },
-        { text: 'Markdown 编辑器', link: '/components/dzs-markdown' },
-        { text: 'Editor 富文本', link: '/components/dzs-editor' },
-        { text: 'UploadImg 图片上传', link: '/components/dzs-upload-img' },
-        { text: 'UploadFile 文件上传', link: '/components/dzs-upload-file' },
-        { text: 'HeaderButton 顶部操作栏', link: '/components/dzs-header-button' },
-        { text: 'Dialog 弹窗', link: '/components/dzs-dialog' },
-        { text: 'Form 动态表单', link: '/components/dzs-form' },
-        { text: 'Table 表格', link: '/components/dzs-table' },
-        { text: 'ArticleItem 文章卡片', link: '/components/dzs-article-item' },
-        { text: 'Backtop 返回顶部', link: '/components/dzs-backtop' },
-        { text: 'IdentifyingCode 图形验证码', link: '/components/dzs-identifying-code-canvans' },
-        { text: 'IpInput IP 地址输入', link: '/components/dzs-ip-input' },
-        { text: 'NoticeBar 通知栏', link: '/components/dzs-notice-bar' },
-        { text: 'PullToRefresh 下拉刷新', link: '/components/dzs-pull-to-refresh' },
-        { text: 'LicensePlateKeyboard 车牌键盘', link: '/components/dzs-license-plate-keyboard' },
-        { text: 'QrCode 二维码', link: '/components/dzs-qr-code' },
-        { text: 'SlideVerification 滑动验证', link: '/components/dzs-slide-verification' },
-      ] },
+      { text: '组件', items: components.map(({ text, link }) => ({ text, link })) },
       { text: '组合展示', items: [{ text: '后台四件套', link: '/combinations/backend-four' }] },
       { text: 'Vue 指令', items: [
         { text: '指令总览', link: '/directives/' },

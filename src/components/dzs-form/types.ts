@@ -3,7 +3,7 @@ import type { Ref } from 'vue'
 
 export type DzsFormData = Record<string, unknown>
 export type DzsFormStatus = 'add' | 'edit' | 'details' | 'normal'
-export type DzsFormControlType = 'input' | 'textarea' | 'number' | 'select' | 'date' | 'time' | 'timeSelect' | 'switch' | 'checkbox' | 'radio' | 'color' | 'uploadImg' | 'uploadFile' | 'editor' | 'markdown' | 'divider'
+export type DzsFormControlType = 'input' | 'password' | 'textarea' | 'number' | 'select' | 'date' | 'time' | 'timeSelect' | 'switch' | 'checkbox' | 'radio' | 'color' | 'uploadImg' | 'uploadFile' | 'editor' | 'markdown' | 'divider'
 export interface FormOption {
   label: string | number
   value: unknown
@@ -27,6 +27,8 @@ export interface FormItemConfig {
   isSlot?: boolean
   /** 仍参与编辑，但提交和复制时排除此字段。 */
   isNull?: boolean
+  /** 设为 false 禁止复制和粘贴。密码控件默认禁止。 */
+  copyable?: boolean
   slots?: { name: string; text?: string | number }
   formatter?: (value: unknown, model: DzsFormData, item: FormItemConfig) => string
 }
@@ -69,6 +71,10 @@ export interface DzsFormProps {
   status?: DzsFormStatus
   disabled?: boolean
   copyAndPaste?: boolean
+  clipboardStorage?: 'memory' | 'local'
+  /** 副本有效期（毫秒），默认 15 分钟。 */
+  clipboardTtl?: number
+  copyToSystemClipboard?: boolean
 }
 export interface DzsFormChange { key: string; value: unknown }
 export type DzsFormSubmitEvent = 'submit' | 'search'
@@ -88,6 +94,7 @@ export interface DzsFormExpose {
   clearForm(callback?: () => void): Promise<boolean>
   openItem(): void
   retractItem(): void
+  clearClipboard(): void
   copyData(): Promise<boolean>
   pasteData(): Promise<boolean>
 }

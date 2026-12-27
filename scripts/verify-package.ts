@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { compileStringAsync } from 'sass'
 import { build } from 'vite'
+import { components } from './components'
 import { libraryDir, packageRoot } from './build-paths'
 import { Window } from 'happy-dom'
 
@@ -25,6 +26,10 @@ const required = [
   'tools/index.mjs', 'tools/index.d.ts', 'tools/debounce.mjs', 'tools/debounce.d.ts',
   'style.css', 'style.scss', 'styles/var.scss', 'theme-chalk/dzs-button.css',
 ]
+for (const { slug } of components) {
+  required.push(`theme-chalk/${slug}.css`)
+  for (const extension of ['mjs', 'cjs', 'd.ts']) required.push(`components/${slug}/index.${extension}`)
+}
 for (const file of required) assert.ok(existsSync(resolve(libraryDir, file)), `产物缺失：${file}`)
 assert.match(await readFile(resolve(libraryDir, 'index.d.ts'), 'utf8'), /import ['"]\.\/types\/global['"]/)
 const css = await readFile(resolve(libraryDir, 'style.css'), 'utf8')

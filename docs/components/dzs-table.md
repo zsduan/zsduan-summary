@@ -199,7 +199,7 @@ function clear() { table.value?.setSelection() }
 </template>
 </DemoBlock>
 
-`setSelection` 按 `row-key` 将外部行映射到内部副本，重复调用保持选中；传第二个参数 `false` 可取消指定行。未配置 `row-key` 时支持原 `list` 行对象及表格回调中的行。`selectionOption` 透传复选列配置，可提供自定义 `selectable(row, index)`。
+`setSelection` 按 `row-key` 将外部行映射到内部副本，重复调用保持选中。未配置 `row-key` 时支持原 `list` 行对象及表格回调中的行。`selectionOption` 透传复选列配置，提供的 `selectable(row, index)` 同时控制手动勾选和批量选中。传第二个参数 `false` 可取消指定行，包括已被禁选的行。
 
 ## 分页、每页条数与业务请求
 
@@ -231,7 +231,7 @@ function pageChanged(event: DzsTablePageChange) {
 </template>
 </DemoBlock>
 
-保持原来的接口分页语义：组件**不自动截取 list，也不发请求**。仅在 `showPage && total > maxSize` 时显示分页。`maxSize` 为初始条数及默认档位基数；`currentPage/pageSize` 可双向绑定。原 `change/onChange`、`sizeChange/currentChange`、admin 的 `onPageChange` 均保留，业务请求选择其中一个事件监听即可，避免重复请求。
+保持原来的接口分页语义：组件**不自动截取 list，也不发请求**。仅在 `showPage && total > Math.min(maxSize, pageSize)` 时显示分页。`maxSize` 为初始条数及默认档位基数；`currentPage/pageSize` 可双向绑定。原 `change/onChange`、`sizeChange/currentChange`、admin 的 `onPageChange` 均保留，业务请求选择其中一个事件监听即可，避免重复请求。
 
 ## 侧栏搜索、列设置和行高
 
@@ -371,7 +371,8 @@ const columns: TableHeader[] = [
 | show-sider | 显示侧栏 | `boolean` | `true` | — |
 | show-siders | 侧栏工具列表 | `DzsTableSider[]` | `['search', 'column', 'height']` | — |
 | force-search | 强制启用搜索 | `boolean` | `false` | — |
-| max-size | 最大文件大小：图片单位 MB；附件单位字节 | `number` | `10` | — |
+| lightweight | 复用传入的行，跳过深度监听与拷贝，更新时请替换 list 数组 | `boolean` | `false` | — |
+| max-size | 默认每页条数。总数超过它或实际每页条数时显示分页器 | `number` | `10` | — |
 | total | 总记录数 | `number` | `0` | — |
 | current-page | 当前页，可使用 v-model:current-page | `number` | `undefined` | — |
 | page-size | 每页条数，可使用 v-model:page-size | `number` | `undefined` | — |
@@ -382,7 +383,7 @@ const columns: TableHeader[] = [
 
 `undefined` 表示未显式设置。模型未传时使用组件内部初始状态。对象与数组默认值为每个实例独立创建。相关类型可从组件入口按需导入。
 
-current-page 未传时读取 paginationOptions，最终为 1；page-size 未传时读取 paginationOptions，最终为 max-size。operation-width 未传时自动估算。
+current-page 未传时读取 paginationOptions，最终为 1；page-size 未传时读取 paginationOptions，最终为 max-size。未设置 `operationOption.width` 时自动估算操作列宽。
 
 ## Events
 
@@ -426,7 +427,7 @@ current-page 未传时读取 paginationOptions，最终为 1；page-size 未传�
 | `clearSelection` | 清空选中 | 无 | `void` |
 | `getSelectionRows` | 获取选中行 | 无 | `DzsTableRow[]` |
 | `search` | 搜索并返回匹配行 | `value: string, key?: string` | `DzsTableRow[]` |
-| `setVisibleColumns` | 指定可见列 | `keys: string[]` | `void` |
+| `setVisibleColumns` | 按 key 选择可见列。选择子列时保留祖先，选择父列时显示整个分组 | `keys: string[]` | `void` |
 | `setDensity` | 设置行高密度 | `value: DzsTableDensity` | `void` |
 | `getTableData` | 获取当前表格数据 | 无 | `DzsTableRow[]` |
 | `onEdit` | 触发编辑 | `row: DzsTableRow` | `void` |

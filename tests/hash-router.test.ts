@@ -97,6 +97,32 @@ describe('VitePress hash 路由适配', () => {
     expect(router.route.path).toBe('/dzs-ui/tools/')
     expect(loaded).toContain('/dzs-ui/tools/')
   })
+  it.each(['', 'index.html', '#/'])('实际部署的 Pages 首页只包含一次 base %s', async suffix => {
+    const base = '/zsduan-summary/'
+    const { win, router, loaded } = setup('https://zsduan.github.io' + base + suffix, base)
+    await router.go()
+    await flushPromises()
+    expect(loaded).toEqual([base])
+    expect(win.location.pathname).toBe(base)
+    expect(win.location.hash).toBe('#/')
+  })
+  it('从实际 Pages 首页点击带参数和锚点的组件链接，刷新后仍加载同一模块', async () => {
+    const base = '/zsduan-summary/'
+    const origin = 'https://zsduan.github.io'
+    const { win, router } = setup(origin + base, base)
+    await router.go()
+    const link = win.document.createElement('a')
+    link.setAttribute('href', base + 'components/dzs-form.html?demo=1#props')
+    win.document.body.append(link)
+    link.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }))
+    await flushPromises()
+    expect(win.location.href).toBe(origin + base + '#/components/dzs-form.html?demo=1#props')
+    const refreshed = setup(win.location.href, base)
+    await refreshed.router.go()
+    await flushPromises()
+    expect(refreshed.loaded).toEqual([base + 'components/dzs-form.html'])
+    expect(refreshed.win.location.href).toBe(win.location.href)
+  })
   it('直接打开静态 HTML 会规范化到 hash 地址', async () => {
     const { win, router } = setup('http://localhost/dzs-ui/guide/theme.html', '/dzs-ui/')
     await router.go()

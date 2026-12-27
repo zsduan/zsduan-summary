@@ -25,11 +25,12 @@ import type { DzsUploadImgProps, DzsUploadImage, DzsUploadImgExpose } from './ty
 defineOptions({ name: 'DzsUploadImg', inheritAttrs: false })
 const props = withDefaults(defineProps<DzsUploadImgProps>(), {
   action: '#', imgWidth: '80px', imgHeight: '80px', limit: 1, maxSize: 3,
-  imgType: 'image/jpeg,image/png,image/gif', autoUpload: true, disabled: false, status: 'add',
+  imgType: 'image/jpeg,image/png,image/gif', autoUpload: true, multiple: undefined, disabled: false, status: 'add',
   headers: () => ({}), data: () => ({}), name: 'file', withCredentials: false,
 })
 const emit = defineEmits<{
   (event: 'update:modelValue' | 'change', files: DzsUploadImage[]): void
+  (event: 'select', file: DzsUploadImage): void
   (event: 'upload-success', file: DzsUploadImage, response?: unknown): void
   (event: 'upload-remove', files: DzsUploadImage[], removed: DzsUploadImage): void
   (event: 'preview', file: DzsUploadImage): void

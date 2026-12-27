@@ -118,10 +118,8 @@ Requires Node.js 20.19+ and pnpm.
 
 ```sh
 pnpm install
-pnpm dev          # Component playground
 pnpm dev:doc      # Documentation site
 pnpm build        # Library
-pnpm build:play   # Playground
 pnpm build:doc    # Both documentation variants
 ```
 
@@ -129,8 +127,7 @@ pnpm build:doc    # Both documentation variants
 dist/YYYYMMDD/
 ├─ dzs-ui/       # npm package: package.json, both READMEs, LICENSE, dist/
 ├─ docs/         # Root-domain documentation
-├─ docs-github/  # GitHub Pages project documentation
-└─ playground/   # Component playground
+└─ docs-github/  # GitHub Pages project documentation
 ```
 
 Upload the complete documentation directory. The root-domain build uses regular page URLs; the GitHub Pages build uses `/zsduan-summary/` and hash routing. Preview builds over HTTP.

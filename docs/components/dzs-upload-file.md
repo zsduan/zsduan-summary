@@ -78,8 +78,8 @@ const upload: FileUploadHandler = (file, success, error) => {
 | model-value | 默认 v-model | `DzsUploadValue` | `undefined` | — |
 | action | 上传地址 | `string` | `'#'` | — |
 | limit | 最多文件数 | `number` | `1` | — |
-| max-size | 最大文件大小：图片单位 MB；附件单位字节 | `number` | `5 * 1024 * 1024` | — |
-| auto-upload | 自动上传；自定义上传时由回调接管 | `boolean` | `true` | — |
+| max-size | 单个文件大小上限，单位 字节 | `number` | `5 * 1024 * 1024` | — |
+| auto-upload | 关闭后须调用 submit()，自定义上传也遵循此设置 | `boolean` | `true` | — |
 | disabled | 禁用组件 | `boolean` | `false` | — |
 | status | 状态；details 表示详情 | `string` | `'add'` | — |
 | upload-fun | 自定义上传函数 (file, success, error) | `UploadHandler` | `undefined` | — |
@@ -87,8 +87,7 @@ const upload: FileUploadHandler = (file, success, error) => {
 | data | 额外上传表单数据 | `Record<string, string \| number \| boolean \| Blob>` | `{}` | — |
 | name | 上传文件字段名 | `string` | `'file'` | — |
 | with-credentials | 上传时携带凭据 | `boolean` | `false` | — |
-| multiple | 允许多选 | `boolean` | `undefined` | — |
-| max-size | 最大文件大小：图片单位 MB；附件单位字节 | `number` | `5 * 1024 * 1024` | — |
+| multiple | 允许多选，未传时随 limit > 1 开启 | `boolean` | `undefined` | — |
 | file-type | 允许的文件扩展名或 MIME 列表 | `string[]` | `['doc', 'docx', 'ppt', 'pptx', 'zip', 'rar', 'pdf', 'xls', 'xlsx', 'txt', 'jpg', 'png', 'jpeg']` | — |
 | is-phone | 手机端模式 | `boolean` | `false` | — |
 | is-button | 按钮模式 | `boolean` | `false` | — |
@@ -102,7 +101,8 @@ const upload: FileUploadHandler = (file, success, error) => {
 | --- | --- | --- | --- |
 | update:modelValue | 同步对应 v-model | `files: DzsUploadFileItem[]` | `void` |
 | change | 内容或状态变化 | `files: DzsUploadFileItem[]` | `void` |
-| upload-success | 当前文件、响应 | `file: DzsUploadFileItem, response?: unknown` | `void` |
+| select | 通过校验并选中文件时触发 | `file: DzsUploadFileItem` | `void` |
+| upload-success | 上传成功后触发一次，单纯选择文件不会触发 | `file: DzsUploadFileItem, response?: unknown` | `void` |
 | upload-remove | 剩余文件数组、删除的文件 | `files: DzsUploadFileItem[], removed: DzsUploadFileItem` | `void` |
 | exceed | 本次选择的 File 数组、当前文件数组 | `selected: File[], files: DzsUploadFileItem[]` | `void` |
 | error | 发生错误 | `error: Error, file?: DzsUploadFileItem` | `void` |

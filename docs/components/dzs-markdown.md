@@ -40,7 +40,7 @@ const content = ref('# 你好，Markdown\n\n支持 **编辑** 和实时预览。
 <template #source>
 
 ```vue
-<dzs-markdown :value="content" is-preview code-style="github" />
+<dzs-markdown :model-value="content" is-preview code-style="github" />
 ```
 
 </template>

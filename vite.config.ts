@@ -2,7 +2,6 @@ import { defineConfig } from 'vite'
 import { createRequire } from 'node:module'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
-import dts from 'vite-plugin-dts'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 import Components from 'unplugin-vue-components/vite'
 import { libraryDir } from './scripts/build-paths'
@@ -13,11 +12,10 @@ compilerVue33.registerTS(createRequire(import.meta.url)('typescript'))
 export default defineConfig({
   plugins: [
     vueJsx(),
-    // 库产物使用最低支持版本编译，文档站和调试页仍使用当前 Vue。
+    // 库产物使用最低支持版本编译，文档站仍使用当前 Vue。
     vue({ compiler: compilerVue33 as unknown as NonNullable<Parameters<typeof vue>[0]>['compiler'] }),
     // 库同时输出 ESM/CJS，从包根导入让 Element Plus 自行选择对应格式。
     Components({ dts: false, resolvers: [name => ['ElUpload', 'ElDialog', 'ElPopover', 'ElDropdown', 'ElDropdownMenu', 'ElDropdownItem', 'ElForm', 'ElFormItem', 'ElRow', 'ElCol', 'ElDivider', 'ElTable', 'ElTableColumn', 'ElPagination', 'ElSelect', 'ElOption', 'ElInput', 'ElCheckbox', 'ElRadioGroup', 'ElRadioButton'].includes(name) ? { name, from: 'element-plus' } : undefined] }),
-    dts({ tsconfigPath: 'tsconfig.lib.json', pathsToAliases: false, entryRoot: 'src', outDir: libraryDir, include: ['src/**/*.ts', 'src/**/*.vue'], rollupTypes: false, clearPureImport: false }),
     viteStaticCopy({ targets: [{ src: 'src/styles', dest: '.' }, { src: 'src/style.scss', dest: '.' }] }),
     {
       name: 'assert-external-peers',
@@ -37,7 +35,9 @@ export default defineConfig({
       entry: ['src/index.ts', 'src/tools/index.ts'], formats: ['es', 'cjs'],
       fileName: (format, name) => `${name.replace(/^node_modules\/\.pnpm\/[^/]+\/node_modules\//, 'vendor/').replace(/^node_modules\//, 'vendor/')}.${format === 'es' ? 'mjs' : 'cjs'}`,
     },
+    // build:lib 已清理目录并独立生成 .d.ts，避免 Rollup 与类型检查同时占用内存。
     outDir: libraryDir,
+    emptyOutDir: false,
     cssCodeSplit: false,
     minify: false,
     rollupOptions: {

@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { DzsQrCode } from '../../src/components/dzs-qr-code'
+import { DzsQrCode, createCalendarPayload, createGeoPayload } from '../../src/components/dzs-qr-code'
 import { DzsForm } from '../../src/components/dzs-form'
 import { DzsButton } from '../../src/components/dzs-button'
 import { DzsUploadImg } from '../../src/components/dzs-upload-img'
 import type { DzsFormOptions, FormItemConfig } from '../../src/components/dzs-form'
-import { createCalendarPayload, createGeoPayload } from '../../src/components/dzs-qr-code'
 import { resolveQrCodeContent } from '../../src/components/dzs-qr-code/payload'
 import type { DzsQrCodeOptions } from '../../src/components/dzs-qr-code'
 import type { DzsUploadImage } from '../../src/components/dzs-upload-img'
