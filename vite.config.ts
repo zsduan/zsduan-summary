@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite'
+import { readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 import Components from 'unplugin-vue-components/vite'
 import { libraryDir } from './scripts/build-paths'
+import { components } from './scripts/components'
 
 const compilerVue33 = createRequire(import.meta.url)('@vue/compiler-sfc-compat') as typeof import('@vue/compiler-sfc-compat')
 compilerVue33.registerTS(createRequire(import.meta.url)('typescript'))
@@ -32,7 +34,13 @@ export default defineConfig({
     // mavon-editor 的 UMD 包通过 require('vue') 读取 Vue 3 的命名导出。
     commonjsOptions: { esmExternals: ['vue'] },
     lib: {
-      entry: ['src/index.ts', 'src/tools/index.ts'], formats: ['es', 'cjs'],
+      // preserveModules 仍会裁剪非入口中未被根模块引用的导出。
+      entry: [
+        'src/index.ts', 'src/directives/index.ts', 'src/tools/request/index.ts',
+        ...components.map(({ slug }) => `src/components/${slug}/index.ts`),
+        ...readdirSync('src/tools').filter(file => file.endsWith('.ts')).map(file => `src/tools/${file}`),
+      ],
+      formats: ['es', 'cjs'],
       fileName: (format, name) => `${name.replace(/^node_modules\/\.pnpm\/[^/]+\/node_modules\//, 'vendor/').replace(/^node_modules\//, 'vendor/')}.${format === 'es' ? 'mjs' : 'cjs'}`,
     },
     // build:lib 已清理目录并独立生成 .d.ts，避免 Rollup 与类型检查同时占用内存。

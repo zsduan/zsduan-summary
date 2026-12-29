@@ -16,6 +16,19 @@ function table(props: DzsTableProps = {}, slots: Record<string, (scope: { row: D
   return wrapper
 }
 describe('迁移表格', () => {
+  it('隐藏最后一列时同步清空父级选中记录，恢复后选择仍为空', async () => {
+    const list = [{ id: 1, name: 'Alice' }]
+    const wrapper = table({ list, showCheckbox: true, tableOptions: { rowKey: 'id' } })
+    await wrapper.vm.setSelection(list)
+    expect(wrapper.vm.getSelectionRows()).toEqual(list)
+    wrapper.vm.setVisibleColumns([])
+    await nextTick()
+    expect(wrapper.vm.getSelectionRows()).toEqual([])
+    wrapper.vm.setVisibleColumns(['name'])
+    await flushPromises()
+    expect(wrapper.vm.getSelectionRows()).toEqual([])
+    expect(wrapper.emitted('selectionChange')).toEqual([[list], [[]]])
+  })
   it('配置、嵌套字段、formatter、操作顺序与原生实例访问', async () => {
     const formatter = vi.fn((row: DzsTableRow) => '¥' + row.amount)
     const wrapper = table({ tableHeader: [{ key: 'profile.city', label: '城市' }, { key: 'amount', label: '金额', props: { formatter } }], list: [{ id: 1, profile: { city: '杭州' }, amount: 0 }], operation: ['detail', 'edit', 'delete'], operationOption: { width: 200 }, tableOptions: { rowKey: 'id' } })

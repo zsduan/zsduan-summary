@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { compileStringAsync } from 'sass'
 import { build } from 'vite'
+import ts from 'typescript'
 import { components } from './components'
 import { libraryDir, packageRoot } from './build-paths'
 import { Window } from 'happy-dom'
@@ -74,7 +75,33 @@ for (const path of [
 ]) {
   assert.ok(require(path), `CommonJS 入口加载失败：${path}`)
 }
-console.log('✓ ESM / CommonJS 入口文件加载')
+// 每一个公开子路径都必须保留声明中的值导出，包括仅子路径使用的默认导出。
+const entries = [
+  'index', 'directives/index', 'tools/request/index',
+  ...components.map(({ slug }) => `components/${slug}/index`),
+  ...(await readdir(resolve(libraryDir, 'tools'))).filter(name => name.endsWith('.d.ts')).map(name => 'tools/' + name.slice(0, -5)),
+]
+const declarations = entries.map(name => resolve(libraryDir, name + '.d.ts'))
+const program = ts.createProgram(declarations, {
+  module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, skipLibCheck: true, noEmit: true,
+})
+const checker = program.getTypeChecker()
+for (const [i, entry] of entries.entries()) {
+  const file = program.getSourceFile(declarations[i])
+  assert.ok(file, `声明缺失：${entry}`)
+  const symbol = checker.getSymbolAtLocation(file)
+  assert.ok(symbol, `声明不是模块：${entry}`)
+  const esm = await import(pathToFileURL(resolve(libraryDir, entry + '.mjs')).href)
+  const cjs = require(resolve(libraryDir, entry + '.cjs'))
+  for (const exported of checker.getExportsOfModule(symbol)) {
+    if (exported.declarations?.some(ts.isTypeOnlyExportDeclaration)) continue
+    const target = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported
+    if (!(target.flags & ts.SymbolFlags.Value)) continue
+    assert.ok(exported.name in esm, `${entry}.mjs 缺失 ${exported.name}`)
+    assert.ok(exported.name in cjs, `${entry}.cjs 缺失 ${exported.name}`)
+  }
+}
+console.log(`✓ ${entries.length} 个入口的 ESM / CommonJS 与类型声明一致`)
 
 // 隔离的本地 link 消费项目：不依赖源码 alias，验证发布包路径和模板类型。
 const fixture = resolve('.verify/linked-consumer')
@@ -94,7 +121,10 @@ await writeFile(resolve(fixture, 'tsconfig.json'), JSON.stringify({
 }))
 await writeFile(resolve(fixture, 'main.ts'), `import { createApp } from 'vue'
 import DzsUI, { type DzsButtonProps } from 'dzs-ui'
-import { DzsButton } from 'dzs-ui/dzs-button'
+import DzsButton from 'dzs-ui/dzs-button'
+import { createGeoPayload } from 'dzs-ui/dzs-qr-code'
+import request from 'dzs-ui/tools/request'
+import { getCalendar } from 'dzs-ui/tools/calendar'
 import { DzsButton as Nested } from 'dzs-ui/components/dzs-button'
 import { debounce } from 'dzs-ui/tools/debounce'
 import * as tools from 'dzs-ui/tools'
@@ -102,7 +132,7 @@ import App from './app.vue'
 const props: DzsButtonProps = { nativeType: 'submit', size: 'small', plain: true }
 const value: number | undefined = debounce((n: number) => n * 2, 100)(2)
 createApp(App).use(DzsUI)
-console.log(DzsButton, Nested, tools.generateTheme('#409eff'), props, value)
+console.log(DzsButton, Nested, tools.generateTheme('#409eff'), props, value, createGeoPayload(1, 2), request, getCalendar(new Date()))
 `)
 await writeFile(resolve(fixture, 'app.vue'), `<script setup lang="ts">
 const click = (event: MouseEvent) => console.log(event.clientX)

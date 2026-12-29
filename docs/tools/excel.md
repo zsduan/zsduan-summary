@@ -70,6 +70,8 @@ ref 和 id 是获取浏览器 File 的方式，不是独立解析器；取得 Fi
 
 只需要业务行时可用 `await readExcel({ file, formats: ['data'] })`。未选择的结果字段保留空对象。CSV 字符串仍通过 `result.cvs` 读取。导出请至少读取 `data` 或 `jsonData`。
 
+默认导出优先使用 `jsonData`，保留原表头、列顺序和中间空行。如果要修改对象行再导出，请只读取 `data`。空工作表保留表名，HTML 结果为空字符串。
+
 ## 导出方法
 
 | 方法 | 参数 | 返回值 | 说明 |

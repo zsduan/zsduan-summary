@@ -1,7 +1,7 @@
 import type { Directive, DirectiveBinding } from 'vue'
 import type { DzsDirectiveCallback, DzsThrottleBinding } from './types'
 
-interface State { listener: (event: Event) => void; lastRun: number; value: DzsThrottleBinding }
+interface State { event: string; listener: (event: Event) => void; lastRun: number; value: DzsThrottleBinding }
 const states = new WeakMap<HTMLElement, State>()
 
 function callbackOf(value: DzsThrottleBinding): DzsDirectiveCallback | undefined {
@@ -16,8 +16,14 @@ function eventOf(el: HTMLElement, value: DzsThrottleBinding) {
 }
 function attach(el: HTMLElement, binding: DirectiveBinding<DzsThrottleBinding>) {
   const old = states.get(el)
-  if (old) el.removeEventListener(eventOf(el, old.value), old.listener)
+  const event = eventOf(el, binding.value)
+  if (old?.event === event) {
+    old.value = binding.value
+    return
+  }
+  if (old) el.removeEventListener(old.event, old.listener)
   const state: State = {
+    event,
     value: binding.value,
     lastRun: Number.NEGATIVE_INFINITY,
     listener: event => {
@@ -28,16 +34,17 @@ function attach(el: HTMLElement, binding: DirectiveBinding<DzsThrottleBinding>) 
     },
   }
   states.set(el, state)
-  el.addEventListener(eventOf(el, state.value), state.listener)
+  el.addEventListener(event, state.listener)
 }
 
 export const throttleDirective: Directive<HTMLElement, DzsThrottleBinding> = {
+  deep: true,
   mounted: attach,
-  updated(el, binding) { if (binding.value !== binding.oldValue) attach(el, binding) },
+  updated: attach,
   beforeUnmount(el) {
     const state = states.get(el)
     if (!state) return
-    el.removeEventListener(eventOf(el, state.value), state.listener)
+    el.removeEventListener(state.event, state.listener)
     states.delete(el)
   },
 }

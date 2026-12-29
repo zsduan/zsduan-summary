@@ -74,6 +74,12 @@ let baseline = cloneValue(model.value)
 const width = ref(0)
 const expanded = ref(false)
 const submitting = ref(false)
+let activeValidation: (() => void) | undefined
+function invalidateSubmission() {
+  activeValidation?.()
+  activeValidation = undefined
+  submitting.value = false
+}
 let lastSubmit = 0
 let disposed = false
 let observer: ResizeObserver | undefined
@@ -140,26 +146,42 @@ function getSubmitData<T extends DzsFormData = DzsFormData>() {
 function failure(message: string, code = -1, fields?: unknown): DzsFormFailure { return Object.assign(new Error(message), { code, msg: message, fields }) }
 async function onSubmit<T extends DzsFormData = DzsFormData>(event: DzsFormSubmitEvent = 'submit'): Promise<T> {
   if (submitting.value || props.loadingOption.loading || (lastSubmit > 0 && Date.now() - lastSubmit < props.antiShakeTime)) throw failure('请勿重复提交，请稍后再试', 429)
+  // 仅在提交期间跟踪编辑和规则变化。即使值被改回原样，也不能复用旧校验。
+  const stop = watch([model, rules], invalidateSubmission, { deep: true, flush: 'sync' })
+  activeValidation = stop
+  function ensureCurrent() {
+    if (disposed) throw failure('表单已卸载', 499)
+    if (activeValidation !== stop) throw failure('本次提交已取消', 499)
+  }
   submitting.value = true
   try {
     await nextTick()
-    try { await formRef.value?.validate() } catch (fields) { expanded.value = true; throw failure('请完善表单信息', -1, fields) }
-    if (disposed) throw failure('表单已卸载', 499)
+    ensureCurrent()
     const data = getSubmitData<T>()
+    try { await formRef.value?.validate() } catch (fields) {
+      ensureCurrent()
+      expanded.value = true
+      throw failure('请完善表单信息', -1, fields)
+    }
+    ensureCurrent()
     lastSubmit = Date.now()
     emit('submit', data)
     if (event === 'search') { emit('search', data) }
     return data
-  } finally { submitting.value = false }
+  } finally {
+    if (activeValidation === stop) invalidateSubmission()
+  }
 }
 async function handleSubmit(event: DzsFormSubmitEvent = 'submit') {
   try { await onSubmit(event) } catch (cause) {
     const error = cause instanceof Error ? cause as DzsFormFailure : failure('请完善表单信息', -1, cause)
+    if (error.code === 499) return
     ElMessage.error(error.message)
     emit('error', error)
   }
 }
 async function clearForm(callback?: () => void): Promise<boolean> {
+  invalidateSubmission()
   model.value = seedData(baseline, items.value)
   lastSubmit = 0
   publish()
@@ -169,7 +191,8 @@ async function clearForm(callback?: () => void): Promise<boolean> {
   return true
 }
 async function onCancel<T extends DzsFormData = DzsFormData>(sendEvent = true, options?: { success?: (data: T) => void }): Promise<T> {
-  if (!details.value) await clearForm()
+  if (details.value) invalidateSubmission()
+  else await clearForm()
   const data = getFormData<T>()
   if (sendEvent) { emit('cancel', data) }
   options?.success?.(data)
@@ -251,6 +274,6 @@ onMounted(() => {
   if (typeof ResizeObserver !== 'undefined' && root.value) { observer = new ResizeObserver(entries => { const entry = entries[0]; if (entry?.contentRect.width) width.value = entry.contentRect.width }); observer.observe(root.value) }
   else window.addEventListener('resize', measure)
 })
-onBeforeUnmount(() => { disposed = true; observer?.disconnect(); window.removeEventListener('resize', measure) })
+onBeforeUnmount(() => { disposed = true; invalidateSubmission(); observer?.disconnect(); window.removeEventListener('resize', measure) })
 defineExpose<DzsFormExpose>({ formRef, getFormMethod: () => formRef.value, getFormData, getSubmitData, getFieldValue, setFieldValue, setFormData, onSubmit, onCancel, clearForm, onReset, openItem: () => { expanded.value = true }, retractItem: () => { expanded.value = false }, copyData, pasteData, clearClipboard })
 </script>

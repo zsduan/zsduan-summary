@@ -17,6 +17,23 @@ function file(name: string, type: string, uid = 101) {
 }
 
 describe('沿用 el-upload 的上传组件', () => {
+  it('多选时每次通知都排除不合规文件，合法文件索引连续', async () => {
+    const wrapper = mount(DzsUploadFile, { props: { fileType: ['txt'], limit: 4, autoUpload: false } })
+    wrappers.push(wrapper)
+    const input = wrapper.get('input[type="file"]')
+    const files = ['A.txt', 'B.csv', 'C.txt', 'D.csv'].map((name, i) => file(name, 'text/plain', i + 1))
+    Object.defineProperty(input.element, 'files', { value: files })
+    await input.trigger('change')
+    await flushPromises()
+    expect(wrapper.vm.getFiles().map(item => item.name)).toEqual(['A.txt', 'C.txt'])
+    expect(wrapper.emitted('error')).toHaveLength(2)
+    expect(wrapper.emitted<[{ fileIndex: number }]>('select')?.map(([item]) => item.fileIndex)).toEqual([0, 1])
+    for (const event of ['update:modelValue', 'change', 'upload-remove']) {
+      const events = wrapper.emitted<[{ name: string }[]]>(event)!
+      expect(events.length).toBeGreaterThan(0)
+      for (const [list] of events) expect(list.every(item => item.name.endsWith('.txt'))).toBe(true)
+    }
+  })
   it('图片本地选取、双模型、移除与预览关闭', async () => {
     const wrapper = mount(DzsUploadImg, { props: { autoUpload: false, limit: 3 } })
     wrappers.push(wrapper)

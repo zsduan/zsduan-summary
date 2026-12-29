@@ -11,6 +11,8 @@ import * as XLSX from 'xlsx'
 import { fileSliceMerge } from '../src/tools/file-slice'
 import { exportExcel, readExcel } from '../src/tools/excel'
 
+vi.mock('xlsx', async importOriginal => ({ ...await importOriginal<typeof XLSX>(), writeFile: vi.fn() }))
+
 afterEach(() => vi.restoreAllMocks())
 
 describe('migrated browser tools', () => {
@@ -81,6 +83,47 @@ describe('migrated browser tools', () => {
     await new Promise(resolve => setTimeout(resolve, 0))
     expect(document.body.querySelector('.el-notification')).not.toBeNull()
     document.body.querySelectorAll('.el-notification').forEach(node => node.remove())
+  })
+
+  it('默认读取和仅 HTML 均保留无范围的空表，不影响其他工作表', async () => {
+    const book = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([['A', 'B'], [1, 2]]), 'Data')
+    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([]), 'Blank')
+    const file = XLSX.write(book, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer
+    const fail = vi.fn()
+    const result = await readExcel({ file, fail })
+    expect(result.jsonData).toEqual({ Data: [['A', 'B'], [1, 2]], Blank: [] })
+    expect(result.data.Blank).toEqual([])
+    expect(result.html.Blank).toBe('')
+    expect(result.html.Data).toContain('<table')
+    const htmlOnly = await readExcel({ file, formats: ['html'], fail })
+    expect(htmlOnly.sheet_name).toEqual(['Data', 'Blank'])
+    expect(htmlOnly.html).toEqual(result.html)
+    expect(htmlOnly.data).toEqual({})
+    expect(fail).not.toHaveBeenCalled()
+  })
+
+  it('默认再导出保留稀疏列、仅表头模板、重复表头及空行，兼容仅 data', async () => {
+    const book = XLSX.utils.book_new()
+    const sheets = {
+      Sparse: [['A', 'B', 'C'], [null, 2, null], [3, 4, null]],
+      Template: [['A', 'B', 'C']],
+      Duplicate: [['A', 'A', 'B'], [1, 2, 3], [null, null, null], [4, 5, 6]],
+      Blank: [],
+    }
+    for (const [name, matrix] of Object.entries(sheets)) {
+      XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(matrix), name)
+    }
+    const file = XLSX.write(book, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer
+    const result = await readExcel({ file })
+    const write = vi.mocked(XLSX.writeFile)
+    exportExcel(result)
+    const exported = XLSX.write(write.mock.calls[0][0], { bookType: 'xlsx', type: 'array' }) as ArrayBuffer
+    expect((await readExcel({ file: exported })).jsonData).toEqual(sheets)
+    const rows = await readExcel({ file, formats: ['data'] })
+    rows.data.Sparse = [{ A: 'edited' }]
+    exportExcel(rows)
+    expect(XLSX.utils.sheet_to_json(write.mock.calls[1][0].Sheets.Sparse)).toEqual(rows.data.Sparse)
   })
 
   it('reads xlsx from File and ArrayBuffer and exports supported formats', async () => {

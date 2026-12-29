@@ -97,6 +97,61 @@ describe('融合表单的嵌套字段', () => {
 })
 
 describe('表单校验、融合功能与布局', () => {
+  it.each(['编辑', '换记录', '换规则', '取消', '重置', '改回原值'])('%s后不再发出迟到的提交和搜索，允许立即重试', async action => {
+    let release!: () => void
+    const validate = vi.fn((_rule: unknown, _value: unknown) => new Promise<void>(resolve => { release = resolve }))
+    const options: DzsFormOptions = {
+      formProps: { validateOnRuleChange: false },
+      formItem: [{ key: 'name', props: { validateEvent: false }, rules: [{ asyncValidator: validate }] }],
+    }
+    const alice = { id: 1, name: 'Alice' }
+    const wrapper = form(options, alice, { antiShakeTime: 1000 })
+    const pending = wrapper.vm.onSubmit('search')
+    await flushPromises()
+    expect(validate).toHaveBeenCalledOnce()
+    expect(validate.mock.calls[0][1]).toBe('Alice')
+    const releaseAlice = release
+    if (action === '编辑') wrapper.vm.setFieldValue('name', '')
+    if (action === '换记录') await wrapper.setProps({ modelValue: { id: 2, name: 'Bob' } })
+    if (action === '换规则') await wrapper.setProps({ options: { formItem: [{ key: 'name', rules: [{ required: true }] }] } })
+    if (action === '取消') await wrapper.vm.onCancel()
+    if (action === '重置') await wrapper.vm.onReset()
+    if (action === '改回原值') {
+      wrapper.vm.setFieldValue('name', 'Bob')
+      wrapper.vm.setFieldValue('name', 'Alice')
+    }
+    expect(validate).toHaveBeenCalledOnce()
+    releaseAlice()
+    await expect(pending).rejects.toMatchObject({ code: 499 })
+    expect(wrapper.emitted('submit')).toBeUndefined()
+    expect(wrapper.emitted('search')).toBeUndefined()
+    validate.mockResolvedValue(undefined)
+    wrapper.vm.setFormData(alice)
+    await expect(wrapper.vm.onSubmit('search')).resolves.toEqual(alice)
+    expect(wrapper.emitted('submit')).toEqual([[alice]])
+    expect(wrapper.emitted('search')).toEqual([[alice]])
+  })
+  it('旧请求结束不解锁新校验，按钮取消不显示过期错误', async () => {
+    const finish: Array<() => void> = []
+    const wrapper = form({
+      formProps: { validateOnRuleChange: false },
+      formItem: [{ key: 'name', rules: [{ asyncValidator: () => new Promise<void>(resolve => finish.push(resolve)) }] }],
+    }, { name: 'Alice' })
+    await wrapper.get('button.dzs-button-primary').trigger('click')
+    await flushPromises()
+    await wrapper.vm.onCancel()
+    const next = wrapper.vm.onSubmit()
+    await flushPromises()
+    expect(finish).toHaveLength(2)
+    finish[0]()
+    await flushPromises()
+    expect(wrapper.emitted('error')).toBeUndefined()
+    expect(wrapper.emitted('submit')).toBeUndefined()
+    await expect(wrapper.vm.onSubmit()).rejects.toMatchObject({ code: 429 })
+    finish[1]()
+    await next
+    expect(wrapper.emitted('submit')).toHaveLength(1)
+  })
   it('嵌套校验失败不提交，修复后可立即提交；isNull 排除真实子路径', async () => {
     const wrapper = form({ formItem: [
       { key: 'id', isHidden: true, rules: [{ required: true }] },

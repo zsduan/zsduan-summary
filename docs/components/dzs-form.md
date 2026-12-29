@@ -368,7 +368,7 @@ form.value?.setFormData({ user: { profile: { age: 20 } } }, { merge: true, reset
 | `getFieldValue` | 按多层路径获取字段 | `path: string` | `unknown` |
 | `setFieldValue` | 按多层路径写入字段 | `path: string, value: unknown` | `void` |
 | `setFormData` | 回填数据；merge 合并，resetBaseline 更新重置基线 | `data: DzsFormData, options?: { merge?: boolean; resetBaseline?: boolean }` | `void` |
-| `onSubmit` | 校验并提交；失败时 Promise 拒绝 | `event?: DzsFormSubmitEvent` | `Promise<T>` |
+| `onSubmit` | 校验并提交。校验期间编辑、切换记录、修改规则、重置或取消会使本次提交失效，Promise 以 `code: 499` 拒绝，不触发提交或搜索事件 | `event?: DzsFormSubmitEvent` | `Promise<T>` |
 | `onCancel` | 取消或关闭并返回表单数据 | `sendEvent?: boolean, options?: { success?: (data: T) => void }` | `Promise<T>` |
 | `onReset` | 恢复重置基线 | 无 | `Promise<DzsFormData>` |
 | `clearForm` | 清空表单，返回是否成功 | `callback?: () => void` | `Promise<boolean>` |

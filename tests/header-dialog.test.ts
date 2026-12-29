@@ -9,6 +9,9 @@ const wrappers: Array<{ unmount(): void }> = []
 afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()); document.body.innerHTML = ''; vi.restoreAllMocks() })
 
 describe('迁移的顶部操作栏', () => {
+  it('编译后显式声明所有具体动作事件', () => {
+    expect(DzsHeaderButton.emits).toEqual(expect.arrayContaining(['add', 'export', 'exportAll', 'exportCurrent', 'exportSelect', 'batchDelete']))
+  })
   it('新增与通用事件各触发一次，规则为空仍保留插槽', async () => {
     const onAdd = vi.fn()
     const onBtnClick = vi.fn()

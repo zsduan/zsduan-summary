@@ -1,7 +1,7 @@
 <template>
   <div class="dzs-qr-code" :style="{ width: dimensions.size + 'px', maxWidth: '100%' }">
     <canvas ref="canvasRef" class="dzs-qr-code__canvas" :style="{ width: dimensions.size + 'px', maxWidth: '100%', height: 'auto' }" role="img" :aria-label="`二维码：${content}`" />
-    <button v-if="downloadable" type="button" class="dzs-qr-code__download" @click="download()">下载二维码</button>
+    <button v-if="currentDataUrl" type="button" class="dzs-qr-code__download" @click="download()">下载二维码</button>
   </div>
 </template>
 <script setup lang="ts">
@@ -25,9 +25,8 @@ const defaults: Required<Omit<DzsQrCodeOptions, 'wifi' | 'vcard' | 'tel' | 'emai
 }
 const canvasRef = ref<HTMLCanvasElement>()
 const generation = ref(0)
-const downloadable = ref(false)
+const currentDataUrl = ref('')
 let disposed = false
-let currentDataUrl = ''
 const options = computed(() => ({ ...defaults, ...props.option, size: Math.min(1200, Math.max(80, Math.round(Number(props.option?.size) || defaults.size))) }))
 const content = computed(() => resolveQrCodeContent(props.option))
 const dimensions = computed(() => ({ size: options.value.size, footer: options.value.text ? Math.max(20, Number(options.value.textHeight) || 30) : 0, border: options.value.showBorder }))
@@ -37,18 +36,24 @@ async function loadLogo(url: string): Promise<HTMLImageElement | undefined> {
     const image = new Image()
     if (!url.startsWith('data:') && !url.startsWith('blob:')) image.crossOrigin = 'anonymous'
     image.onload = () => resolve(image)
-    image.onerror = () => { emit('logo-error', url); resolve(undefined) }
+    image.onerror = () => resolve(undefined)
     image.src = url
   })
 }
 async function drawQrCode(): Promise<string> {
   const id = ++generation.value
+  currentDataUrl.value = ''
   const target = canvasRef.value
   if (!target || disposed) return ''
   const config = options.value
   const size = config.size
   const footer = dimensions.value.footer
   const pixelRatio = Math.min(3, Math.max(1, window.devicePixelRatio || 1))
+  // 设置画布尺寸会清除旧图，异步绘制和等待 Logo 期间不展示上一条内容。
+  const outputHeight = size + footer
+  target.width = Math.round(size * pixelRatio); target.height = Math.round(outputHeight * pixelRatio)
+  target.style.height = `${outputHeight}px`
+  const value = content.value
   const qrCanvas = document.createElement('canvas')
   const qrOptions: QRCodeToDataURLOptions = {
     width: size * pixelRatio,
@@ -59,12 +64,11 @@ async function drawQrCode(): Promise<string> {
     color: { dark: config.fgColor, light: config.bgColor },
   }
   try {
-    await QRCode.toCanvas(qrCanvas, content.value, qrOptions)
+    await QRCode.toCanvas(qrCanvas, value, qrOptions)
+    if (id !== generation.value || disposed) return ''
     const logo = await loadLogo(config.logo || '')
     if (id !== generation.value || disposed || canvasRef.value !== target) return ''
-    const outputHeight = size + footer
-    target.width = Math.round(size * pixelRatio); target.height = Math.round(outputHeight * pixelRatio)
-    target.style.height = `${outputHeight}px`
+    if (config.logo && !logo) emit('logo-error', config.logo)
     const context = target.getContext('2d')
     if (!context) throw new Error('当前浏览器不支持 Canvas')
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
@@ -85,20 +89,24 @@ async function drawQrCode(): Promise<string> {
       context.lineWidth = Math.max(1, Number(config.lineWidth) || 2); context.strokeStyle = config.lineColor
       const inset = context.lineWidth / 2; context.strokeRect(inset, inset, size - context.lineWidth, outputHeight - context.lineWidth)
     }
-    try { currentDataUrl = target.toDataURL('image/png'); downloadable.value = true; emit('qrCode', currentDataUrl) }
-    catch (cause) { currentDataUrl = ''; downloadable.value = false; emit('error', cause instanceof Error ? cause : new Error('二维码图片导出失败')) }
-    emit('ready', content.value)
-    return currentDataUrl
+    currentDataUrl.value = target.toDataURL('image/png')
+    emit('qrCode', currentDataUrl.value)
+    emit('ready', value)
+    return currentDataUrl.value
   } catch (cause) {
-    if (id === generation.value && !disposed) emit('error', cause instanceof Error ? cause : new Error(String(cause)))
+    if (id === generation.value && !disposed) {
+      target.width = Math.round(size * pixelRatio)
+      currentDataUrl.value = ''
+      emit('error', cause instanceof Error ? cause : new Error(String(cause)))
+    }
     return ''
   }
 }
 function download(filename = 'dzs-qrcode.png') {
-  if (!currentDataUrl) return
-  const link = document.createElement('a'); link.href = currentDataUrl; link.download = filename; link.click()
+  if (!currentDataUrl.value || disposed) return
+  const link = document.createElement('a'); link.href = currentDataUrl.value; link.download = filename; link.click()
 }
-watch(() => props.option, () => { if (canvasRef.value) void drawQrCode() }, { deep: true })
+watch(() => props.option, () => { if (canvasRef.value) void drawQrCode() }, { deep: true, flush: 'sync' })
 onMounted(() => { void drawQrCode() })
 onBeforeUnmount(() => { disposed = true; generation.value++ })
 defineExpose<DzsQrCodeExpose>({ drawQrCode, getContent: () => content.value, download })

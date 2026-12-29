@@ -70,7 +70,8 @@ export function exportExcel(
     const rows = result.data[name]
     const matrix = result.jsonData[name]
     if (!rows && !matrix) throw new Error('导出需要读取 data 或 jsonData 格式')
-    const sheet = rows ? XLSX.utils.json_to_sheet(rows) : XLSX.utils.aoa_to_sheet(matrix)
+    // 对象行无法还原重复表头、全空列或空白行。
+    const sheet = matrix ? XLSX.utils.aoa_to_sheet(matrix) : XLSX.utils.json_to_sheet(rows)
     XLSX.utils.book_append_sheet(workbook, sheet, name.slice(0, 31) || 'Sheet1')
   }
   const bookType = format === 'csv' ? 'csv' : format

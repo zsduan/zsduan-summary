@@ -1,3 +1,5 @@
+import { parseDate } from './internal/parse-date'
+
 export type DateInput = Date | string | number
 export interface FormatTimeOptions {
   date?: DateInput
@@ -10,12 +12,6 @@ export interface DateInfo { year: number; month: number; day: number; hour: numb
 export interface TimeDiffResult { allday: number; day: number; hours: number; allHours: number; minutes: number; allMinutes: number; seconds: number; allSeconds: number; timeDiff: number }
 export interface TimePositionResult { previousDate: string; nextDate: string; nowDate: string; dateInfo: DateInfo }
 export interface TimeDateResult { format: string; date: Date; dateInfo: DateInfo; num: number }
-
-function parseDate(value?: DateInput): Date {
-  const date = value === undefined ? new Date() : value instanceof Date ? new Date(value.getTime()) : new Date(typeof value === 'string' ? value.replace(/-/g, '/').replace('T', ' ').slice(0, 19) : value)
-  if (Number.isNaN(date.getTime())) throw new Error('时间格式错误')
-  return date
-}
 
 function formatDate(date: Date, format = 'yyyy-MM-dd HH:mm:ss'): string {
   if (typeof format !== 'string') throw new TypeError('format 必须是字符串')

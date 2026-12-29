@@ -47,6 +47,10 @@ export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'u
   const ownedUrls = new Set<string>()
   const rejectedUploads = new WeakSet<UploadRawFile>()
   let alive = true
+  // Element Plus 的首个 onChange 就可能携带整批文件，包括尚未逐个通知的项。
+  function acceptedFiles(list: UploadFile[]): DzsUploadItem[] {
+    return list.filter(file => file.status !== 'ready' || !file.raw || !validate(file.raw))
+  }
   function publish() {
     const result = fileList.value.map(file => ({ ...file }))
     emit('update:modelValue', result)
@@ -87,7 +91,7 @@ export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'u
     publish()
     emit('upload-success', info, response)
   }
-  function handleError(error: Error, file: UploadFile, list: UploadFile[]) { fileList.value = list as DzsUploadItem[]; report(error, file); publish() }
+  function handleError(error: Error, file: UploadFile, list: UploadFile[]) { fileList.value = acceptedFiles(list); report(error, file); publish() }
   function customUpload(file: DzsUploadItem) {
     if (!props.uploadFun) { report('请提供 upload-fun', file); return }
     file.status = 'uploading'
@@ -112,7 +116,7 @@ export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'u
   }
   const handleChange: UploadProps['onChange'] = (file, list) => {
     if (file.status !== 'ready' || !file.raw) return
-    fileList.value = list as DzsUploadItem[]
+    fileList.value = acceptedFiles(list)
     const error = validate(file.raw)
     if (error) {
       const raw = file.raw
@@ -128,7 +132,7 @@ export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'u
       return
     }
     if (!file.url) { file.url = URL.createObjectURL(file.raw); ownedUrls.add(file.url) }
-    const fileIndex = list.findIndex(item => item.uid === file.uid)
+    const fileIndex = fileList.value.findIndex(item => item.uid === file.uid)
     Object.assign(file, { fromItem: kind, file: file.raw, data: file.raw, fileIndex })
     emit('select', { ...file })
     if (props.uploadFun && props.autoUpload) {
@@ -140,7 +144,7 @@ export function useUpload(props: UploadCommonProps, emit: UploadEvents, kind: 'u
     }
   }
   const handleRemove: UploadProps['onRemove'] = (file, list) => {
-    fileList.value = list as DzsUploadItem[]
+    fileList.value = acceptedFiles(list)
     publish()
     emit('upload-remove', [...fileList.value], file as DzsUploadItem)
   }

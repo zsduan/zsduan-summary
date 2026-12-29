@@ -96,6 +96,10 @@ watch(() => props.tableHeader, columns => {
   if (!searchable.some(column => (column.key ?? column.props?.prop) === searchKey.value)) searchKey.value = searchable[0]?.key ?? String(searchable[0]?.props?.prop ?? '')
 }, { deep: true, immediate: true })
 const visibleHeaders = computed(() => filterColumns(props.tableHeader, hiddenColumns.value))
+// 最后一列隐藏时内表会卸载，先由内表通知父级清空选择。
+watch(() => visibleHeaders.value.length, count => {
+  if (!count && getSelectionRows().length) clearSelection()
+})
 const treeChildren = computed(() => {
   const tree = attrs.treeProps ?? attrs['tree-props'] ?? props.tableOptions.treeProps ?? props.tableOptions['tree-props']
   return String((tree as { children?: string } | undefined)?.children || 'children')

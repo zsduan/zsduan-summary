@@ -1,7 +1,7 @@
 {
   "name": "dzs-ui",
   "private": true,
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "基于 Vue 3 的组件库与工具函数，支持 Element Plus 主题同步",
   "type": "module",
   "license": "MIT",
@@ -180,6 +180,8 @@
   "sideEffects": [
     "**/*.css",
     "**/*.scss",
+    "**/vendor/qrcode/**",
+    "**/vendor/dijkstrajs/**",
     "**/vendor/tinymce/**/*.mjs",
     "**/vendor/tinymce/**/*.cjs"
   ],

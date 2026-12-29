@@ -8,7 +8,7 @@ function saveInput(event: Event) { debouncedValue.value = (event.target as HTMLI
 
 <template>
   <div class="demo-box directive-demo">
-    <label>防抖输入 <el-input v-model="inputValue" v-dzs-debounce="{ time: 500, callback: saveInput }" placeholder="停止输入 500ms 后更新" /></label>
+    <label>防抖输入 <el-input v-model="inputValue" v-dzs-debounce="{ time: 500, event: 'input', callback: saveInput }" placeholder="停止输入 500ms 后更新" /></label>
     <p>防抖结果：{{ debouncedValue }}</p>
     <dzs-button v-dzs-throttle="{ time: 1000, event: 'click', callback: () => clicks++ }">节流点击（1 秒一次）</dzs-button>
     <span>执行次数：{{ clicks }}</span>

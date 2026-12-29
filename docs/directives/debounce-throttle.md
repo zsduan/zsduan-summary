@@ -13,7 +13,7 @@ import DirectivesDemo from '../demos/directives-demo.vue'
 <template #source>
 
 ```vue
-<el-input v-dzs-debounce="{ time: 500, callback: saveInput }" />
+<el-input v-dzs-debounce="{ time: 500, event: 'input', callback: saveInput }" />
 <dzs-button v-dzs-throttle="{ time: 1000, event: 'click', callback: save }">保存</dzs-button>
 ```
 

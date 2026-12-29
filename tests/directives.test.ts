@@ -13,6 +13,49 @@ function mountWithDirectives(template: string, setup: () => Record<string, unkno
 }
 
 describe('Vue 3 自定义指令', () => {
+  it('内联配置随输入和计数更新，保留定时器、最新回调和节流间隔', async () => {
+    vi.useFakeTimers()
+    const input = ref(''), count = ref(0)
+    const first = vi.fn(), second = vi.fn()
+    const callback = ref(first)
+    const wrapper = mountWithDirectives(`<div>
+      <input v-model="input" v-dzs-debounce="{ time: 150, callback }" />
+      <button v-dzs-throttle="{ time: 1000, callback: () => count++ }">{{ count }}</button>
+    </div>`, () => ({ input, count, callback }))
+    await wrapper.get('input').setValue('orders-123')
+    callback.value = second
+    for (let i = 0; i < 3; i++) {
+      await wrapper.get('button').trigger('click')
+      await vi.advanceTimersByTimeAsync(60)
+    }
+    expect(first).not.toHaveBeenCalled()
+    expect(second).toHaveBeenCalledOnce()
+    expect(count.value).toBe(1)
+    wrapper.unmount()
+  })
+  it.each(['debounce', 'throttle'])('%s 记录实际监听的事件，支持原地修改和替换对象', async directive => {
+    vi.useFakeTimers()
+    const calls: string[] = []
+    const callback = (e: Event) => calls.push(e.type)
+    const config = ref({ time: 0, event: 'click', callback })
+    const wrapper = mountWithDirectives(`<button v-dzs-${directive}="config">Run</button>`, () => ({ config }))
+    const button = wrapper.get('button')
+    const fire = async () => {
+      await button.trigger('click')
+      await vi.runOnlyPendingTimersAsync()
+      await button.trigger('input')
+      await vi.runOnlyPendingTimersAsync()
+    }
+    await fire()
+    config.value.event = 'input'
+    await nextTick()
+    await fire()
+    config.value = { time: 0, event: 'input', callback }
+    await nextTick()
+    await fire()
+    expect(calls).toEqual(['click', 'input', 'input'])
+    wrapper.unmount()
+  })
   it('防抖在最后一次输入后执行一次，并在卸载时清理定时器', async () => {
     vi.useFakeTimers()
     const callback = vi.fn()

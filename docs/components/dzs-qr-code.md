@@ -96,7 +96,7 @@ const calendar: DzsQrCodeOptions = {
 | --- | --- | --- | --- |
 | `drawQrCode` | 重绘并返回图片 data URL | 无 | `Promise<string>` |
 | `getContent` | 获取当前内容 | 无 | `string` |
-| `download` | 下载当前二维码 | `filename?: string` | `void` |
+| `download` | 下载当前二维码，绘制中或绘制失败时无操作 | `filename?: string` | `void` |
 
 ## option 配置
 

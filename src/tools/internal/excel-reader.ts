@@ -31,6 +31,10 @@ export async function parseWorkbook({ source, name, formats, tableConfig }: Exce
     if (selected.has('formulae')) result.formulae[name] = XLSX.utils.sheet_to_formulae(sheet)
     if (selected.has('TextUtf16')) result.TextUtf16[name] = XLSX.utils.sheet_to_txt(sheet)
     if (selected.has('html')) {
+      if (!sheet['!ref']) {
+        result.html[name] = ''
+        continue
+      }
       const style = tableConfig ?? {}
       result.html[name] =
         `${XLSX.utils.sheet_to_html(sheet)}<style>table{border-collapse:collapse}td{border:${style.border ?? '1px solid #ccc'};padding:${style.padding ?? '5px'}}</style>`

@@ -43,6 +43,10 @@ export function resolveQrCodeContent(options: DzsQrCodeOptions = {}): string {
 }
 export function createGeoPayload(latitude: number | string, longitude: number | string, query = '') { return `geo:${latitude},${longitude}${query ? `?q=${encodeURIComponent(query)}` : ''}` }
 export function createCalendarPayload(options: { title: string; start: string; end: string; location?: string; description?: string }): string {
-  const stamp = (value: string) => value.replace(/[-:]/g, '').replace(/\.\d+/, '').replace(/Z?$/, 'Z')
+  const stamp = (value: string) => {
+    // 保留无时区输入原有的 UTC 语义，显式偏移必须先换算为 UTC。
+    const utc = /[+-]\d{2}:?\d{2}$/.test(value) ? new Date(value).toISOString() : value
+    return utc.replace(/[-:]/g, '').replace(/\.\d+/, '').replace(/Z?$/i, 'Z')
+  }
   return ['BEGIN:VEVENT', `SUMMARY:${escapeVCard(options.title)}`, `DTSTART:${stamp(options.start)}`, `DTEND:${stamp(options.end)}`, ...(options.location ? [`LOCATION:${escapeVCard(options.location)}`] : []), ...(options.description ? [`DESCRIPTION:${escapeVCard(options.description)}`] : []), 'END:VEVENT'].join('\r\n')
 }

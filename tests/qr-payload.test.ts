@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { createCalendarPayload, createEmailPayload, createGeoPayload, createSmsPayload, createVCardPayload, createWifiPayload, resolveQrCodeContent } from '../src/components/dzs-qr-code/payload'
 
 describe('二维码快捷内容', () => {
+  it('日历事件的时区偏移转换为 UTC，跨日换算并去掉毫秒', () => {
+    const event = createCalendarPayload({ title: '会议', start: '2026-12-25T09:00:00+08:00', end: '2026-12-25T23:00:00.123-05:00' })
+    expect(event).toContain('DTSTART:20261225T010000Z\r\nDTEND:20261226T040000Z')
+  })
   it('直接解析组件快捷配置，保留 value 和默认内容', () => {
     expect(resolveQrCodeContent({ vcard: { name: '张三;测试', phone: '13800000000', email: 'a@example.com', organization: 'dzs-ui', url: 'https://example.com' } }))
       .toBe('BEGIN:VCARD\r\nVERSION:3.0\r\nFN:张三\\;测试\r\nTEL:13800000000\r\nEMAIL:a@example.com\r\nORG:dzs-ui\r\nURL:https://example.com\r\nEND:VCARD')

@@ -41,7 +41,7 @@ const props = withDefaults(defineProps<DzsHeaderButtonProps>(), {
   rules: () => ['add', 'import', 'export', 'export-all', 'export-current', 'export-select', 'delete'],
 })
 const emit = defineEmits<{
-  (event: DzsHeaderButtonAction): void
+  (event: 'add' | 'export' | 'exportAll' | 'exportCurrent' | 'exportSelect' | 'batchDelete'): void
   (event: 'btnClick', action: DzsHeaderButtonAction): void
   (event: 'changeFile', files: DzsUploadFileItem[]): void
 }>()

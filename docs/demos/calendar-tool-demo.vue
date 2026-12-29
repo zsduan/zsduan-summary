@@ -4,7 +4,10 @@ import { getCalendar, getSolarByLunar } from '../../src/tools/calendar'
 
 const { mode } = defineProps<{ mode: 'calendar' | 'lunar-to-solar' }>()
 const date = ref('2026-12-25')
-const calendar = computed(() => getCalendar(date.value))
+const calendar = computed(() => {
+  try { return getCalendar(date.value) }
+  catch { return undefined }
+})
 const lunarResult = computed(() => getSolarByLunar({ year: 2027, month: '正月', day: '初一' }))
 </script>
 
@@ -12,12 +15,13 @@ const lunarResult = computed(() => getSolarByLunar({ year: 2027, month: '正月'
   <div class="calendar-tool-demo">
     <template v-if="mode === 'calendar'">
       <h3>效果展示</h3>
-      <div class="calendar-card">
+      <div v-if="calendar" class="calendar-card">
         <div class="calendar-card__festival">{{ calendar.gregorianFestival || '暂无节日' }}</div>
         <div class="calendar-card__week">{{ calendar.weekday }}</div>
         <strong>{{ calendar.gregorianDay }}</strong>
         <div>{{ calendar.lunarMonthCn }}{{ calendar.lunarDayCn }}</div>
       </div>
+      <p v-else>所选日期超出农历数据范围，请重新选择。</p>
       <h3>基础用法</h3>
       <el-date-picker v-model="date" type="date" value-format="YYYY-MM-DD" />
       <pre class="calendar-result">{{ JSON.stringify(calendar, null, 2) }}</pre>

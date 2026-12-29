@@ -37,7 +37,7 @@ const result = getCalendar({
 | 参数 | 说明 | 默认值 |
 | --- | --- | --- |
 | option | 配置对象或需要转换的时间，可直接传时间值 | 当前时间 |
-| option.time | 需要转换的时间，支持字符串、Date、时间戳 | 当前时间 |
+| option.time | 支持字符串、Date、毫秒时间戳（含 0）。`YYYY-MM-DD` 按本地日期解析，带时区的时间先换算为本地时间 | 当前时间 |
 | option.success | 成功回调，参数为完整日历对象 | — |
 | option.fail | 日期无效时的失败回调 | — |
 
@@ -47,7 +47,7 @@ const result = getCalendar({
 | --- | --- | --- |
 | getCalendar(option) | `CalendarResult` | 公历与农历日历对象，字段见下表；success 接收同一对象，日期无效时触发 fail 并抛出错误 |
 
-日历对象字段：
+数据表覆盖农历 1900 年至 2049 年，公历日期超出范围时触发 `fail` 并抛出错误。将结果传回 `getSolarByLunar` 时请同时传入 `isLeap`，以区分同名月份。
 
 | 名称 | 数据类型 | 说明 |
 | --- | --- | --- |
@@ -60,6 +60,7 @@ const result = getCalendar({
 | seconds | `string \| null` | 秒，两位数，`00`–`59` |
 | lunarYear | `string \| null` | 农历年份数字字符串 |
 | lunarMonth | `string \| null` | 农历月份数字字符串 |
+| isLeap | `boolean` | 是否为闰月，闰月的 `lunarMonthCn` 含“闰”字 |
 | lunarDay | `string \| null` | 农历日号数字字符串 |
 | lunarYearCn | `string` | 农历天干地支纪年 |
 | lunarMonthCn | `string` | 农历中文月份，如 `正月`、`冬月`、`腊月` |

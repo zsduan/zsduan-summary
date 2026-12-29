@@ -1,7 +1,7 @@
 import type { Directive, DirectiveBinding } from 'vue'
 import type { DzsDebounceBinding, DzsDirectiveCallback } from './types'
 
-interface State { listener: (event: Event) => void; timer?: ReturnType<typeof setTimeout>; value: DzsDebounceBinding }
+interface State { event: string; listener: (event: Event) => void; timer?: ReturnType<typeof setTimeout>; value: DzsDebounceBinding }
 const states = new WeakMap<HTMLElement, State>()
 
 function callbackOf(value: DzsDebounceBinding): DzsDirectiveCallback | undefined {
@@ -16,9 +16,15 @@ function eventOf(el: HTMLElement, value: DzsDebounceBinding) {
 }
 function attach(el: HTMLElement, binding: DirectiveBinding<DzsDebounceBinding>) {
   const old = states.get(el)
-  if (old) { el.removeEventListener(eventOf(el, old.value), old.listener); clearTimeout(old.timer) }
   const value = binding.value
+  const event = eventOf(el, value)
+  if (old?.event === event) {
+    old.value = value
+    return
+  }
+  if (old) { el.removeEventListener(old.event, old.listener); clearTimeout(old.timer) }
   const state: State = {
+    event,
     value,
     listener: event => {
       clearTimeout(state.timer)
@@ -26,16 +32,17 @@ function attach(el: HTMLElement, binding: DirectiveBinding<DzsDebounceBinding>) 
     },
   }
   states.set(el, state)
-  el.addEventListener(eventOf(el, value), state.listener)
+  el.addEventListener(event, state.listener)
 }
 
 export const debounceDirective: Directive<HTMLElement, DzsDebounceBinding> = {
+  deep: true,
   mounted: attach,
-  updated(el, binding) { if (binding.value !== binding.oldValue) attach(el, binding) },
+  updated: attach,
   beforeUnmount(el) {
     const state = states.get(el)
     if (!state) return
-    el.removeEventListener(eventOf(el, state.value), state.listener)
+    el.removeEventListener(state.event, state.listener)
     clearTimeout(state.timer)
     states.delete(el)
   },

@@ -4,6 +4,8 @@
  * @date 2026-12-11
  * */
 
+import { parseDate } from './internal/parse-date'
+
 export type CalendarResult = {
     /** 公历年 */
     gregorianYear: string | null;
@@ -23,6 +25,8 @@ export type CalendarResult = {
     lunarYear: string | null;
     /** 农历月 */
     lunarMonth: string | null;
+    /** 是否为农历闰月 */
+    isLeap: boolean;
     /** 农历日 */
     lunarDay: string | null;
     /** 农历天干地支纪年 */
@@ -51,6 +55,7 @@ function emptyCalendar(): CalendarResult { return {
     seconds: null,
     lunarYear: null,
     lunarMonth: null,
+    isLeap: false,
     lunarDay: null,
     lunarYearCn: "",
     lunarMonthCn: "",
@@ -62,7 +67,7 @@ function emptyCalendar(): CalendarResult { return {
 } }
 
 // 年份列表
-let lunarInfo = [
+const lunarInfo = [
     0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0,
     0x09ad0, 0x055d2, 0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540,
     0x0d6a0, 0x0ada2, 0x095b0, 0x14977, 0x04970, 0x0a4b0, 0x0b4b5, 0x06a50,
@@ -297,93 +302,29 @@ function monthDays(year: number, month: number) {
     return lunarInfo[year - 1900] & (0x10000 >> month) ? 30 : 29;
 }
 
-//==== 算出农历, 传入日期对象, 传回农历日期对象
-//     该对象属性有 农历年year 农历月month 农历日day 是否闰年isLeap yearCyl dayCyl monCyl
-function Lunar(objDate: Date): {
-    year: number,
-    month: number,
-    day: number,
-    isLeap: boolean,
-    leap: number,
-    yearCyl: number,
-    dayCyl: number,
-    monCyl: number,
-} {
-    let i,
-        temp = 0;
-    let baseDate = new Date(1900, 0, 31);
-    let offset = Math.floor((objDate.getTime() - baseDate.getTime()) / 86400000);
-
-    let dayCyl = offset + 40;
-    let monCyl = 14;
-
-    for (i = 1900; i < 2050 && offset > 0; i++) {
-        temp = lYearDays(i);
-        offset -= temp;
-        monCyl += 12;
-    }
-    if (offset < 0) {
-        offset += temp;
-        i--;
-        monCyl -= 12;
-    }
-    //农历年
-    let year = i;
-    let yearCyl = i - 1864;
-
-    let leap = leapMonth(i); //闰哪个月
-    let isLeap = false; //是否闰年
-
-    for (i = 1; i < 13 && offset > 0; i++) {
-        //闰月
-        if (leap > 0 && i === leap + 1 && isLeap === false) {
-            --i;
-            isLeap = true;
-            temp = leapDays(year);
-        } else {
-            temp = monthDays(year, i);
+function solarToLunar(date: Date) {
+    // 只比较本地年月日的 UTC 日序，避开夏令时和历史时区偏移。
+    const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+    let offset = (day - Date.UTC(DATA_MIN, 0, 31)) / 86400000;
+    for (let year = DATA_MIN; year <= DATA_MAX && offset >= 0; year++) {
+        const length = lYearDays(year);
+        if (offset >= length) {
+            offset -= length;
+            continue;
         }
-
-        //解除闰月
-        if (isLeap === true && i === leap + 1) {
-            isLeap = false;
-        }
-
-        offset -= temp;
-        if (isLeap === false) {
-            monCyl++;
+        const leap = leapMonth(year);
+        for (let month = 1; month <= 12; month++) {
+            const days = monthDays(year, month);
+            if (offset < days) return { year, month, day: offset + 1, isLeap: false };
+            offset -= days;
+            if (month === leap) {
+                const extra = leapDays(year);
+                if (offset < extra) return { year, month, day: offset + 1, isLeap: true };
+                offset -= extra;
+            }
         }
     }
-
-    if (offset === 0 && leap > 0 && i === leap + 1)
-        if (isLeap) {
-            isLeap = false;
-        } else {
-            isLeap = true;
-            --i;
-            --monCyl;
-        }
-
-    if (offset < 0) {
-        offset += temp;
-        --i;
-        --monCyl;
-    }
-    //农历月
-    let month = i;
-    //农历日
-    let day = offset + 1;
-
-    return {
-        year: year,
-        month: month,
-        day: day,
-        isLeap: isLeap,
-        leap: leap,
-        yearCyl: yearCyl,
-        dayCyl: dayCyl,
-        monCyl: monCyl,
-    };
+    throw new RangeError(`日期超出农历数据表范围（农历 ${DATA_MIN}–${DATA_MAX} 年）`);
 }
 
 //==== 中文日期 m为传入月份，d为传入日期
@@ -498,19 +439,10 @@ function getSolarTerm(GY: number, GD: number, GM: number) {
 }
 
 // 获取传统节日
-function getTraditionalFestival(mouth: string, day: string, now: Date) {
-
-    let Festival = traditional_festival.filter((item) => {
-        return item.mouth == mouth && item.day == day;
-    });
-    // 处理腊月廿九 就是过年的问题
-    if (mouth === '腊月' && day == '廿九' && now != null && typeof now === 'object') {
-        let lunarDayCn = cDay(now.getMonth(), now.getDate()).lunarDayCn;
-        if (lunarDayCn !== '三十') {
-            return "春节"
-        }
-    }
-    return Festival.length ? Festival[0].name : "";
+function getTraditionalFestival(lunar: ReturnType<typeof solarToLunar>, month: string, day: string) {
+    if (lunar.isLeap) return "";
+    if (lunar.month === 12 && lunar.day === monthDays(lunar.year, 12)) return "除夕";
+    return traditional_festival.find(item => item.mouth === month && item.day === day)?.name ?? "";
 }
 
 // 获取公立节日
@@ -552,27 +484,16 @@ type options = {
  *   lunarFestival: "", //农历节日
  * }
 */
-export function getCalendar(option?: options | string): CalendarResult {
-    let options: { time: string | number | Date, success: (reslut: CalendarResult) => void, fail: (error: any) => void } = {
-        time: "",
-    success: () => { },
-    fail: () => { },
-    }
-    if (option && typeof option !== "object") {
-        options.time = option;
-        option = {};
-    }
-    Object.assign(options, option);
+export function getCalendar(option?: options | string | number | Date): CalendarResult {
+    const options: options = option && typeof option === "object" && !(option instanceof Date)
+        ? option : { time: option };
+    let now: Date;
+    let lDObj: ReturnType<typeof solarToLunar>;
     try {
-        options.time = options.time ? new Date(options.time as string | number | Date) : new Date();
+        now = parseDate(options.time ?? undefined);
+        lDObj = solarToLunar(now);
     } catch (error) {
-        options.fail(error);
-        throw error
-    }
-    const now = options.time as Date;
-    if (!(now instanceof Date) || Number.isNaN(now.getTime())) {
-        const error = new Error("时间格式错误");
-        options.fail(error);
+        options.fail?.(error as Error);
         throw error;
     }
     const calendar = emptyCalendar();
@@ -603,13 +524,10 @@ export function getCalendar(option?: options | string): CalendarResult {
     calendar.seconds = seconds;
     calendar.gregorianFestival = getFestival(Number(month), Number(date));
 
-    //去掉时分秒的日期
-    let sDObj = new Date(GY, GM, GD);
-    let lDObj = Lunar(sDObj);
-
     //农历年月日、生肖年
     calendar.lunarYear = lDObj.year.toString();
     calendar.lunarMonth = lDObj.month.toString();
+    calendar.isLeap = lDObj.isLeap;
     calendar.lunarDay = lDObj.day.toString();
 
     // 如果年份小于今年 则 多减去1年
@@ -620,17 +538,13 @@ export function getCalendar(option?: options | string): CalendarResult {
         calendar.zodiacYear = zodiacs[(GY - 4) % 12];
         calendar.lunarYearCn = cyclical(GY - 1900 + 36);
     }
-    calendar.lunarMonthCn = cDay(lDObj.month, lDObj.day).lunarMonthCn;
-    calendar.lunarDayCn = cDay(lDObj.month, lDObj.day).lunarDayCn;
-
-    calendar.lunarFestival = getTraditionalFestival(
-        calendar.lunarMonthCn,
-        calendar.lunarDayCn,
-        now
-    );
+    const localized = cDay(lDObj.month, lDObj.day);
+    calendar.lunarMonthCn = (lDObj.isLeap ? "闰" : "") + localized.lunarMonthCn;
+    calendar.lunarDayCn = localized.lunarDayCn;
+    calendar.lunarFestival = getTraditionalFestival(lDObj, calendar.lunarMonthCn, calendar.lunarDayCn);
     //节气
     calendar.solarTerm = getSolarTerm(GY, GD, GM);
-    options.success(calendar);
+    options.success?.(calendar);
     return calendar;
 }
 
@@ -693,7 +607,7 @@ export type LunarToSolarResult = {
 };
 
 const CN_NUM: Record<string, number> = {
-    零: 0, 一: 1, 二: 2, 三: 3, 四: 4,
+    一: 1, 二: 2, 三: 3, 四: 4,
     五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10,
 };
 
@@ -770,7 +684,7 @@ function parseLunarDay(input: number | string): number | null {
     if (CN_NUM[s] !== undefined) return CN_NUM[s]; // 一..九 等裸中文
     const first = s.charAt(0);
     const tail = CN_NUM[s.charAt(1)];
-    if (s.length === 2 && tail !== undefined) {
+    if (s.length === 2 && tail >= 1 && tail <= 9) {
         if (first === "初") return tail;      // 初一..初九
         if (first === "十") return 10 + tail; // 十一..十九
         if (first === "廿") return 20 + tail; // 廿一..廿九
@@ -844,14 +758,8 @@ export function getSolarByLunar(option: LunarToSolarOptions): LunarToSolarResult
 
     try {
         // ---- 1/2. 定农历年: year(绝对) 优先, 否则 当年 + offset(相对) ----
-        let absYear: number;
-        if (option.year != null) {
-            absYear = Math.trunc(option.year);
-        } else {
-            const thisYear = new Date().getFullYear();
-            absYear = thisYear + Math.trunc(option.offset ?? 0);
-        }
-        if (absYear < MIN_YEAR || absYear > MAX_YEAR) {
+        const absYear = option.year ?? new Date().getFullYear() + (option.offset ?? 0);
+        if (!Number.isInteger(absYear) || absYear < MIN_YEAR || absYear > MAX_YEAR) {
             throw new Error("农历年 " + absYear + " 超出允许范围 [" + MIN_YEAR + ", " + MAX_YEAR + "]");
         }
         if (absYear < DATA_MIN || absYear > DATA_MAX) {
@@ -862,7 +770,7 @@ export function getSolarByLunar(option: LunarToSolarOptions): LunarToSolarResult
 
         // ---- 3. 月份必填: 数字 1-12 或 中文月名(正月/二月…冬月/腊月) ----
         const parsedMonth = parseLunarMonth(option.month);
-        if (parsedMonth.month == null) {
+        if (parsedMonth.month == null || !Number.isInteger(parsedMonth.month) || parsedMonth.month < 1 || parsedMonth.month > 12) {
             throw new Error(
                 "农历月份 \"" + option.month + "\" 无法解析, 应为 1-12 的数字或 正月/二月…冬月/腊月 等中文(可带\"闰\"前缀)"
             );
@@ -878,7 +786,7 @@ export function getSolarByLunar(option: LunarToSolarOptions): LunarToSolarResult
 
         // ---- 4. 日: 默认初一, 支持中文; 并校验不超过该月实际天数 ----
         const day = parseLunarDay(option.day ?? "初一");
-        if (day == null) {
+        if (day == null || !Number.isInteger(day) || day < 1 || day > 30) {
             throw new Error("农历日 \"" + option.day + "\" 无法解析, 应为 1-30 或 初一..三十 等中文");
         }
         const monthLen = isLeap ? leapDays(absYear) : monthDays(absYear, month);
@@ -887,12 +795,10 @@ export function getSolarByLunar(option: LunarToSolarOptions): LunarToSolarResult
         }
 
         // ---- 5. 时分秒 ----
-        const hours = Math.trunc(option.hours ?? 0);
-        const minutes = Math.trunc(option.minutes ?? 0);
-        const seconds = Math.trunc(option.seconds ?? 0);
-        if (hours < 0 || hours > 23) throw new Error("时 " + hours + " 非法, 应为 0-23");
-        if (minutes < 0 || minutes > 59) throw new Error("分 " + minutes + " 非法, 应为 0-59");
-        if (seconds < 0 || seconds > 59) throw new Error("秒 " + seconds + " 非法, 应为 0-59");
+        const { hours = 0, minutes = 0, seconds = 0 } = option;
+        if (!Number.isInteger(hours) || hours < 0 || hours > 23) throw new Error("时 " + hours + " 非法, 应为 0-23");
+        if (!Number.isInteger(minutes) || minutes < 0 || minutes > 59) throw new Error("分 " + minutes + " 非法, 应为 0-59");
+        if (!Number.isInteger(seconds) || seconds < 0 || seconds > 59) throw new Error("秒 " + seconds + " 非法, 应为 0-59");
 
         // ---- 换算 ----
         // 关键(修复): 用 Date.UTC 做纯历法天数累加(UTC 全年无夏令时, 每天恰为
