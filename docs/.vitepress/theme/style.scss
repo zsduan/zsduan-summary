@@ -26,18 +26,45 @@
   .Layout:has(.VPDoc.has-sidebar) .docs-site-footer { margin-left: var(--vp-sidebar-width); }
 }
 
-.VPSidebar {
+// 将顶部留白移到滚动内容内，让吸顶标题和键盘定位共用同一偏移量。
+.Layout .VPSidebar {
+  --docs-sidebar-top: 0px;
+  padding-top: 0;
+  scroll-padding-top: calc(var(--docs-sidebar-top) + 32px);
   scrollbar-width: thin;
   scrollbar-color: var(--vp-c-divider) transparent;
+}
+.VPSidebar .VPSidebarItem.level-0 > .item {
+  position: sticky;
+  top: var(--docs-sidebar-top);
+  z-index: 1;
+  background-color: var(--vp-sidebar-bg-color);
+}
+@media (min-width: 960px) {
+  .Layout .VPSidebar { --docs-sidebar-top: var(--vp-nav-height); }
+  .VPSidebar > .curtain { top: 0; margin-top: 0; z-index: 2; }
+}
+@media (max-width: 959px) {
+  .VPSidebar > .nav { padding-top: 32px; }
 }
 .VPSidebar::-webkit-scrollbar { width: 6px; }
 .VPSidebar::-webkit-scrollbar-track { background: transparent; }
 .VPSidebar::-webkit-scrollbar-thumb { background: var(--vp-c-divider); border-radius: 6px; }
 
-// 移动端导航栏左右使用相同留白，让站点标题与右侧操作保持对齐。
-@media (max-width: 767px) {
+// 未显示侧栏时，导航栏左右使用相同留白。
+@media (max-width: 959px) {
   .VPNavBar .wrapper { padding-inline: 16px; }
   .VPNavBar .container { width: 100%; max-width: 100%; }
+}
+
+// 中等屏幕仍使用完整导航，给下拉菜单和右侧操作留出空间。
+@media (min-width: 768px) and (max-width: 1319px) {
+  .VPNavBar .VPNavBarSearch { padding-left: 12px; }
+  .VPNavBar .DocSearch-Button-Placeholder,
+  .VPNavBar .DocSearch-Button-Keys { display: none; }
+  .VPNavBar .DocSearch-Search-Icon { margin-right: 0; }
+  .VPNavBar .VPNavBarMenuLink,
+  .VPNavBar .VPNavBarMenuGroup > .button { padding-inline: clamp(4px, 5vw - 44px, 12px); }
 }
 
 // 文档内容占满侧栏与目录之间的空间，组件示例不再限制为窄正文。

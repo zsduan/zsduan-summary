@@ -4,15 +4,22 @@ import vueJsx from '@vitejs/plugin-vue-jsx'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import { hashRouter } from './hash-router'
 import { components } from '../../scripts/components'
+import { directivePages, tools } from './catalog'
 import { buildDate } from '../../scripts/build-paths'
 import { resolve } from 'node:path'
+
+// build:doc creates a root-domain build and a separate GitHub Pages subpath build.
+const base = process.env.DZS_DOCS_BASE || '/'
+const overview = { text: '功能总览', link: '/components/overview' }
+const componentLinks = components.map(({ text, link }) => ({ text, link }))
+const componentNavLinks = [...componentLinks, { text: '组合展示', link: '/combinations/backend-four' }]
 
 export default defineConfig({
   lang: 'zh-CN',
   title: 'dzs-ui',
   description: '基于 Vue 3 的业务组件与工具函数',
-  // build:doc creates a root-domain build and a separate GitHub Pages subpath build.
-  base: process.env.DZS_DOCS_BASE || '/',
+  base,
+  head: [['link', { rel: 'icon', href: base + 'logo.svg' }]],
   router: { prefetchLinks: false },
   outDir: process.env.DZS_DOCS_OUT_DIR || `../dist/${buildDate}/docs`,
   cleanUrls: false,
@@ -42,9 +49,8 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: 'https://github.com/zsduan/zsduan-summary', ariaLabel: '组件开源地址' }],
     nav: [
       { text: '快速开始', link: '/guide/installation' },
-      { text: '组件', items: components.map(({ text, link }) => ({ text, link })) },
+      { text: '组件', items: componentNavLinks },
       { text: '主题', link: '/guide/theme' },
-      { text: '组合展示', items: [{ text: '后台四件套', link: '/combinations/backend-four' }] },
       { text: 'Vue 指令', link: '/directives/' },
       { text: '工具函数', link: '/tools/' },
       { text: '更新日志', link: '/guide/changelog' },
@@ -56,39 +62,17 @@ export default defineConfig({
       ] },
     ],
     sidebar: [
+      { text: overview.text, items: [overview] },
       { text: '开始使用', items: [{ text: '安装与引入', link: '/guide/installation' }, { text: '主题与色彩', link: '/guide/theme' }, { text: '本地开发', link: '/guide/development' }, { text: '构建与部署', link: '/guide/deployment' }, { text: '更新日志', link: '/guide/changelog' }] },
-      { text: '组件', items: components.map(({ text, link }) => ({ text, link })) },
+      { text: '组件', items: componentLinks },
       { text: '组合展示', items: [{ text: '后台四件套', link: '/combinations/backend-four' }] },
       { text: 'Vue 指令', items: [
         { text: '指令总览', link: '/directives/' },
-        { text: '防抖与节流', link: '/directives/debounce-throttle' },
-        { text: '展开', link: '/directives/auto-expand' },
-        { text: '版本控制', link: '/directives/version' },
-        { text: '长按', link: '/directives/longpress' },
+        ...directivePages.map(({ text, link }) => ({ text, link })),
       ] },
       { text: '工具函数', items: [
         { text: '整体导入', link: '/tools/' },
-        { text: 'debounce 防抖', link: '/tools/debounce' },
-        { text: 'throttle 节流', link: '/tools/throttle' },
-        { text: 'deepClone 深拷贝', link: '/tools/deep-clone' },
-        { text: 'color 颜色工具', link: '/tools/color' },
-        { text: 'BinarySearchTree 二叉树', link: '/tools/binary-tree' },
-        { text: 'formatHtmlImages 图片处理', link: '/tools/format-html-images' },
-        { text: 'watermark 页面水印', link: '/tools/watermark' },
-        { text: '浏览器与 App 环境识别', link: '/tools/user-agent' },
-        { text: 'sendNotification 浏览器通知', link: '/tools/notification' },
-        { text: 'guid UUID', link: '/tools/guid' },
-        { text: 'Excel 读写', link: '/tools/excel' },
-        { text: 'SignalR 连接', link: '/tools/signalr' },
-        { text: 'fileSliceMerge 文件分片', link: '/tools/file-slice' },
-        { text: '加密、解密与 MD5', link: '/tools/crypto' },
-        { text: 'copy 剪贴板', link: '/tools/copy' },
-        { text: 'animateNumber 数字动画', link: '/tools/animate-number' },
-        { text: 'groupSort 分组与排序', link: '/tools/group-sort' },
-        { text: 'search 数组与树形搜索', link: '/tools/search' },
-        { text: '日期时间处理', link: '/tools/format-time' },
-        { text: '农历与公历换算', link: '/tools/calendar' },
-        { text: '请求相关工具', link: '/tools/request' },
+        ...tools.map(({ text, link }) => ({ text, link })),
       ] },
     ],
     search: { provider: 'local' },

@@ -10,10 +10,10 @@ hero:
   actions:
     - theme: brand
       text: 快速开始 →
-      link: /guide/installation
+      link: /components/overview
     - theme: alt
-      text: 探索组件
-      link: /components/dzs-button
+      text: 开始使用
+      link: /guide/installation
 features:
   - title: 熟悉的组件
     details: 原生 Button、图片上传、Markdown 与富文本，提供统一的 Vue 3 属性和事件接口。

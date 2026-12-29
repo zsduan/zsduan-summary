@@ -5,9 +5,10 @@ export function scrollActiveSidebar(sidebar: HTMLElement) {
   const container = sidebar.getBoundingClientRect()
   const item = active.getBoundingClientRect()
   if (item.height === 0) return
-  // The desktop sidebar has a sticky curtain under the navigation bar.
-  const topInset = Math.max(16, Number.parseFloat(getComputedStyle(sidebar).paddingTop) || 0)
-  const visibleTop = container.top + topInset
+  // Keep the active link below the sticky group title and desktop navigation.
+  const curtain = sidebar.querySelector<HTMLElement>('.curtain')
+  const heading = active.closest('.VPSidebarItem.level-0')?.querySelector<HTMLElement>('.level-0 > .item')
+  const visibleTop = container.top + Math.max(16, (curtain?.offsetHeight ?? 0) + (heading?.offsetHeight ?? 0))
   const visibleBottom = container.bottom - 16
   if (item.top >= visibleTop && item.bottom <= visibleBottom) return
   const center = (visibleTop + visibleBottom) / 2

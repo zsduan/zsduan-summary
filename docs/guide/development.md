@@ -17,7 +17,9 @@ pnpm dev:doc   # 文档站，http://127.0.0.1:5174
 
 ## 新增组件与校验
 
-在 `scripts/components.ts` 登记组件目录和文档标题，添加组件入口、同名 SCSS 与 Markdown 文档后运行 `pnpm generate`。它会同步导出、全局类型、安装列表、样式和包子路径，文档导航直接读取同一份清单。
+在 `scripts/components.ts` 登记组件目录、英文名、中文标题和分类，添加组件入口、同名 SCSS 与 Markdown 文档后运行 `pnpm generate`。它会同步导出、全局类型、安装列表、样式和包子路径。文档导航和[功能总览](../components/overview)读取同一份清单，卡片预览图在 `docs/.vitepress/theme/component-preview.vue` 中维护。
+
+工具类和 Vue 指令的文档入口在 `docs/.vitepress/catalog.ts` 登记，图标在 `docs/.vitepress/theme/feature-preview.vue` 中维护。同一页介绍多个工具方法时，可将方法名加入 `keywords`，便于在总览页搜索。
 
 运行 `pnpm check:generated` 检查清单同步情况，`pnpm lint` 检查代码，`pnpm format` 批量格式化源码。提交前运行 `pnpm verify`，覆盖类型、测试、组件库与文档构建、安装包和 Vue 3.3 兼容性。
 

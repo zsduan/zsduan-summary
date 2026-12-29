@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import TableDemo from '../demos/table-demo.vue'
+import TableJsxDemo from '../demos/table-jsx-demo.vue'
+</script>
+
 # Table 表格
 
 基于 `el-table`，融合 summary 与 admin 的列配置、操作列、分页、复选及侧栏工具。通过 `tableHeader`、`list`、`tableOptions` 和 `operationOption` 配置，支持 `user.profile.name` 这类嵌套字段。
@@ -10,8 +15,6 @@
 
 ```vue
 <script setup lang="ts">
-import TableDemo from '../demos/table-demo.vue'
-import TableJsxDemo from '../demos/table-jsx-demo.vue'
 import { ref } from 'vue'
 import { DzsTable } from 'dzs-ui/dzs-table'
 import type { TableHeader, DzsTableChange } from 'dzs-ui/dzs-table'
