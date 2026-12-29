@@ -1,0 +1,1 @@
+function n(t){if(t===void 0)return new Date;const r=typeof t=="string"&&/^\d{4}-\d{2}-\d{2}$/.test(t),e=new Date(r?t+"T00:00:00":t);if(Number.isNaN(e.getTime())||r&&e.getDate()!==Number(t.slice(-2)))throw new Error("时间格式错误");return e}export{n as p};
