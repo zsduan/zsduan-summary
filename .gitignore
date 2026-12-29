@@ -3,6 +3,8 @@ dist/
 docs/.vitepress/cache/
 docs/.vitepress/.temp/
 docs/.vitepress/dist/
+.artifacts/
+.verify/
 coverage/
 .github
 
