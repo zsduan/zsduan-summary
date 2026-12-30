@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { compile } from 'sass'
 import { ElDialog, ElDropdown, ElDropdownItem, ElMessageBox } from 'element-plus'
 import { DzsHeaderButton } from '../src/components/dzs-header-button'
 import { DzsDialog } from '../src/components/dzs-dialog'
@@ -70,6 +71,33 @@ describe('迁移的顶部操作栏', () => {
 })
 
 describe('迁移的 el-dialog 弹窗', () => {
+  it('普通和全屏状态下标题栏贴边、标题与两个按钮垂直居中', async () => {
+    const style = document.createElement('style')
+    style.textContent = compile('src/styles/components/dzs-dialog.scss', { loadPaths: ['node_modules'] }).css
+    document.body.appendChild(style)
+    const wrapper = mount(DzsDialog, {
+      props: { modelValue: true, title: '居中标题', backgroundColor: '#112233' },
+    })
+    wrappers.push(wrapper)
+    await flushPromises()
+    for (const fullscreen of [false, true]) {
+      await wrapper.setProps({ fullscreen })
+      const dialog = document.querySelector('.el-dialog.dzs-dialog')!
+      const header = dialog.querySelector('.el-dialog__header')!
+      expect(header.parentElement).toBe(dialog)
+      const dialogStyle = getComputedStyle(dialog)
+      expect([dialogStyle.paddingTop, dialogStyle.paddingLeft, dialogStyle.paddingRight]).toEqual(['0px', '0px', '0px'])
+      expect(getComputedStyle(header).backgroundColor).toBe('#112233')
+      expect(getComputedStyle(header).alignItems).toBe('center')
+      expect(getComputedStyle(header.querySelector('.dzs-dialog__header')!).alignItems).toBe('center')
+      const close = getComputedStyle(header.querySelector('.el-dialog__headerbtn')!)
+      const expand = getComputedStyle(header.querySelector('.dzs-dialog__fullscreen')!)
+      expect(close.position).toBe('static')
+      expect(close.height).toBe(expand.height)
+      expect(close.alignItems).toBe('center')
+      expect(expand.alignItems).toBe('center')
+    }
+  })
   it('默认模型和生命周期，标题/底部插槽保留', async () => {
     const wrapper = mount(DzsDialog, { props: { modelValue: true, title: '旧接口', options: { closeOnClickModal: false } }, slots: { title: '<strong>自定义标题</strong>', default: '内容', footer: '<button>完成</button>' } })
     wrappers.push(wrapper)

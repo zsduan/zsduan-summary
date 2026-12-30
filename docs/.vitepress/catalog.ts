@@ -91,22 +91,55 @@ export const tools = [
   link: '/tools/' + tool.slug,
 }))
 
-export const directivePages = [
+function directivePage(api: string, title: string) {
+  return { text: title, link: '/directives/' + api.replace(/^v-(dzs-)?/, ''), items: [{ api, title }] }
+}
+
+export const directiveGroups = [
   {
-    text: '防抖与节流',
-    link: '/directives/debounce-throttle',
-    items: [
-      { api: 'v-dzs-debounce', title: '输入防抖' },
-      { api: 'v-dzs-throttle', title: '点击节流' },
+    text: '表单输入',
+    pages: [
+      directivePage('v-dzs-focus', '自动聚焦'),
+      directivePage('v-phone-format', '手机号格式化'),
     ],
   },
-  { text: '展开', link: '/directives/auto-expand', items: [{ api: 'v-dzs-auto-expand', title: '自动展开' }] },
-  { text: '版本控制', link: '/directives/version', items: [{ api: 'v-version', title: '版本控制' }] },
-  { text: '长按', link: '/directives/longpress', items: [{ api: 'v-longpress', title: '长按' }] },
+  {
+    text: '事件处理',
+    pages: [
+      {
+        text: '防抖与节流',
+        link: '/directives/debounce-throttle',
+        items: [
+          { api: 'v-dzs-debounce', title: '输入防抖' },
+          { api: 'v-dzs-throttle', title: '点击节流' },
+        ],
+      },
+      directivePage('v-prevent-re-click', '防重复点击'),
+      directivePage('v-longpress', '长按'),
+    ],
+  },
+  {
+    text: '元素交互',
+    pages: [
+      directivePage('v-dzs-draggable', '元素拖拽'),
+      directivePage('v-dzs-resize', '元素尺寸变化'),
+      directivePage('v-dzs-auto-expand', '自动展开'),
+    ],
+  },
+  {
+    text: '内容展示',
+    pages: [
+      directivePage('v-dzs-watermark', '单行文本水印'),
+      directivePage('v-highlight', '关键词高亮'),
+      directivePage('v-version', '版本控制'),
+    ],
+  },
 ]
 
-const directives = directivePages.flatMap(({ link, items }) =>
-  items.map(({ api, title }) => ({ api, title, link, slug: api.replace(/^v-(dzs-)?/, '') })),
+const directives = directiveGroups.flatMap(({ text: category, pages }) =>
+  pages.flatMap(({ link, items }) =>
+    items.map(({ api, title }) => ({ api, title, category, link, slug: api.replace(/^v-(dzs-)?/, '') })),
+  ),
 )
 
 interface Entry {

@@ -6,6 +6,8 @@ import ToolCatalogDemo from '../demos/tool-catalog-demo.vue'
 
 在页面上平铺固定水印，可通过 `clearWatermark` 清除。示例使用较深文字、更高透明度和较疏的间距，便于看清水印覆盖效果。
 
+只需给某个容器添加一行文字时，可使用 [v-dzs-watermark 指令](../directives/watermark)。局部水印和页面水印可独立更新、清除。
+
 ## 效果展示
 
 <DemoBlock>
@@ -49,7 +51,7 @@ clearWatermark()
 | 名称 | 数据类型 | 说明 |
 | --- | --- | --- |
 | watermark(options) | `void` | 将水印节点添加到页面 body；再次调用前会清理旧水印 |
-| clearWatermark() | `void` | 移除页面内所有水印节点 |
+| clearWatermark() | `void` | 移除该工具创建的页面水印，保留指令添加的局部水印 |
 
 ## 导入
 

@@ -41,6 +41,15 @@ const buttonRuntime = await readFile(resolve(libraryDir, 'components/dzs-button/
 assert.ok(!buttonRuntime.includes('element-plus'), '原生按钮不应导入 Element Plus')
 const buttonStyle = await readFile(resolve(libraryDir, 'theme-chalk/dzs-button.css'), 'utf8')
 assert.ok(!buttonStyle.includes('.el-button'), '独立按钮样式不应包含 ElButton 样式')
+const codeInput = 'dzs-verification-code-input'
+const codeRuntime = await readFile(resolve(libraryDir, `components/${codeInput}/${codeInput}.vue.mjs`), 'utf8')
+const codeStyle = await readFile(resolve(libraryDir, `theme-chalk/${codeInput}.css`), 'utf8')
+assert.ok(!codeRuntime.includes('element-plus'), '原生验证码输入框不应导入 Element Plus')
+assert.ok(codeStyle.includes('.dzs-button') && !codeStyle.includes('.el-input'), '验证码输入框应包含 DzsButton 样式并独立于 ElInput')
+const progressRuntime = await readFile(resolve(libraryDir, 'components/dzs-progress/dzs-progress.vue.mjs'), 'utf8')
+const progressStyle = await readFile(resolve(libraryDir, 'theme-chalk/dzs-progress.css'), 'utf8')
+assert.ok(!progressRuntime.includes('element-plus'), '原生进度条不应导入 Element Plus')
+assert.ok(!progressStyle.includes('.el-progress'), '独立进度条样式不应包含 ElProgress 样式')
 const vars = await readFile(resolve(libraryDir, 'styles/var.scss'), 'utf8')
 assert.ok(vars.split('\n').filter(line => line.startsWith('$')).every(line => line.includes('!default')))
 const themed = await compileStringAsync(`@forward 'style.scss' with ($dzs-color-primary: #ff6b6b);`, {

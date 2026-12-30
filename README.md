@@ -78,7 +78,7 @@ JavaScript entries do not import CSS automatically. See the documentation for pr
 
 ## Components and utilities
 
-Includes Button, Markdown, Editor, UploadImg, UploadFile, HeaderButton, Dialog, Form, Table, ArticleItem, Backtop, IdentifyingCode, IpInput, NoticeBar, PullToRefresh, LicensePlateKeyboard, QrCode, and SlideVerification.
+Includes Button, Markdown, Editor, UploadImg, UploadFile, HeaderButton, Dialog, Form, Table, ArticleItem, Backtop, IdentifyingCode, IpInput, VerificationCodeInput, NoticeBar, PullToRefresh, LicensePlateKeyboard, QrCode, MultimodalInput, Progress, and SlideVerification.
 
 Markdown and TinyMCE assets are bundled locally and loaded on demand. The self-hosted TinyMCE setup does not require a Tiny Cloud API key. Vue and Element Plus are excluded from the library bundle.
 

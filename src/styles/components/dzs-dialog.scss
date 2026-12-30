@@ -3,13 +3,46 @@
 
 .dzs-dialog {
   &:not(.is-fullscreen) { max-width: calc(100vw - 32px); }
-  .el-dialog__header { background: var(--el-dialog-header-background, transparent); color: var(--el-dialog-header-color); }
-  .el-dialog__headerbtn .el-dialog__close { color: var(--el-dialog-header-color); }
-  &__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 24px; }
-  &__title { min-width: 0; font-size: var(--el-dialog-title-font-size, 18px); overflow-wrap: anywhere; }
-  &__fullscreen { display: inline-flex; flex-shrink: 0; padding: 2px; border: 0; background: transparent; color: inherit; cursor: pointer; }
+  // 将外层的水平内边距分给各区域，标题背景可直接延伸到弹窗边缘。
+  &.el-dialog {
+    --dzs-dialog-inset: var(--el-dialog-padding-primary, 16px);
+    padding: 0 0 var(--dzs-dialog-inset);
+  }
+  > .el-dialog__body, > .el-dialog__footer { padding-inline: var(--dzs-dialog-inset); }
+  &.el-dialog > .el-dialog__header {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 4px;
+    margin: 0 0 var(--dzs-dialog-inset);
+    padding: 10px var(--dzs-dialog-inset);
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+    background: var(--el-dialog-header-background, transparent);
+    color: var(--el-dialog-header-color);
+  }
+  > .el-dialog__header > .el-dialog__headerbtn {
+    position: static;
+    margin-left: auto;
+    .el-dialog__close { color: inherit; font-size: 20px; }
+  }
+  &__header { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: space-between; gap: 16px; }
+  &__title { min-width: 0; font-size: var(--el-dialog-title-font-size, 18px); line-height: 1.5; overflow-wrap: anywhere; }
+  &__fullscreen, > .el-dialog__header > .el-dialog__headerbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
   &__fullscreen svg { width: 20px; height: 20px; }
-  &__fullscreen:focus-visible, &__resize:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 2px; }
+  &__fullscreen:focus-visible, > .el-dialog__header > .el-dialog__headerbtn:focus-visible, &__resize:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 2px; }
   &__content { min-width: 0; overflow: auto; }
   &.is-fullscreen { display: flex; flex-direction: column; }
   &.is-fullscreen .el-dialog__body { flex: 1; min-height: 0; overflow: auto; }

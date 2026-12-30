@@ -1,7 +1,7 @@
 {
   "name": "dzs-ui",
   "private": true,
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "基于 Vue 3 的组件库与工具函数，支持 Element Plus 主题同步",
   "type": "module",
   "license": "MIT",
@@ -145,6 +145,11 @@
       "import": "./dist/dist/components/dzs-ip-input/index.mjs",
       "require": "./dist/dist/components/dzs-ip-input/index.cjs"
     },
+    "./dzs-verification-code-input": {
+      "types": "./dist/dist/components/dzs-verification-code-input/index.d.ts",
+      "import": "./dist/dist/components/dzs-verification-code-input/index.mjs",
+      "require": "./dist/dist/components/dzs-verification-code-input/index.cjs"
+    },
     "./dzs-notice-bar": {
       "types": "./dist/dist/components/dzs-notice-bar/index.d.ts",
       "import": "./dist/dist/components/dzs-notice-bar/index.mjs",
@@ -169,6 +174,16 @@
       "types": "./dist/dist/components/dzs-slide-verification/index.d.ts",
       "import": "./dist/dist/components/dzs-slide-verification/index.mjs",
       "require": "./dist/dist/components/dzs-slide-verification/index.cjs"
+    },
+    "./dzs-multimodal-input": {
+      "types": "./dist/dist/components/dzs-multimodal-input/index.d.ts",
+      "import": "./dist/dist/components/dzs-multimodal-input/index.mjs",
+      "require": "./dist/dist/components/dzs-multimodal-input/index.cjs"
+    },
+    "./dzs-progress": {
+      "types": "./dist/dist/components/dzs-progress/index.d.ts",
+      "import": "./dist/dist/components/dzs-progress/index.mjs",
+      "require": "./dist/dist/components/dzs-progress/index.cjs"
     }
   },
   "files": [

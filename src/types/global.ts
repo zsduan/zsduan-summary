@@ -27,6 +27,8 @@ declare module 'vue' {
     'dzs-identifying-code-canvans': typeof import('../components/dzs-identifying-code-canvans')['DzsIdentifyingCodeCanvans']
     DzsIpInput: typeof import('../components/dzs-ip-input')['DzsIpInput']
     'dzs-ip-input': typeof import('../components/dzs-ip-input')['DzsIpInput']
+    DzsVerificationCodeInput: typeof import('../components/dzs-verification-code-input')['DzsVerificationCodeInput']
+    'dzs-verification-code-input': typeof import('../components/dzs-verification-code-input')['DzsVerificationCodeInput']
     DzsNoticeBar: typeof import('../components/dzs-notice-bar')['DzsNoticeBar']
     'dzs-notice-bar': typeof import('../components/dzs-notice-bar')['DzsNoticeBar']
     DzsPullToRefresh: typeof import('../components/dzs-pull-to-refresh')['DzsPullToRefresh']
@@ -37,6 +39,10 @@ declare module 'vue' {
     'dzs-qr-code': typeof import('../components/dzs-qr-code')['DzsQrCode']
     DzsSlideVerification: typeof import('../components/dzs-slide-verification')['DzsSlideVerification']
     'dzs-slide-verification': typeof import('../components/dzs-slide-verification')['DzsSlideVerification']
+    DzsMultimodalInput: typeof import('../components/dzs-multimodal-input')['DzsMultimodalInput']
+    'dzs-multimodal-input': typeof import('../components/dzs-multimodal-input')['DzsMultimodalInput']
+    DzsProgress: typeof import('../components/dzs-progress')['DzsProgress']
+    'dzs-progress': typeof import('../components/dzs-progress')['DzsProgress']
   }
 }
 export {}

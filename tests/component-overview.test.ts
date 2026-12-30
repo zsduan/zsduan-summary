@@ -76,8 +76,17 @@ describe('功能总览', () => {
       .findAll('button')
       .find((button) => button.text().startsWith('指令'))!
       .trigger('click')
-    expect(wrapper.findAll('a')).toHaveLength(5)
+    expect(wrapper.findAll('a')).toHaveLength(12)
     await input.setValue('v-dzs-throttle')
     expect(wrapper.get('a').text()).toContain('点击节流')
+    await input.setValue('')
+    await wrapper
+      .get('[aria-label="指令分类"]')
+      .findAll('button')
+      .find((button) => button.text() === '内容展示')!
+      .trigger('click')
+    expect(wrapper.findAll('a')).toHaveLength(3)
+    await input.setValue('水印')
+    expect(wrapper.get('a').attributes('href')).toBe('/docs/directives/watermark.html')
   })
 })

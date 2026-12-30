@@ -4,7 +4,7 @@ import vueJsx from '@vitejs/plugin-vue-jsx'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import { hashRouter } from './hash-router'
 import { components } from '../../scripts/components'
-import { directivePages, tools } from './catalog'
+import { directiveGroups, tools } from './catalog'
 import { buildDate } from '../../scripts/build-paths'
 import { resolve } from 'node:path'
 
@@ -68,7 +68,9 @@ export default defineConfig({
       { text: '组合展示', items: [{ text: '后台四件套', link: '/combinations/backend-four' }] },
       { text: 'Vue 指令', items: [
         { text: '指令总览', link: '/directives/' },
-        ...directivePages.map(({ text, link }) => ({ text, link })),
+        ...directiveGroups.map(({ text, pages }) => ({
+          text, collapsed: true, items: pages.map(({ text, link }) => ({ text, link })),
+        })),
       ] },
       { text: '工具函数', items: [
         { text: '整体导入', link: '/tools/' },

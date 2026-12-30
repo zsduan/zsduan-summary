@@ -71,8 +71,8 @@ const visible = ref(false)
 | options | 组件配置，详见上方示例 | `DzsDialogOptions` | `{}` | `Partial<Omit<DialogProps, 'modelValue' \| 'fullscreen' \| 'width' \| 'title'>> & Record<string, unknown>` |
 | fullscreen | 全屏状态 | `boolean` | `false` | — |
 | show-fullscreen | 显示全屏按钮 | `boolean` | `true` | — |
-| background-color | 背景颜色 | `string` | `'transparent'` | — |
-| font-color | 标题文字与关闭按钮颜色 | `string` | `'var(--el-text-color-primary, #333)'` | — |
+| background-color | 覆盖整个标题栏的背景色 | `string` | `'transparent'` | — |
+| font-color | 标题文字、全屏与关闭按钮颜色 | `string` | `'var(--el-text-color-primary, #333)'` | — |
 | draggable | 是否拖拽；未设置时跟随原生配置 | `boolean` | `undefined` | — |
 | resizable | 允许从两侧调整宽度 | `boolean` | `true` | — |
 | min-width | 调整时最小宽度，单位 px | `number` | `400` | — |

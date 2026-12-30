@@ -3,6 +3,7 @@
   "compilerOptions": {
     "paths": {
       "dzs-ui": ["./src/index.ts"],
+      "dzs-ui/directives": ["./src/directives/index.ts"],
       "dzs-ui/tools": ["./src/tools/index.ts"],
       "dzs-ui/tools/deepClone": ["./src/tools/deep-clone.ts"],
       "dzs-ui/tools/*": ["./src/tools/*"],

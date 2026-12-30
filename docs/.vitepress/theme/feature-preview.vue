@@ -24,6 +24,12 @@ const icons: Record<string, string> = {
   calendar: 'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 14h.5m3.5 0h.5m3.5 0h.5M8 17h.5m3.5 0h.5',
   request: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18ZM3 12h18M12 3q-8 9 0 18 8-9 0-18Z',
   'auto-expand': 'M4 3h16M4 21h16M12 6v12m-4-8 4-4 4 4m-8 4 4 4 4-4',
+  focus: 'M8 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M9 7h6m-3 0v10m-3 0h6',
+  'phone-format': 'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM9 5h6M8 12h1m2 0h2m2 0h1M11 19h2',
+  'prevent-re-click': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM9 9v6m6-6v6',
+  draggable: 'M12 2v20M9 5l3-3 3 3M9 19l3 3 3-3M2 12h20M5 9l-3 3 3 3m14-6 3 3-3 3',
+  resize: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M3 21l7-7m4-4 7-7',
+  highlight: 'M3 21h18M5 16l2-4L17 2l5 5-10 10-4 2zM8 11l5 5M5 16l-2 3h5',
   version: 'M6 3v13m0 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Zm2.5 2.5Q18 18 18 9m0 0a3 3 0 1 0 0-6 3 3 0 1 0 0 6Z',
   longpress: 'M9 15V5a2 2 0 0 1 4 0v7-3q3-1 3 2v1-2q3-1 3 2v1q3-1 2 3l-2 5H9l-6-7q0-3 3-2zM5 8Q3 4 7 2m8 0q3 1 2 4',
 }

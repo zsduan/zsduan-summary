@@ -13,11 +13,14 @@ import { DzsArticleItem } from './components/dzs-article-item'
 import { DzsBacktop } from './components/dzs-backtop'
 import { DzsIdentifyingCodeCanvans } from './components/dzs-identifying-code-canvans'
 import { DzsIpInput } from './components/dzs-ip-input'
+import { DzsVerificationCodeInput } from './components/dzs-verification-code-input'
 import { DzsNoticeBar } from './components/dzs-notice-bar'
 import { DzsPullToRefresh } from './components/dzs-pull-to-refresh'
 import { DzsLicensePlateKeyboard } from './components/dzs-license-plate-keyboard'
 import { DzsQrCode } from './components/dzs-qr-code'
 import { DzsSlideVerification } from './components/dzs-slide-verification'
+import { DzsMultimodalInput } from './components/dzs-multimodal-input'
+import { DzsProgress } from './components/dzs-progress'
 
 export function installComponents(app: App) {
   app.use(DzsButton)
@@ -33,9 +36,12 @@ export function installComponents(app: App) {
   app.use(DzsBacktop)
   app.use(DzsIdentifyingCodeCanvans)
   app.use(DzsIpInput)
+  app.use(DzsVerificationCodeInput)
   app.use(DzsNoticeBar)
   app.use(DzsPullToRefresh)
   app.use(DzsLicensePlateKeyboard)
   app.use(DzsQrCode)
   app.use(DzsSlideVerification)
+  app.use(DzsMultimodalInput)
+  app.use(DzsProgress)
 }

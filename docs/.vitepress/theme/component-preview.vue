@@ -128,6 +128,14 @@ defineProps<{ slug: string }>()
       <path class="icon" d="M177 41v18" />
     </g>
 
+    <g v-else-if="slug === 'dzs-verification-code-input'" text-anchor="middle">
+      <g v-for="(digit, i) in ['0', '8', '6', '']" :key="i" :transform="`translate(${19 + i * 42} 29)`">
+        <rect width="34" height="42" rx="7" :class="digit ? 'panel' : 'tint'" stroke="currentColor" />
+        <text v-if="digit" x="17" y="27" font-size="18" font-weight="500">{{ digit }}</text>
+        <path v-else class="icon" d="M17 12v18" />
+      </g>
+    </g>
+
     <g v-else-if="slug === 'dzs-notice-bar'">
       <rect x="4" y="32" width="192" height="36" rx="5" fill="var(--el-color-warning-light-9)" />
       <g color="var(--el-color-warning)">
@@ -166,6 +174,32 @@ defineProps<{ slug: string }>()
       <rect x="12" y="33" width="38" height="34" rx="5" fill="currentColor" />
       <path class="icon" stroke="white" d="m25 45 5 5-5 5m7-10 5 5-5 5" />
       <text x="119" y="54" text-anchor="middle" class="muted">向右滑动验证</text>
+    </g>
+
+    <g v-else-if="slug === 'dzs-multimodal-input'">
+      <rect class="panel" x="10" y="10" width="180" height="80" rx="14" />
+      <text x="24" y="34" class="muted">输入消息，@ 选择功能</text>
+      <circle class="panel" cx="32" cy="67" r="12" />
+      <path class="icon" d="M26 67h12m-6-6v12" />
+      <rect class="panel" x="50" y="55" width="54" height="24" rx="12" />
+      <text x="59" y="71">通用</text>
+      <path class="icon" d="m88 65 4 4 4-4" />
+      <rect class="panel" x="110" y="55" width="36" height="24" rx="12" />
+      <path class="icon" d="M122 72v-3m4 3v-6m4 6v-9" />
+      <path class="icon" stroke="var(--vp-c-gray-1)" d="M134 72V60" />
+      <circle cx="164" cy="67" r="13" fill="currentColor" />
+      <path class="icon" stroke="white" d="M164 73V61m-5 5 5-5 5 5" />
+    </g>
+
+    <g v-else-if="slug === 'dzs-progress'">
+      <g fill="none" stroke-width="7" stroke-linecap="round">
+        <path d="M12 38h96M12 62h96" stroke="var(--vp-c-divider)" />
+        <path d="M12 38h60" stroke="currentColor" />
+        <path d="M12 62h82" stroke="var(--el-color-success)" />
+        <circle cx="158" cy="50" r="27" stroke="var(--vp-c-divider)" />
+        <path d="M158 23a27 27 0 1 1-27 27" stroke="currentColor" />
+      </g>
+      <text x="158" y="54" text-anchor="middle">75%</text>
     </g>
 
     <text v-else x="100" y="55" text-anchor="middle" fill="currentColor">&lt;{{ slug }} /&gt;</text>

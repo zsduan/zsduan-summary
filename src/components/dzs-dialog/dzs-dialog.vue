@@ -27,6 +27,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useAttrs, useSlots, watch } from 'vue'
+import { trackPointerDrag } from '../../shared/pointer-drag'
 import { cssSize } from '../shared/content'
 import type { DzsDialogExpose, DzsDialogProps } from './types'
 
@@ -88,21 +89,8 @@ function startResize(event: PointerEvent, side: 'left' | 'right') {
   if (!dialog) return
   event.preventDefault()
   stopResize?.()
-  const startX = event.clientX
   const width = dialog.getBoundingClientRect().width
-  const move = (next: PointerEvent) => applyWidth(width + (next.clientX - startX) * (side === 'left' ? -2 : 2))
-  const stop = () => {
-    document.removeEventListener('pointermove', move)
-    document.removeEventListener('pointerup', stop)
-    document.removeEventListener('pointercancel', stop)
-    window.removeEventListener('blur', stop)
-    stopResize = undefined
-  }
-  document.addEventListener('pointermove', move)
-  document.addEventListener('pointerup', stop)
-  document.addEventListener('pointercancel', stop)
-  window.addEventListener('blur', stop)
-  stopResize = stop
+  stopResize = trackPointerDrag(event, dx => applyWidth(width + dx * (side === 'left' ? -2 : 2)))
 }
 watch(() => props.fullscreen, value => { stopResize?.(); isFullscreen.value = value })
 watch(() => props.width, () => { resizedWidth.value = undefined })

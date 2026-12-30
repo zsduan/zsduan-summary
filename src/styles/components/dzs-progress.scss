@@ -1,0 +1,63 @@
+@use '../var.scss' as *;
+
+.dzs-progress {
+  --dzs-progress-color: var(--el-color-primary, #{$dzs-color-primary});
+  --dzs-progress-track: var(--el-border-color-lighter, #ebeef5);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1;
+  color: var(--el-text-color-regular, #606266);
+  font-variant-numeric: tabular-nums;
+
+  &.is-success { --dzs-progress-color: var(--el-color-success, #{$dzs-color-success}); }
+  &.is-warning { --dzs-progress-color: var(--el-color-warning, #{$dzs-color-warning}); }
+  &.is-exception { --dzs-progress-color: var(--el-color-danger, #{$dzs-color-danger}); }
+  &--line { display: flex; gap: 8px; }
+  &__track {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--dzs-progress-track);
+    border-radius: 999px;
+  }
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--dzs-progress-color);
+    transition: width .4s ease, background-color .2s;
+  }
+  &__inside { padding-inline: 6px; font-size: 12px; white-space: nowrap; color: white; }
+  &__text { min-width: 3em; white-space: nowrap; }
+  &__icon { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: middle; color: var(--dzs-progress-color); }
+  &:not(&--line) &__text {
+    position: absolute;
+    inset: 50% 0 auto;
+    transform: translateY(-50%);
+    text-align: center;
+    min-width: 0;
+  }
+  &__trail { stroke: var(--dzs-progress-track); }
+  &__arc { stroke: var(--dzs-progress-color); transition: stroke-dasharray .4s ease, stroke .2s; }
+  &.is-striped &__bar {
+    background-image: repeating-linear-gradient(45deg, #ffffff40 0 7px, transparent 7px 14px);
+    background-size: 20px 20px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &.is-indeterminate &__bar { animation: dzs-progress-slide var(--dzs-progress-duration) ease-in-out infinite; }
+    &.is-indeterminate &__arc { animation: dzs-progress-pulse var(--dzs-progress-duration) ease-in-out infinite; }
+    &.is-flowing &__bar { animation: dzs-progress-flow var(--dzs-progress-duration) linear infinite; }
+    &.is-indeterminate.is-flowing &__bar { animation-name: dzs-progress-slide, dzs-progress-flow; }
+  }
+}
+@keyframes dzs-progress-slide {
+  from { margin-left: 0; transform: translateX(-100%); }
+  to { margin-left: 100%; transform: translateX(0); }
+}
+@keyframes dzs-progress-flow { to { background-position: 100px 0; } }
+@keyframes dzs-progress-pulse { 50% { stroke-dasharray: 0 100; } }

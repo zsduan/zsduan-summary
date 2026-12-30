@@ -80,7 +80,7 @@ const loading = ref(false)
 
 ## 组件
 
-Button、Markdown、Editor、UploadImg、UploadFile、HeaderButton、Dialog、Form、Table、ArticleItem、Backtop、IdentifyingCode、IpInput、NoticeBar、PullToRefresh、LicensePlateKeyboard、QrCode 和 SlideVerification。
+Button、Markdown、Editor、UploadImg、UploadFile、HeaderButton、Dialog、Form、Table、ArticleItem、Backtop、IdentifyingCode、IpInput、VerificationCodeInput、NoticeBar、PullToRefresh、LicensePlateKeyboard、QrCode、MultimodalInput、Progress 和 SlideVerification。
 
 Markdown 编辑器与 TinyMCE 资源随包本地化并按需加载。TinyMCE 使用本地自托管模式，不需要 Tiny Cloud API key。Vue 和 Element Plus 不会打入库产物。
 
