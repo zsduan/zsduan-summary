@@ -1,0 +1,1 @@
+function o(t){if(t===void 0)return new Date;const e=typeof t=="string"&&/^\d{4}-\d{2}-(\d{2})(?=$|[TtZz\s])/.exec(t.trim());if(e&&new Date(e[0]+"T00:00:00Z").getUTCDate()!==Number(e[1]))throw new Error("时间格式错误");const n=e&&t===e[0],r=new Date(n?t+"T00:00:00":t);if(Number.isNaN(r.getTime())||n&&r.getDate()!==Number(e[1]))throw new Error("时间格式错误");return r}export{o as p};
