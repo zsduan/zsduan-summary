@@ -97,6 +97,60 @@ describe('融合表单的嵌套字段', () => {
 })
 
 describe('表单校验、融合功能与布局', () => {
+  it('输入取消在途校验后，嵌套字段保留焦点与光标位置', async () => {
+    let finish!: () => void
+    const wrapper = form({
+      formProps: { validateOnRuleChange: false },
+      formItem: [{ key: 'profile.name', props: { validateEvent: false }, rules: [{
+        asyncValidator: () => new Promise<void>(resolve => { finish = resolve }),
+      }] }],
+    }, { profile: { name: 'AC' } })
+    const pending = wrapper.vm.onSubmit()
+    await flushPromises()
+    const input = wrapper.get<HTMLInputElement>('input')
+    input.element.focus()
+    input.element.value = 'ABC'
+    input.element.setSelectionRange(2, 2)
+    await input.trigger('input')
+    await flushPromises()
+    finish()
+    await expect(pending).rejects.toMatchObject({ code: 499 })
+    const current = wrapper.get<HTMLInputElement>('input').element
+    expect(document.activeElement === current).toBe(true)
+    expect(current.selectionStart).toBe(2)
+    expect(current.value).toBe('ABC')
+  })
+  it.each(['换记录', '重置', '新校验成功', '新校验失败'])('%s后，旧校验不能写入错误或清除当前错误', async action => {
+    let finishOld!: () => void
+    const alice = { id: 2, name: 'Alice' }
+    const bob = { id: 1, name: 'Bob' }
+    const wrapper = form({
+      formProps: { validateOnRuleChange: false },
+      formItem: [{ key: 'name', props: { validateEvent: false }, rules: [{
+        asyncValidator: (_rule, value) => {
+          if (value === 'Bob') return new Promise<void>((resolve, reject) => {
+            finishOld = () => action === '新校验失败' ? resolve() : reject(new Error('Bob 的错误'))
+          })
+          return action === '新校验失败' ? Promise.reject(new Error('Alice 的错误')) : Promise.resolve()
+        },
+      }] }],
+    }, action === '重置' ? alice : bob)
+    if (action === '重置') wrapper.vm.setFieldValue('name', 'Bob')
+    const pending = wrapper.vm.onSubmit()
+    await flushPromises()
+    if (action === '重置') await wrapper.vm.onReset()
+    else await wrapper.setProps({ modelValue: alice })
+    if (action === '新校验成功') await expect(wrapper.vm.onSubmit()).resolves.toEqual(alice)
+    if (action === '新校验失败') await expect(wrapper.vm.onSubmit()).rejects.toMatchObject({ code: -1 })
+    finishOld()
+    await expect(pending).rejects.toMatchObject({ code: 499 })
+    await flushPromises()
+    const field = wrapper.vm.getFormMethod()?.getField('name')
+    expect(field?.validateState).toBe(action === '新校验失败' ? 'error' : action === '新校验成功' ? 'success' : '')
+    expect(field?.validateMessage).toBe(action === '新校验失败' ? 'Alice 的错误' : '')
+    expect(wrapper.vm.getFormData()).toEqual(alice)
+    expect(wrapper.emitted('submit')).toEqual(action === '新校验成功' ? [[alice]] : undefined)
+  })
   it.each(['编辑', '换记录', '换规则', '取消', '重置', '改回原值'])('%s后不再发出迟到的提交和搜索，允许立即重试', async action => {
     let release!: () => void
     const validate = vi.fn((_rule: unknown, _value: unknown) => new Promise<void>(resolve => { release = resolve }))

@@ -1,7 +1,7 @@
 ﻿<template>
   <div ref="root" class="dzs-form dzs-form-box" :class="$attrs.class as string" :style="$attrs.style as Record<string, string>">
     <form-clipboard v-if="copyAndPaste && !inline" :details="details" :disabled="formDisabled" @copy="copyData" @paste="pasteData" />
-    <el-form ref="formRef" v-loading="Boolean(loadingOption.loading)" v-bind="nativeFormProps()" :model="model" :rules="rules"
+    <el-form :key="validationEpoch" ref="formRef" v-loading="Boolean(loadingOption.loading)" v-bind="nativeFormProps()" :model="model" :rules="rules"
       :label-position="labelPosition" :disabled="formDisabled" :element-loading-text="loadingOption.loadingText ?? '加载中…'"
       :element-loading-background="loadingOption.background" :element-loading-spinner="loadingOption.spinner"
       class="ruleForm" :class="{ 'phone-form': mobile, 'form-box-scroll': isScroll, noScroll: loadingOption.loading }"
@@ -15,7 +15,7 @@
             <template v-if="item.key && $slots[item.key + 'Label']" #label><slot :name="item.key + 'Label'" v-bind="slotScope(item)" /></template>
             <slot :name="(item.key || '') + 'Before'" v-bind="slotScope(item)" />
             <slot v-if="item.props?.isSlot" :name="item.key || ''" v-bind="slotScope(item)" />
-            <form-control v-else :item="item" :value="item.key ? getFieldValue(item.key) : undefined" :model="model" :details="details" :disabled="formDisabled" :mobile="mobile" @change="item.key && setFieldValue(item.key, $event)" />
+            <form-control v-else :data-dzs-field="item.key" :item="item" :value="item.key ? getFieldValue(item.key) : undefined" :model="model" :details="details" :disabled="formDisabled" :mobile="mobile" @change="item.key && setFieldValue(item.key, $event)" />
             <slot :name="(item.key || '') + 'After'" v-bind="slotScope(item)" />
           </el-form-item>
         </el-col>
@@ -74,11 +74,17 @@ let baseline = cloneValue(model.value)
 const width = ref(0)
 const expanded = ref(false)
 const submitting = ref(false)
-let activeValidation: (() => void) | undefined
-function invalidateSubmission() {
-  activeValidation?.()
+const validationEpoch = ref(0)
+let activeValidation: { stop: () => void; pending: boolean } | undefined
+function finishSubmission() {
+  activeValidation?.stop()
   activeValidation = undefined
   submitting.value = false
+}
+function invalidateSubmission() {
+  // Element Plus 的异步校验仍会写入原字段。仅作废在途校验时隔离原生表单实例。
+  if (activeValidation?.pending && !disposed) validationEpoch.value++
+  finishSubmission()
 }
 let lastSubmit = 0
 let disposed = false
@@ -125,9 +131,23 @@ function publish(path?: string) {
   emit('update:modelValue', data)
 }
 function getFieldValue(path: string) { return getPath(model.value, path) }
+async function restoreInputFocus(path: string) {
+  const input = root.value?.querySelector<HTMLInputElement | HTMLTextAreaElement>('input:focus, textarea:focus')
+  if (!input || input.closest<HTMLElement>('[data-dzs-field]')?.dataset.dzsField !== path) return
+  const { selectionStart, selectionEnd, ownerDocument } = input
+  const record = model.value
+  await nextTick()
+  if (model.value !== record || ownerDocument.activeElement !== ownerDocument.body) return
+  const field = root.value?.querySelector(`[data-dzs-field="${CSS.escape(path)}"]`)
+  const target = field?.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+  target?.focus({ preventScroll: true })
+  if (selectionStart !== null && selectionEnd !== null) target?.setSelectionRange(selectionStart, selectionEnd)
+}
 function setFieldValue(path: string, value: unknown) {
   if (sameValue(getPath(model.value, path), value)) return
+  const editingDuringValidation = activeValidation?.pending
   setPath(model.value, path, value)
+  if (editingDuringValidation) void restoreInputFocus(path)
   publish(path)
   emit('change', { key: path, value: cloneValue(value) })
 }
@@ -147,29 +167,30 @@ function failure(message: string, code = -1, fields?: unknown): DzsFormFailure {
 async function onSubmit<T extends DzsFormData = DzsFormData>(event: DzsFormSubmitEvent = 'submit'): Promise<T> {
   if (submitting.value || props.loadingOption.loading || (lastSubmit > 0 && Date.now() - lastSubmit < props.antiShakeTime)) throw failure('请勿重复提交，请稍后再试', 429)
   // 仅在提交期间跟踪编辑和规则变化。即使值被改回原样，也不能复用旧校验。
-  const stop = watch([model, rules], invalidateSubmission, { deep: true, flush: 'sync' })
-  activeValidation = stop
+  const validation = { stop: watch([model, rules], invalidateSubmission, { deep: true, flush: 'sync' }), pending: false }
+  activeValidation = validation
   function ensureCurrent() {
     if (disposed) throw failure('表单已卸载', 499)
-    if (activeValidation !== stop) throw failure('本次提交已取消', 499)
+    if (activeValidation !== validation) throw failure('本次提交已取消', 499)
   }
   submitting.value = true
   try {
     await nextTick()
     ensureCurrent()
     const data = getSubmitData<T>()
+    validation.pending = true
     try { await formRef.value?.validate() } catch (fields) {
       ensureCurrent()
       expanded.value = true
       throw failure('请完善表单信息', -1, fields)
-    }
+    } finally { validation.pending = false }
     ensureCurrent()
     lastSubmit = Date.now()
     emit('submit', data)
     if (event === 'search') { emit('search', data) }
     return data
   } finally {
-    if (activeValidation === stop) invalidateSubmission()
+    if (activeValidation === validation) finishSubmission()
   }
 }
 async function handleSubmit(event: DzsFormSubmitEvent = 'submit') {

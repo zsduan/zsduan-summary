@@ -95,8 +95,13 @@ export class Time {
     const date = parseDate(options?.date)
     const type = options?.type ?? 'year'
     let num: number
-    if (type === 'year') num = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / 86400000)
-    else if (type === 'month') num = date.getDate()
+    if (type === 'year') {
+      // 只比较本地年月日，避免夏令时改变两个午夜之间的小时数。
+      const day = new Date(0)
+      const current = day.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate())
+      const start = day.setUTCFullYear(date.getFullYear(), 0, 1)
+      num = (current - start) / 86400000 + 1
+    } else if (type === 'month') num = date.getDate()
     else if (type === 'week') num = date.getDay()
     else throw new TypeError('type 仅支持 year、month、week')
     const result = { format: formatDate(date, 'yyyy-MM-dd'), date, dateInfo: dateInfo(date), num }

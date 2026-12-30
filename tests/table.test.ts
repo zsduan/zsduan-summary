@@ -84,6 +84,31 @@ describe('迁移表格', () => {
     await wrapper.vm.setSelection(rows, false)
     expect(wrapper.vm.getSelectionRows()).toEqual([])
   })
+  it.each([0, 1])('筛选后批量选择和界面都按当前下标 %i 判断，忽略已过滤的行', async allowed => {
+    const list = [{ id: 1, name: 'Alpha' }, { id: 2, name: 'Beta' }]
+    const wrapper = table({
+      list, showCheckbox: true, tableOptions: { rowKey: 'id' },
+      selectionOption: { selectable: (_row: DzsTableRow, index: number) => index === allowed },
+    })
+    wrapper.vm.search('Beta', 'name')
+    await flushPromises()
+    const checkbox = wrapper.get<HTMLInputElement>('tbody .el-checkbox input')
+    expect(checkbox.element.disabled).toBe(allowed !== 0)
+    await wrapper.vm.setSelection([{ id: 2 }, { id: 1 }])
+    await flushPromises()
+    expect(checkbox.element.checked).toBe(!checkbox.element.disabled)
+    expect(wrapper.vm.getSelectionRows()).toEqual(allowed === 0 ? [list[1]] : [])
+    expect(wrapper.emitted('selectionChange')).toEqual(allowed === 0 ? [[[list[1]]]] : undefined)
+  })
+  it('无 row-key 时按原行引用匹配筛选后的副本，避免按原下标选错行', async () => {
+    const list = [{ name: 'Alpha' }, { name: 'Beta' }]
+    const wrapper = table({ list, showCheckbox: true })
+    wrapper.vm.search('Beta', 'name')
+    await wrapper.vm.setSelection([list[0]])
+    expect(wrapper.vm.getSelectionRows()).toEqual([])
+    await wrapper.vm.setSelection([list[1]])
+    expect(wrapper.vm.getSelectionRows()).toEqual([list[1]])
+  })
   it('搜索使用最新数据、字面匹配且不改变原列表；清空始终恢复全部数据', async () => {
     const rows = [{ id: 1, profile: { city: 'Hangzhou [A]' }, amount: 0 }, { id: 2, profile: { city: '上海' }, amount: 2 }]
     const wrapper = table({ tableHeader: [{ key: 'profile.city', label: '城市' }], list: rows })

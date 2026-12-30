@@ -47,9 +47,12 @@ const slots = useSlots()
 const forwardedSlots = computed(() => Object.fromEntries(Object.entries(slots).filter(([name]) => !['default', 'tip'].includes(name))))
 const accept = computed(() => props.fileType.map(type => type.includes('/') || type.startsWith('.') ? type : '.' + type).join(','))
 const { uploadRef, fileList, readonly, autoUpload, beforeUpload, handleChange, handleSuccess, handleError, handleRemove, handleExceed, ...methods } = useUpload(props, emit as UploadEvents, 'upload-file', file => {
-  const types = props.fileType.map(type => type.toLowerCase().replace(/^\./, ''))
-  const extension = file.name.split('.').pop()?.toLowerCase() || ''
-  if (types.length && !types.includes(extension) && !types.includes(file.type.toLowerCase())) return `上传文件格式不正确，目前仅支持 ${props.fileType.join('、')}`
+  const dot = file.name.lastIndexOf('.')
+  const extension = dot > 0 ? file.name.slice(dot + 1).toLowerCase() : ''
+  const allowed = props.fileType.some(type => type.includes('/')
+    ? type.toLowerCase() === file.type.toLowerCase()
+    : extension && type.toLowerCase().replace(/^\./, '') === extension)
+  if (props.fileType.length && !allowed) return `上传文件格式不正确，目前仅支持 ${props.fileType.join('、')}`
   if (file.size > props.maxSize) return `上传文件大小不能超过 ${props.maxSize / 1024 / 1024}MB`
 })
 defineExpose<DzsUploadFileExpose>(methods)

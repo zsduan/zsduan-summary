@@ -548,17 +548,13 @@ export function getCalendar(option?: options | string | number | Date): Calendar
     return calendar;
 }
 
-/** 农历年份允许的取值范围 */
-const MIN_YEAR = 1970;
-const MAX_YEAR = 2999;
-
 /** lunarInfo 数据表实际覆盖的年份区间 (1900 ~ 1900+len-1) */
 const DATA_MIN = 1900;
-const DATA_MAX = 1900 + lunarInfo.length - 1; // 当前数据表 -> 2049
+const DATA_MAX = DATA_MIN + lunarInfo.length - 1;
 
 /** getSolarByLunar 入参 */
 export type LunarToSolarOptions = {
-    /** 第几年: 0=当年, -1=去年, 1=明年, 任意整数; 与 year 二选一, 都不传按当年 */
+    /** 相对当前农历年的整数偏移，默认 0。传入 year 时忽略 offset。 */
     offset?: number;
     /** 农历年份(绝对值, 如 2026); 传了则优先于 offset */
     year?: number;
@@ -695,7 +691,7 @@ function parseLunarDay(input: number | string): number | null {
 /** 农历(年,月,日,闰) 距基准日 1900-01-31 的天数偏移 */
 function lunarToSolarOffset(year: number, month: number, day: number, isLeap: boolean): number {
     let offset = 0;
-    for (let y = 1900; y < year; y++) {
+    for (let y = DATA_MIN; y < year; y++) {
         offset += lYearDays(y);
     }
     const leap = leapMonth(year);
@@ -748,9 +744,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     // 不存在的 "六月三十" -> fail: 该月只有 29 天
     getSolarByLunar({ year: 1997, month: 6, day: '三十' });
 
-    // 注意: 年份虽允许到 2999, 但当前 lunarInfo 只到 2049 年;
-    // 传 2050 及以上会 fail 并提示扩充数据表。要真正支持到 2999,
-    // 需把 lunarInfo 补到 1100 项(每一年一个十六进制编码)。
+    // 双向换算均以农历数据表为准，本地时区不存在的时刻会触发 fail。
  */
 export function getSolarByLunar(option: LunarToSolarOptions): LunarToSolarResult | undefined {
     const fail = option.fail ?? (() => {});
@@ -758,14 +752,9 @@ export function getSolarByLunar(option: LunarToSolarOptions): LunarToSolarResult
 
     try {
         // ---- 1/2. 定农历年: year(绝对) 优先, 否则 当年 + offset(相对) ----
-        const absYear = option.year ?? new Date().getFullYear() + (option.offset ?? 0);
-        if (!Number.isInteger(absYear) || absYear < MIN_YEAR || absYear > MAX_YEAR) {
-            throw new Error("农历年 " + absYear + " 超出允许范围 [" + MIN_YEAR + ", " + MAX_YEAR + "]");
-        }
-        if (absYear < DATA_MIN || absYear > DATA_MAX) {
-            throw new Error(
-                "lunarInfo 数据表仅覆盖 " + DATA_MIN + "-" + DATA_MAX + " 年, 无法计算 " + absYear + " 年; 请扩充 lunarInfo 后再使用"
-            );
+        const absYear = option.year ?? solarToLunar(new Date()).year + (option.offset ?? 0);
+        if (!Number.isInteger(absYear) || absYear < DATA_MIN || absYear > DATA_MAX) {
+            throw new RangeError(`农历年 ${absYear} 超出数据表范围（${DATA_MIN}–${DATA_MAX} 年）`);
         }
 
         // ---- 3. 月份必填: 数字 1-12 或 中文月名(正月/二月…冬月/腊月) ----
@@ -807,12 +796,17 @@ export function getSolarByLunar(option: LunarToSolarOptions): LunarToSolarResult
         // 1900 年中国时区是 LMT UTC+8:05:43, 那个 5分43秒 的残留偏移会让
         // toISOString 出现 "15:54:17" 类脏时刻, 并使最终公历日整体少算一天。
         const offset = lunarToSolarOffset(absYear, month, day, isLeap);
-        const sDate = new Date(Date.UTC(1900, 0, 31) + offset * 86400000);
+        const sDate = new Date(Date.UTC(DATA_MIN, 0, 31) + offset * 86400000);
         const gregorianYear = sDate.getUTCFullYear();
         const gregorianMonth = sDate.getUTCMonth() + 1;
         const gregorianDay = sDate.getUTCDate();
-        // 用本地时区按 年/月/日 直接构造, 不受历史夏令时 / 1900 LMT 偏移影响
+        // 夏令时切换可能跳过指定时刻，不能让 Date 静默进位后仍回显原时间。
         const date = new Date(gregorianYear, gregorianMonth - 1, gregorianDay, hours, minutes, seconds);
+        if (date.getFullYear() !== gregorianYear || date.getMonth() + 1 !== gregorianMonth ||
+            date.getDate() !== gregorianDay || date.getHours() !== hours ||
+            date.getMinutes() !== minutes || date.getSeconds() !== seconds) {
+            throw new RangeError("指定的日期时间在本地时区不存在");
+        }
         const dow = date.getDay();
 
         const result: LunarToSolarResult = {

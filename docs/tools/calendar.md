@@ -47,7 +47,7 @@ const result = getCalendar({
 | --- | --- | --- |
 | getCalendar(option) | `CalendarResult` | 公历与农历日历对象，字段见下表；success 接收同一对象，日期无效时触发 fail 并抛出错误 |
 
-数据表覆盖农历 1900 年至 2049 年，公历日期超出范围时触发 `fail` 并抛出错误。将结果传回 `getSolarByLunar` 时请同时传入 `isLeap`，以区分同名月份。
+双向换算均覆盖农历 1900 年至 2049 年，对应公历 `1900-01-31` 至 `2050-01-22`（含首尾两日）。`getCalendar` 收到越界日期时触发 `fail` 并抛出错误。将结果传回 `getSolarByLunar` 时请同时传入 `isLeap`，以区分同名月份。
 
 | 名称 | 数据类型 | 说明 |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ const result = getSolarByLunar({ year: 2027, month: '正月', day: '初一' })
 
 | 参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| year | 农历绝对年份；与 offset 二选一 | 当前农历年 |
+| year | 农历年份，显式指定时忽略 `offset` | 当前农历年 |
 | offset | 相对当前农历年的偏移量 | 0 |
 | month | 农历月份，可传 `1`–`12`、`'1'`–`'12'`、`一月`–`十二月`、`正月`、`冬月`、`腊月`；可加 `闰` 前缀 | 必填 |
 | day | 农历日期，可传 `1`–`30` 或 `初一`–`三十` 等中文日期 | 初一 |
@@ -103,7 +103,9 @@ const result = getSolarByLunar({ year: 2027, month: '正月', day: '初一' })
 | --- | --- | --- |
 | getSolarByLunar(options) | `LunarToSolarResult \| undefined` | 成功时返回下表对象，success 接收同一对象；换算失败时返回 `undefined` 并触发 fail |
 
-成功对象字段：
+时分秒按运行环境的本地时区解释。若指定时刻因夏令时切换而不存在，`getSolarByLunar` 会触发 `fail` 并返回 `undefined`。例如纽约在 2026 年 3 月 8 日跳过了凌晨 2 点到 3 点之间的时刻，当天的 `02:30` 无法换算。
+
+成功时返回以下字段。
 
 | 名称 | 数据类型 | 说明 |
 | --- | --- | --- |

@@ -17,6 +17,24 @@ function file(name: string, type: string, uid = 101) {
 }
 
 describe('沿用 el-upload 的上传组件', () => {
+  it('无后缀的文件名不能命中扩展名，保留大小写不敏感的后缀和独立 MIME 匹配', async () => {
+    const wrapper = mount(DzsUploadFile, { props: { fileType: ['txt', 'image/png'], limit: 5, multiple: true, autoUpload: false } })
+    wrappers.push(wrapper)
+    const input = wrapper.get('input[type="file"]')
+    const files = ['txt', 'notes.TXT', 'no-suffix', 'empty.'].map((name, i) => file(name, 'application/octet-stream', i + 1))
+    files.push(file('photo', 'image/png', 5))
+    Object.defineProperty(input.element, 'files', { value: files })
+    await input.trigger('change')
+    await flushPromises()
+    const accepted = ['notes.TXT', 'photo']
+    expect(wrapper.vm.getFiles().map(item => item.name)).toEqual(accepted)
+    expect(wrapper.emitted<[{ name: string }]>('select')?.map(([item]) => item.name)).toEqual(accepted)
+    for (const event of ['change', 'update:modelValue']) {
+      const events = wrapper.emitted<[{ name: string }[]]>(event)!
+      expect(events.at(-1)?.[0].map(item => item.name)).toEqual(accepted)
+      expect(events.every(([list]) => list.every(item => accepted.includes(item.name)))).toBe(true)
+    }
+  })
   it('多选时每次通知都排除不合规文件，合法文件索引连续', async () => {
     const wrapper = mount(DzsUploadFile, { props: { fileType: ['txt'], limit: 4, autoUpload: false } })
     wrappers.push(wrapper)

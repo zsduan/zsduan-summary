@@ -147,14 +147,22 @@ async function setSelection(rows?: DzsTableRow[] | null, selected = true) {
     return key ?? toRaw(row)
   }
   const index = new Map<unknown, { row: DzsTableRow; position: number }>()
-  const originals = !props.lightweight && !rowKey ? walkRows(props.list, treeChildren.value) : undefined
+  // 勾选按当前筛选结果计算下标，取消时也允许移除保留在筛选结果外的选中行。
+  const candidates = selected ? tableData.value : source.value
   let position = 0
-  for (const row of walkRows(source.value, treeChildren.value)) {
+  for (const row of walkRows(candidates, treeChildren.value)) {
     const key = identity(row)
     const entry = { row, position: position++ }
     if (!index.has(key)) index.set(key, entry)
-    const original = originals?.next().value
-    if (original) index.set(toRaw(original), entry)
+  }
+  // 原始行和副本只在未筛选的列表中一一对应。
+  if (!props.lightweight && !rowKey) {
+    const originals = walkRows(props.list, treeChildren.value)
+    for (const row of walkRows(source.value, treeChildren.value)) {
+      const original = originals.next().value
+      const match = index.get(toRaw(row))
+      if (original && match) index.set(toRaw(original), match)
+    }
   }
   for (const row of rows) {
     const key = identity(row)

@@ -202,7 +202,9 @@ function clear() { table.value?.setSelection() }
 </template>
 </DemoBlock>
 
-`setSelection` 按 `row-key` 将外部行映射到内部副本，重复调用保持选中。未配置 `row-key` 时支持原 `list` 行对象及表格回调中的行。`selectionOption` 透传复选列配置，提供的 `selectable(row, index)` 同时控制手动勾选和批量选中。传第二个参数 `false` 可取消指定行，包括已被禁选的行。
+`setSelection` 按 `row-key` 将外部行映射到内部副本，重复调用保持选中。未配置 `row-key` 时支持原 `list` 行对象及表格回调中的行。
+
+`selectionOption.selectable(row, index)` 同时控制手动勾选和批量选中。调用 `search` 筛选后，`index` 从筛选结果的第一行开始计为 0，批量选中会跳过已过滤的行。传第二个参数 `false` 可取消指定行，包括已被禁选的行。
 
 ## 分页、每页条数与业务请求
 

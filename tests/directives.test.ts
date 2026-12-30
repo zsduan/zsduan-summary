@@ -83,6 +83,28 @@ describe('Vue 3 自定义指令', () => {
     await wrapper.get('button').trigger('click')
     expect(callback).toHaveBeenCalledTimes(2)
   })
+  it('长按期间替换内联回调沿用原计时，提前松开或卸载会取消', async () => {
+    vi.useFakeTimers()
+    const first = vi.fn(), latest = vi.fn()
+    const count = ref(0)
+    const wrapper = mountWithDirectives('<button v-longpress:300="handler(count)">{{ count }}</button>',
+      () => ({ count, handler: (value: number) => () => value ? latest() : first() }))
+    const button = wrapper.get('button')
+    await button.trigger('pointerdown')
+    await vi.advanceTimersByTimeAsync(100)
+    count.value++
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(first).not.toHaveBeenCalled()
+    expect(latest).toHaveBeenCalledOnce()
+    await button.trigger('pointerdown')
+    await button.trigger('pointerup')
+    await vi.advanceTimersByTimeAsync(350)
+    await button.trigger('pointerdown')
+    wrapper.unmount()
+    await vi.advanceTimersByTimeAsync(350)
+    expect(latest).toHaveBeenCalledOnce()
+  })
   it('长按达到时间后触发，移动超过阈值后取消并在卸载时清理', async () => {
     vi.useFakeTimers()
     const callback = vi.fn()

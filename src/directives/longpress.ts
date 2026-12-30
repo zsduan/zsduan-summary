@@ -65,7 +65,8 @@ export const longpressDirective: Directive<HTMLElement, DzsLongpressHandler> = {
   updated(el, binding) {
     const state = states.get(el)
     const duration = Math.max(0, Number(binding.arg) || 550)
-    if (binding.value !== binding.oldValue || state?.duration !== duration) attach(el, binding)
+    if (!state || state.duration !== duration) attach(el, binding)
+    else state.handler = binding.value
   },
   beforeUnmount(el) {
     states.get(el)?.cleanup()
